@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MS-MOBILE Publicité</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="textes.js"></script>
+<script>
+/*  Publicité animée MS-MOBILE — rendu 100 % déterministe : l'image à l'instant t
+    ne dépend que de t. Ouverte telle quelle dans un navigateur, la page tourne
+    en boucle plein écran (iPad, écran de boutique). render.cjs s'en sert pour
+    fabriquer les MP4 image par image.
+    Paramètres d'URL : ?w=1920&h=1080 (taille), &capture=1 (pilotage externe). */
+const P = new URLSearchParams(location.search);
+const CAPTURE = P.has('capture');
+const cv = document.getElementById('c');
+let ctx = cv.getContext('2d');
+const MAIN = ctx, layer = document.createElement('canvas'), LCTX = layer.getContext('2d');
+const refc = document.createElement('canvas'), rctx = refc.getContext('2d');
+let W, H, U, MODE; // U = unité (1/1000 du petit côté)
+
+function setSize(w, h){
+  W = cv.width = w; H = cv.height = h;
+  U = Math.min(W, H) / 1000;
+  const a = W / H;
+  MODE = a > 1.5 ? 'paysage' : (a < 0.9 ? 'portrait' : 'carre');
+}
+if (P.get('w')) setSize(+P.get('w'), +P.get('h'));
+else setSize(Math.round(innerWidth*devicePixelRatio), Math.round(innerHeight*devicePixelRatio));
+
+const CFG = window.MS_CONFIG || {cartes:[], final:''};
+const RED = '#e3141c', RED2 = '#ff3b3b', WHITE = '#ffffff';
+const FONT = '"Inter Display","Inter",Arial,sans-serif';
+
+// ── Chronologie ────────────────────────────────────────────────────────────
+const INTRO = 5, OUTRO = 7;
+const cards = []; { let t = INTRO;
+  for (const c of CFG.cartes){ const d = c.duree || 4; cards.push({...c, t0:t, d}); t += d; }
+}
+const OUT0 = INTRO + cards.reduce((s,c)=>s+c.d, 0);
+const T = OUT0 + OUTRO;           // durée totale de la boucle
+window.MS_DURATION = T;
+
+// ── Outils ─────────────────────────────────────────────────────────────────
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin = (t,a,b)=>clamp((t-a)/(b-a));
+const eOut = x=>1-Math.pow(1-x,3);
+const eIn = x=>x*x*x;
+const eIO = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack = x=>{const c=1.4;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const mix = (a,b,k)=>a+(b-a)*k;
+const TAU = Math.PI*2;
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// ── Logo officiel (pré-rendus : logo, silhouette sombre, liseré métal) ─────
+const logo = new Image(); logo.src = 'assets/logo-ms-mobile.png';
+let LOGO_AR = 0.56, sil = null, rim = null;
+function prepLogo(){
+  LOGO_AR = logo.naturalWidth / logo.naturalHeight;
+  const mk = col => { const c = document.createElement('canvas');
+    c.width = logo.naturalWidth; c.height = logo.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(logo,0,0);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0,0,c.width,c.height); return c; };
+  sil = mk('#26262b');
+  rim = (()=>{ const c = document.createElement('canvas'); c.width = logo.naturalWidth; c.height = logo.naturalHeight;
+    const g = c.getContext('2d'); g.drawImage(logo,0,0);
+    g.globalCompositeOperation='source-in';
+    const gr = g.createLinearGradient(0,0,c.width,c.height);
+    gr.addColorStop(0,'#f4f4f7'); gr.addColorStop(.45,'#6d6d75'); gr.addColorStop(.6,'#d9d9de'); gr.addColorStop(1,'#55555c');
+    g.fillStyle = gr; g.fillRect(0,0,c.width,c.height); return c; })();
+}
+const shine = document.createElement('canvas'); const sg = shine.getContext('2d');
+
+/* Dessine le logo centré en (cx,cy), hauteur h, rotation Y (rad), opacité a,
+   balayage lumineux s (0..1, <0 = aucun), reflet au sol refl (0..1). */
+function drawLogo(cx, cy, h, rot, a, s, refl){
+  if (a <= 0.003 || !sil) return;
+  if (a < 0.999){
+    if (layer.width !== W || layer.height !== H){ layer.width = W; layer.height = H; }
+    LCTX.clearRect(0,0,W,H); ctx = LCTX; drawLogo(cx, cy, h, rot, 1, s, refl); ctx = MAIN;
+    ctx.save(); ctx.globalAlpha = a; ctx.drawImage(layer,0,0); ctx.restore(); return;
+  }
+  const w = h * LOGO_AR, cs = Math.cos(rot), sx = Math.max(Math.abs(cs), 0.002);
+  const depth = Math.sin(rot) * w * 0.07;
+  ctx.save();
+  // halo rouge derrière
+  const gl = ctx.createRadialGradient(cx,cy,0,cx,cy,h*0.75);
+  gl.addColorStop(0,'rgba(227,20,28,0.28)'); gl.addColorStop(1,'rgba(227,20,28,0)');
+  ctx.fillStyle = gl; ctx.fillRect(cx-h, cy-h, h*2, h*2);
+  // reflet au sol
+  if (refl > 0){
+    const rw = Math.ceil(w), rh = Math.ceil(h*0.4);
+    if (refc.width !== rw || refc.height !== rh){ refc.width = rw; refc.height = rh; }
+    rctx.globalCompositeOperation='source-over'; rctx.clearRect(0,0,rw,rh);
+    rctx.save(); rctx.scale(1,-1); rctx.drawImage(logo, 0, -h, rw, h); rctx.restore();
+    rctx.globalCompositeOperation='destination-in';
+    const fg = rctx.createLinearGradient(0,0,0,rh);
+    fg.addColorStop(0,'rgba(0,0,0,0.22)'); fg.addColorStop(1,'rgba(0,0,0,0)');
+    rctx.fillStyle = fg; rctx.fillRect(0,0,rw,rh);
+    ctx.save(); ctx.globalAlpha = refl; ctx.translate(cx, cy + h/2 + h*0.015); ctx.scale(sx,1);
+    ctx.drawImage(refc, -w/2, 0, w, h*0.4); ctx.restore();
+  }
+  ctx.translate(cx, cy); ctx.scale(sx, 1);
+  // épaisseur 3D
+  const N = 10;
+  for (let i = N; i >= 1; i--) ctx.drawImage(sil, -w/2 + depth*i/N/sx, -h/2, w, h);
+  // liseré métallique (légèrement plus grand)
+  const k = 1.018; ctx.drawImage(rim, -w*k/2, -h*k/2, w*k, h*k);
+  ctx.drawImage(logo, -w/2, -h/2, w, h);
+  // balayage de lumière, confiné à la forme du logo
+  if (s >= 0 && s <= 1){
+    const pw = Math.ceil(w), ph = Math.ceil(h);
+    if (shine.width !== pw || shine.height !== ph){ shine.width = pw; shine.height = ph; }
+    sg.globalCompositeOperation='source-over'; sg.clearRect(0,0,pw,ph);
+    sg.drawImage(logo,0,0,pw,ph); sg.globalCompositeOperation='source-in';
+    const x = mix(-pw*0.3, pw*1.3 + ph*0.4, s), bw = pw*0.16;
+    sg.setTransform(1,0,-0.4,1,0,0);
+    const g = sg.createLinearGradient(x-bw, 0, x+bw, 0);
+    g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(.5,'rgba(255,255,255,0.42)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    sg.fillStyle = g; sg.fillRect(x-bw, 0, bw*2, ph); sg.setTransform(1,0,0,1,0,0);
+    ctx.globalCompositeOperation='lighter'; ctx.drawImage(shine, -w/2, -h/2, w, h);
+  }
+  ctx.restore();
+}
+
+// ── Décor (périodique sur T : la boucle se raccorde sans coupure) ─────────
+const R = rng(7);
+const streaks = Array.from({length:26},()=>({y:R(), len:.12+R()*.35, laps:1+Math.floor(R()*3), off:R(), white:R()<.3, w:.6+R()*1.6, dir:R()<.5?1:-1, a:.25+R()*.45}));
+const parts = Array.from({length:90},()=>({x:R(), off:R(), laps:1+Math.floor(R()*2), r:.6+R()*2.2, tw:1+Math.floor(R()*4), ph:R(), red:R()<.35}));
+
+function background(t){
+  const ph = t / T;
+  ctx.fillStyle = '#050507'; ctx.fillRect(0,0,W,H);
+  // lueur centrale qui respire
+  const br = 0.55 + 0.15*Math.sin(ph*TAU*2);
+  let g = ctx.createRadialGradient(W/2,H*0.45,0,W/2,H*0.45,Math.max(W,H)*0.65);
+  g.addColorStop(0,`rgba(120,10,16,${0.42*br})`); g.addColorStop(.5,`rgba(50,4,8,${0.3*br})`); g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  // sol en perspective
+  const hy = H*0.62, vx = W/2;
+  ctx.save(); ctx.lineWidth = Math.max(1, 1.2*U);
+  const NZ = 14;
+  for (let i = 0; i < NZ; i++){
+    const z = ((i + (ph*6)%1) / NZ);            // 0 = horizon → 1 = devant
+    const y = hy + (H - hy) * Math.pow(z, 2.2) * 1.05;
+    ctx.strokeStyle = `rgba(227,20,28,${0.22*z})`;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+  }
+  for (let i = -12; i <= 12; i++){
+    const xb = vx + i * W*0.11;
+    const gg = ctx.createLinearGradient(0,hy,0,H);
+    gg.addColorStop(0,'rgba(227,20,28,0)'); gg.addColorStop(1,'rgba(227,20,28,0.2)');
+    ctx.strokeStyle = gg; ctx.beginPath(); ctx.moveTo(vx + i*W*0.004, hy); ctx.lineTo(xb, H); ctx.stroke();
+  }
+  // ligne d'horizon lumineuse
+  g = ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(227,20,28,0)'); g.addColorStop(.5,'rgba(255,90,90,0.55)'); g.addColorStop(1,'rgba(227,20,28,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, hy-U*0.8, W, U*1.6);
+  ctx.restore();
+  // traînées lumineuses
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const s of streaks){
+    const L = s.len * W, p = (s.off + ph*s.laps*s.dir + 10) % 1;
+    const x = p * (W + 2*L) - L, y = s.y * H;
+    const gr = ctx.createLinearGradient(x - L/2*s.dir, 0, x + L/2*s.dir, 0);
+    const c = s.white ? '255,255,255' : '255,40,48';
+    gr.addColorStop(0,`rgba(${c},0)`); gr.addColorStop(.85,`rgba(${c},${s.a*0.6})`); gr.addColorStop(1,`rgba(${c},${s.a})`);
+    ctx.fillStyle = gr; ctx.fillRect(x - L/2, y - s.w*U/2, L, s.w*U);
+  }
+  // particules
+  for (const q of parts){
+    const y = H * (1 - ((q.off + ph*q.laps) % 1)) ;
+    const x = q.x * W + Math.sin((ph*q.tw + q.ph)*TAU) * 18*U;
+    const a = 0.25 + 0.5*(0.5+0.5*Math.sin((ph*q.tw*3 + q.ph)*TAU));
+    ctx.fillStyle = q.red ? `rgba(255,60,60,${a})` : `rgba(255,255,255,${a*0.8})`;
+    ctx.beginPath(); ctx.arc(x, y, q.r*U, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  // vignettage
+  g = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.7)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+}
+
+// ── Éclair d'ouverture : lignes qui convergent + onde ──────────────────────
+const RB = rng(21);
+const burst = Array.from({length:22},()=>({ang:RB()*TAU, d:.7+RB()*.5, w:1+RB()*2.5, white:RB()<.4, del:RB()*.35}));
+function lightBurst(t, cx, cy){
+  if (t > 2.4) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const M = Math.hypot(W,H)*0.6;
+  for (const b of burst){
+    const k = eIn(lin(t, b.del, b.del + 0.95));
+    if (k <= 0 || k >= 1) continue;
+    const r1 = M*b.d*(1-k), r0 = r1 + M*0.35*(1-k*0.6);
+    const x0 = cx + Math.cos(b.ang)*r0, y0 = cy + Math.sin(b.ang)*r0;
+    const x1 = cx + Math.cos(b.ang)*r1, y1 = cy + Math.sin(b.ang)*r1;
+    const c = b.white ? '255,255,255' : '255,45,50';
+    const g = ctx.createLinearGradient(x0,y0,x1,y1);
+    g.addColorStop(0,`rgba(${c},0)`); g.addColorStop(1,`rgba(${c},0.95)`);
+    ctx.strokeStyle = g; ctx.lineWidth = b.w*U*1.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+  }
+  shockwave(t, 1.25, cx, cy);
+  ctx.restore();
+}
+function shockwave(t, t0, cx, cy, flash=0.45){
+  const k = lin(t, t0, t0 + 1.1); if (k <= 0 || k >= 1) return;
+  ctx.save(); ctx.globalCompositeOperation='lighter';
+  const r = eOut(k) * Math.max(W,H)*0.55;
+  ctx.strokeStyle = `rgba(255,70,70,${0.8*(1-k)})`; ctx.lineWidth = 6*U*(1-k)+1;
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,TAU); ctx.stroke();
+  const fl = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.5);
+  fl.addColorStop(0,`rgba(255,235,235,${flash*Math.pow(1-k,3)})`); fl.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = fl; ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+
+// ── Icônes vectorielles (trait blanc, accents rouges), boîte ±100 ─────────
+function icon(name, k){
+  const L = (w)=>{ctx.lineWidth = w; ctx.lineCap='round'; ctx.lineJoin='round';};
+  ctx.strokeStyle = WHITE; L(5);
+  const phone = (x=0,y=0,s=1)=>{ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+    ctx.beginPath(); ctx.roundRect(-42,-80,84,160,16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-14,-80); ctx.lineTo(-12,-72); ctx.lineTo(12,-72); ctx.lineTo(14,-80); ctx.stroke();
+    ctx.restore(); };
+  const wrench = (x,y,a,s=1)=>{ ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.scale(s,s);
+    ctx.beginPath(); ctx.moveTo(0,-28); ctx.lineTo(0,52); ctx.lineWidth=14; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,-42,22,-Math.PI*0.32+Math.PI/2+Math.PI, Math.PI*2.18+Math.PI/2-Math.PI*0.0,false); ctx.lineWidth=12; ctx.stroke();
+    ctx.restore(); };
+  switch(name){
+    case 'reparation': {
+      phone(-10,0);
+      ctx.strokeStyle = RED; wrench(28, 10, -0.6 + 0.25*Math.sin(k*TAU), 0.9);
+      ctx.strokeStyle = RED2; L(4);
+      for (let i=0;i<3;i++){ const a = -1.1 + i*0.45, r0 = 92, r1 = 108;
+        ctx.globalAlpha = 0.5+0.5*Math.sin(k*TAU*2+i); ctx.beginPath();
+        ctx.moveTo(60+Math.cos(a)*r0*0.3, -50+Math.sin(a)*r0*0.3); ctx.lineTo(60+Math.cos(a)*r1*0.45, -50+Math.sin(a)*r1*0.45); ctx.stroke(); }
+      ctx.globalAlpha = 1; break; }
+    case 'vente': {
+      phone(-18,6,0.92);
+      ctx.save(); ctx.translate(34,-20); ctx.rotate(0.35 + 0.08*Math.sin(k*TAU));
+      ctx.fillStyle = RED; ctx.beginPath();
+      ctx.moveTo(-26,-38); ctx.lineTo(18,-38); ctx.lineTo(40,0); ctx.lineTo(18,38); ctx.lineTo(-26,38); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#050507'; ctx.beginPath(); ctx.arc(16,0,8,0,TAU); ctx.fill();
+      ctx.strokeStyle = WHITE; L(4); ctx.beginPath(); ctx.moveTo(-14,-14); ctx.lineTo(2,-14); ctx.moveTo(-14,0); ctx.lineTo(-2,0); ctx.moveTo(-14,14); ctx.lineTo(4,14); ctx.stroke();
+      ctx.restore(); break; }
+    case 'reconditionnement': {
+      phone(0,0,0.78);
+      ctx.save(); ctx.rotate(k*TAU*0.5); ctx.strokeStyle = RED; L(10);
+      for (let i=0;i<2;i++){ ctx.save(); ctx.rotate(i*Math.PI);
+        ctx.beginPath(); ctx.arc(0,0,92,-Math.PI*0.85,-Math.PI*0.2); ctx.stroke();
+        const a=-Math.PI*0.2, x=Math.cos(a)*92, y=Math.sin(a)*92;
+        ctx.fillStyle = RED; ctx.beginPath(); ctx.translate(x,y); ctx.rotate(a+Math.PI/2);
+        ctx.moveTo(-16,-12); ctx.lineTo(18,0); ctx.lineTo(-16,12); ctx.closePath(); ctx.rotate(0); ctx.fill();
+        ctx.restore(); }
+      ctx.restore();
+      ctx.strokeStyle = WHITE; L(6); ctx.beginPath(); ctx.moveTo(-14,4); ctx.lineTo(-3,16); ctx.lineTo(18,-12); ctx.stroke();
+      break; }
+    case 'accessoires': {
+      const b = Math.sin(k*TAU)*4;
+      ctx.beginPath(); ctx.arc(0,-6+b,58,Math.PI*1.05,Math.PI*1.95); ctx.stroke();
+      ctx.fillStyle = RED;
+      ctx.beginPath(); ctx.roundRect(-70,-14+b,26,50,10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(44,-14+b,26,50,10); ctx.fill();
+      ctx.strokeStyle = WHITE; L(4);
+      ctx.beginPath(); ctx.moveTo(57,36+b); ctx.bezierCurveTo(57,80,10,60,0,88); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(-8,84,16,18,4); ctx.stroke();
+      ctx.strokeStyle = RED2; L(3); ctx.globalAlpha = 0.6+0.4*Math.sin(k*TAU*2);
+      for (const s of [-1,1]){ ctx.beginPath(); ctx.arc(s*57, 11+b, 46, s>0?-0.5:Math.PI-0.5+1, s>0?0.5:Math.PI+0.5); ctx.stroke(); }
+      ctx.globalAlpha = 1; break; }
+    case 'etoile': {
+      ctx.fillStyle = RED; ctx.beginPath();
+      for (let i=0;i<10;i++){ const r = i%2?32:76, a = -Math.PI/2 + i*Math.PI/5; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); }
+      ctx.closePath(); ctx.fill(); break; }
+    default: phone(0,0); ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0,52,8,0,TAU); ctx.fill();
+  }
+}
+// médaillon de l'icône : anneaux qui tournent + icône
+function medallion(cx, cy, r, name, t, a, k){
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, cy);
+  const g = ctx.createRadialGradient(0,0,0,0,0,r*1.25);
+  g.addColorStop(0,'rgba(227,20,28,0.30)'); g.addColorStop(.6,'rgba(227,20,28,0.08)'); g.addColorStop(1,'rgba(227,20,28,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,r*1.25,0,TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(12,12,16,0.85)'; ctx.beginPath(); ctx.arc(0,0,r*0.82,0,TAU); ctx.fill();
+  ctx.lineCap = 'round';
+  ctx.save(); ctx.rotate(t*0.6); ctx.strokeStyle = RED; ctx.lineWidth = r*0.035;
+  ctx.beginPath(); ctx.arc(0,0,r*0.95,0,Math.PI*0.6); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,0,r*0.95,Math.PI,Math.PI*1.6); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.rotate(-t*0.35); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = r*0.012;
+  ctx.setLineDash([r*0.02, r*0.05]); ctx.beginPath(); ctx.arc(0,0,r*1.08,0,TAU); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = r*0.01; ctx.beginPath(); ctx.arc(0,0,r*0.82,0,TAU); ctx.stroke();
+  const s = r/125 * (0.85 + 0.15*eBack(clamp(k*3)));
+  ctx.scale(s, s); icon(name, (t%4)/4);
+  ctx.restore();
+}
+
+// ── Texte : taille ajustée automatiquement à la boîte ──────────────────────
+function fitLines(text, maxW, maxH, weight, maxSize, maxLines){
+  const words = text.split(/\s+/);
+  for (let size = maxSize; size > 8; size *= 0.95){
+    ctx.font = `${weight} ${size}px ${FONT}`;
+    for (let n = 1; n <= maxLines; n++){
+      const lines = wrap(words, maxW, n); if (!lines) continue;
+      if (lines.length * size * 1.08 <= maxH) return {lines, size};
+    }
+  }
+  ctx.font = `${weight} 10px ${FONT}`; return {lines:[text], size:10};
+}
+function wrap(words, maxW, n){
+  const lines = []; let cur = '';
+  for (const w of words){
+    const tst = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(tst).width <= maxW) cur = tst;
+    else { if (!cur) return null; lines.push(cur); cur = w; if (ctx.measureText(w).width > maxW) return null; }
+  }
+  if (cur) lines.push(cur);
+  return lines.length <= n ? lines : null;
+}
+/* Bloc titre animé : révélation ligne par ligne derrière un masque,
+   barre rouge qui se déploie, sortie vers la gauche. */
+function titleBlock(o){
+  const {text, sub, x, y, w, h, align, kin, kout, maxSize, weight=800} = o;
+  if (kin <= 0 || kout >= 1) return;
+  const subH = sub ? h*0.22 : 0;
+  const f = fitLines(text, w, h - subH - 40*U, weight, maxSize, 3);
+  const lh = f.size * 1.08, blockH = f.lines.length*lh;
+  let ty = y + (h - blockH - subH - (sub?20*U:0)) / 2;
+  const out = eIn(kout);
+  ctx.save();
+  ctx.globalAlpha = 1 - out;
+  ctx.translate(-out * 90*U, 0);
+  ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  const ax = align === 'center' ? x + w/2 : x;
+  // barre rouge
+  const bk = eOut(lin(kin, 0, 0.55));
+  const bw = Math.min(w*0.32, 220*U) * bk, bh = 8*U;
+  const bx = align === 'center' ? x + w/2 - bw/2 : x;
+  ctx.fillStyle = RED; ctx.shadowColor = RED; ctx.shadowBlur = 18*U;
+  ctx.fillRect(bx, ty - 34*U, bw, bh); ctx.shadowBlur = 0;
+  f.lines.forEach((ln, i) => {
+    const k = eOut(lin(kin, 0.1 + i*0.12, 0.75 + i*0.12));
+    const base = ty + (i+1)*lh - lh*0.2;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x - w, base - lh*1.02, w*3, lh*1.25); ctx.clip();
+    ctx.font = `${weight} ${f.size}px ${FONT}`;
+    // ombre portée + dégradé métal blanc
+    const g = ctx.createLinearGradient(0, base - f.size, 0, base);
+    g.addColorStop(0,'#ffffff'); g.addColorStop(.55,'#f1f1f4'); g.addColorStop(1,'#c9c9d1');
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(ln, ax + 3*U, base + (1-k)*lh*1.1 + 4*U);
+    ctx.fillStyle = g; ctx.fillText(ln, ax, base + (1-k)*lh*1.1);
+    ctx.restore();
+  });
+  if (sub){
+    const k = eOut(lin(kin, 0.35, 1));
+    const sf = fitLines(sub, w, subH, 500, f.size*0.42, 2);
+    ctx.font = `500 ${sf.size}px ${FONT}`; ctx.fillStyle = `rgba(235,235,240,${k})`;
+    sf.lines.forEach((ln,i)=> ctx.fillText(ln, ax, ty + blockH + 26*U + (i+1)*sf.size*1.15 + (1-k)*20*U));
+  }
+  ctx.restore();
+}
+
+// ── Mise en page selon le format ───────────────────────────────────────────
+function layout(){
+  if (MODE === 'paysage') return {
+    introLogo: {x:W/2, y:H*0.47, h:H*0.68},
+    bug:       {x:W*0.05 + H*0.1*LOGO_AR, y:H*0.14, h:H*0.2},
+    card:      {tx:W*0.08, ty:H*0.26, tw:W*0.52, th:H*0.5, align:'left', ix:W*0.79, iy:H*0.52, ir:H*0.26, maxSize:H*0.17},
+    outLogo:   {x:W*0.27, y:H*0.47, h:H*0.66},
+    outText:   {x:W*0.45, y:H*0.25, w:W*0.48, h:H*0.44, align:'left', maxSize:H*0.085},
+  };
+  if (MODE === 'portrait') return {
+    introLogo: {x:W/2, y:H*0.46, h:H*0.46},
+    bug:       {x:W/2, y:H*0.085, h:H*0.11},
+    card:      {tx:W*0.08, ty:H*0.56, tw:W*0.84, th:H*0.3, align:'center', ix:W/2, iy:H*0.37, ir:W*0.3, maxSize:W*0.15},
+    outLogo:   {x:W/2, y:H*0.36, h:H*0.44},
+    outText:   {x:W*0.08, y:H*0.64, w:W*0.84, h:H*0.22, align:'center', maxSize:W*0.085},
+  };
+  return { // 4:3, 5:4… (iPad)
+    introLogo: {x:W/2, y:H*0.47, h:H*0.66},
+    bug:       {x:W*0.06 + H*0.09*LOGO_AR, y:H*0.13, h:H*0.18},
+    card:      {tx:W*0.07, ty:H*0.26, tw:W*0.47, th:H*0.48, align:'left', ix:W*0.78, iy:H*0.5, ir:H*0.2, maxSize:W*0.1},
+    outLogo:   {x:W*0.27, y:H*0.47, h:H*0.6},
+    outText:   {x:W*0.47, y:H*0.27, w:W*0.47, h:H*0.4, align:'left', maxSize:W*0.06},
+  };
+}
+
+// ── Image à l'instant t ────────────────────────────────────────────────────
+function render(t){
+  t = ((t % T) + T) % T;
+  const Lo = layout();
+  background(t);
+  lightBurst(t, Lo.introLogo.x, Lo.introLogo.y);
+
+  // Position du logo : intro → vignette (pendant les messages) → conclusion → sortie
+  let lp, rot = 0, a = 1, s = -1, refl = 0;
+  const L0 = Lo.introLogo, B = Lo.bug, O = Lo.outLogo;
+  if (t < INTRO){
+    const kr = eOut(lin(t, 0.95, 2.5));
+    rot = (1 - kr) * Math.PI/2 * 0.98; a = lin(t, 0.95, 1.5);
+    const sc = mix(0.72, 1, eBack(lin(t, 0.95, 2.4)));
+    const km = eIO(lin(t, 4.0, 5.0));
+    lp = {x:mix(L0.x,B.x,km), y:mix(L0.y,B.y,km), h:mix(L0.h*sc,B.h,km)};
+    s = lin(t, 2.3, 3.6); refl = 1 - km;
+  } else if (t < OUT0 - 0.2 || cards.length === 0 && t < OUT0){
+    lp = {...B}; s = lin(t, OUT0 - 3.2, OUT0 - 2.2) || -1; if (s <= 0) s = -1;
+  } else {
+    const km = eIO(lin(t, OUT0 - 0.2, OUT0 + 1.0));
+    lp = {x:mix(B.x,O.x,km), y:mix(B.y,O.y,km), h:mix(B.h,O.h,km)};
+    refl = km; s = lin(t, OUT0 + 1.6, OUT0 + 2.9);
+    const ke = eIn(lin(t, T - 1.5, T - 0.35));
+    rot = -ke * Math.PI/2 * 0.98; a = 1 - lin(t, T - 0.9, T - 0.35);
+  }
+  drawLogo(lp.x, lp.y, lp.h, rot, a, s, refl);
+
+  // Messages
+  cards.forEach((c, i) => {
+    const lt = t - c.t0; if (lt < -0.1 || lt > c.d + 0.1) return;
+    const kin = lin(lt, 0.05, 1.0), kout = lin(lt, c.d - 0.6, c.d);
+    const C = Lo.card;
+    const ma = eOut(lin(lt, 0.0, 0.7)) * (1 - eIn(kout));
+    const mo = (1 - eOut(lin(lt,0,0.8))) * 60*U;
+    medallion(C.ix + mo, C.iy, C.ir * (0.9 + 0.1*ma), c.icone || ['reparation','vente','reconditionnement','accessoires'][i%4], t, ma, lin(lt,0,1));
+    titleBlock({text:c.titre, sub:c.sousTitre, x:C.tx, y:C.ty, w:C.tw, h:C.th, align:C.align, kin, kout, maxSize:C.maxSize});
+    // compteur discret 01 / 04 et barre de progression
+    ctx.save(); ctx.globalAlpha = eOut(lin(lt,0.2,0.8)) * (1 - kout);
+    const px = MODE==='portrait' ? W*0.2 : C.tx, pw = MODE==='portrait' ? W*0.6 : W*0.25, py = H*0.92;
+    ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(px, py, pw, 3*U);
+    ctx.fillStyle = RED; ctx.fillRect(px, py, pw * ((i + clamp(lt/c.d)) / cards.length), 3*U);
+    ctx.restore();
+  });
+
+  // Conclusion
+  if (CFG.final && t > OUT0){
+    const X = Lo.outText;
+    titleBlock({text:CFG.final, x:X.x, y:X.y, w:X.w, h:X.h, align:X.align,
+      kin:lin(t, OUT0 + 0.8, OUT0 + 2.0), kout:lin(t, T - 1.7, T - 1.0), maxSize:X.maxSize, weight:700});
+  }
+  // Onde lumineuse quand le logo se pose en conclusion
+  shockwave(t, OUT0 + 0.95, Lo.outLogo.x, Lo.outLogo.y, 0.12);
+}
+
+// ── Démarrage ──────────────────────────────────────────────────────────────
+window.MS_READY = Promise.all([
+  new Promise(r => logo.complete && logo.naturalWidth ? r() : (logo.onload = r)),
+  document.fonts.load(`800 40px "Inter Display"`), document.fonts.load(`700 40px "Inter Display"`), document.fonts.load(`500 40px "Inter Display"`),
+]).then(prepLogo);
+window.MS_RENDER = t => render(t);
+
+if (!CAPTURE){
+  addEventListener('resize', () => setSize(Math.round(innerWidth*devicePixelRatio), Math.round(innerHeight*devicePixelRatio)));
+  addEventListener('click', () => document.documentElement.requestFullscreen?.().catch(()=>{}));
+  MS_READY.then(() => { const t0 = performance.now();
+    const loop = () => { render((performance.now() - t0) / 1000); requestAnimationFrame(loop); }; loop(); });
+}
+</script>
+</body>
+</html>

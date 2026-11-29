@@ -1,0 +1,23 @@
+# Publicité animée MS-MOBILE (écrans et iPad de la boutique)
+
+Boucle silencieuse de 28 s (5 s d'intro, 4 s par message, 7 s de fin), qui se raccorde sans coupure.
+
+| Fichier | Rôle |
+|---|---|
+| `textes.js` | **Les messages affichés.** Seul fichier à modifier. |
+| `publicite.html` | L'animation. Ouverte dans un navigateur (iPad compris), elle tourne en boucle ; un toucher passe en plein écran. |
+| `assets/logo-ms-mobile.png` | Logo officiel, détouré par `prep_logo.py`. |
+| `render.cjs` | Fabrique directement les MP4 dans `videos/`. |
+
+## Refaire les vidéos après un changement de texte
+
+```bash
+node render.cjs                 # les 5 versions
+node render.cjs paysage-1080p   # une seule
+node render.cjs --apercu        # images fixes de contrôle
+```
+
+Il faut Node, Playwright (Chromium) et ffmpeg. La durée s'ajuste au nombre de messages.
+
+Versions produites : `paysage-1080p` (1920×1080), `paysage-4k` (3840×2160), `vertical-9x16` (1080×1920),
+`ipad-paysage` (2048×1536), `ipad-portrait` (1536×2048). Toutes en H.264, 30 i/s, sans piste audio.
