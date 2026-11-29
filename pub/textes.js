@@ -13,12 +13,12 @@
 // ─────────────────────────────────────────────────────────────────────────────
 window.MS_CONFIG = {
   cartes: [
-    { titre: "Traitement de données sécurisé.",                                  icone: "securite",    duree: 4.5 },
-    { titre: "Protection écran garantie à vie.",                                 icone: "protection",  duree: 4.5 },
-    { titre: "Déplacement pour dépannage, réparation sur rendez-vous (RDV).",    icone: "deplacement", duree: 5.5 },
-    { titre: "Problème résolu à 83 % (pourcentage à confirmer).",                icone: "reussite",    duree: 5 },
-    { titre: "Remise de prix pour les réparations destinées aux professionnels.", icone: "pro",         duree: 5.5 },
+    { titre: "Vos données personnelles sont traitées en toute confidentialité.",         icone: "securite",    duree: 5 },
+    { titre: "Protection d’écran garantie à vie.",                                        icone: "protection",  duree: 4.5 },
+    { titre: "Intervention à domicile ou sur site, et réparation sur rendez-vous.",       icone: "deplacement", duree: 5.5 },
+    { titre: "83 % des pannes résolues par nos techniciens.",                             icone: "reussite",    duree: 4.5 },
+    { titre: "Tarifs préférentiels pour les professionnels sur l’ensemble des réparations.", icone: "pro",      duree: 5.5 },
   ],
   // Dernier texte : affiché à côté du logo, en conclusion.
-  final: "Achat de téléphones d’occasion : voir avec le service d’achat, sur rendez-vous, avec possibilité d’achat sur place.",
+  final: "Rachat de vos téléphones d’occasion : sur rendez-vous auprès de notre service d’achat, ou directement en boutique.",
 };

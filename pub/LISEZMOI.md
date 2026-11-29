@@ -6,7 +6,7 @@ Boucle silencieuse de 40 s (5 s d’intro, 4,5 à 5,5 s par message, 10 s de fin
 |---|---|
 | `textes.js` | **Les messages affichés.** Seul fichier à modifier. |
 | `publicite.html` | L'animation. Ouverte dans un navigateur (iPad compris), elle tourne en boucle ; un toucher passe en plein écran. |
-| `assets/logo-ms-mobile.png` | Logo officiel, détouré par `prep_logo.py`. |
+| `assets/logo-ms-mobile-contour.png` | Logo officiel détouré avec contour blanc et bleu (produit par `prep_logo.py`). |
 | `render.cjs` | Fabrique directement les MP4 dans `videos/`. |
 
 ## Refaire les vidéos après un changement de texte
