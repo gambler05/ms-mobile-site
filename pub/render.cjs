@@ -68,7 +68,7 @@ async function renderVideo(browser, name){
       for (const name of ['paysage-1080p', 'vertical-9x16', 'ipad-paysage']){
         const [w, h] = VERSIONS[name]; const page = await open(browser, w, h);
         const T = await page.evaluate(() => window.MS_DURATION);
-        for (const t of [0, 1.2, 2.0, 3.5, 4.6, 7, 11, 15, 19, T-6, T-4, T-1.2, T-0.5]){
+        for (const t of [2.0, 4.6, 7.5, 12, 16.5, 21.5, 26.5, T-8.5, T-6, T-2, T-0.6]){
           await page.evaluate(x => window.MS_RENDER(x), t);
           await page.screenshot({ path: path.join(dir, `${name}_${t.toFixed(1).padStart(5,'0')}.jpg`), type: 'jpeg', quality: 85 });
         }

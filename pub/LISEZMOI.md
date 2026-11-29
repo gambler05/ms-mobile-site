@@ -1,6 +1,6 @@
 # Publicité animée MS-MOBILE (écrans et iPad de la boutique)
 
-Boucle silencieuse de 28 s (5 s d'intro, 4 s par message, 7 s de fin), qui se raccorde sans coupure.
+Boucle silencieuse de 40 s (5 s d’intro, 4,5 à 5,5 s par message, 10 s de fin avec le dernier texte), qui se raccorde sans coupure.
 
 | Fichier | Rôle |
 |---|---|
