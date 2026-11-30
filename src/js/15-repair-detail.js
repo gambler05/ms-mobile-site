@@ -23,6 +23,7 @@
       + '<a class="btn ghost small" href="#/repairs">← Réparations</a>'
       + '<div class="row-btns">'
       + '<button type="button" class="btn small" data-act="edit">' + ui.icon('edit') + ' Modifier</button>'
+      + '<button type="button" class="btn small" data-act="ack">' + ui.icon('sms') + ' Accusé de réception</button>'
       + '<button type="button" class="btn small" data-act="ticket">' + ui.icon('print') + ' Ticket</button>'
       + '<button type="button" class="btn small" data-act="invoice">' + ui.icon('doc') + ' Facture</button>'
       + '<button type="button" class="btn primary small" data-act="finish">' + ui.icon('check') + ' Fin d’intervention</button>'
@@ -77,6 +78,7 @@
 
   function statusCard(repair) {
     return '<section class="card"><h2>Statut et historique</h2>'
+      + ackLine(repair)
       + '<div class="status-line">' + model.REPAIR_STATUSES.map((s) => {
         const done = model.REPAIR_STATUSES.indexOf(s) <= model.REPAIR_STATUSES.indexOf(repair.status);
         return '<button type="button" class="step' + (done ? ' done' : '') + (s === repair.status ? ' current' : '') + '" data-status="' + esc(s) + '">'
@@ -87,6 +89,15 @@
         + '<span class="muted"> — ' + esc(fmtDateTime(h.date)) + (h.user ? ' · ' + esc(h.user) : '') + '</span>'
         + (h.note ? '<p class="muted">' + esc(h.note) + '</p>' : '') + '</div></li>').join('')
       + '</ol></section>';
+  }
+
+  /** « En attente du technicien » : la fiche est prise en charge, personne ne l'a encore commencée. */
+  function ackLine(repair) {
+    if (S(repair.status) !== model.REPAIR_STATUSES[0]) return '';
+    const sent = S(repair.ackAt)
+      ? ui.badge('Client prévenu le ' + fmtDateTime(repair.ackAt), 'good')
+      : ui.badge('Accusé de réception non envoyé', 'warn');
+    return '<p class="ack-line" data-ack-line>' + ui.icon('wrench') + ' <b>En attente du technicien</b> ' + sent + '</p>';
   }
 
   function partsCard(repair) {
@@ -152,6 +163,7 @@
     });
     ui.on(host, '[data-act="cash"]', 'click', () => openCash(repair));
     ui.on(host, '[data-act="finish"]', 'click', () => openFinish(repair));
+    ui.on(host, '[data-act="ack"]', 'click', () => openAck(ops.findRepair(repair.id)));
     ui.on(host, '[data-act="sign"]', 'click', () => openSignature(repair));
     ui.on(host, '[data-act="ticket"]', 'click', () => MS.print.ticket(repair));
     ui.on(host, '[data-act="invoice"]', 'click', () => MS.print.invoice(repair));
@@ -267,11 +279,11 @@
 
   /* -------------------- Fin d'intervention -------------------- */
 
-  function smsText(repair) {
+  function smsText(repair, template) {
     const settings = O(store.state.settings);
     const client = ops.findClient(repair.clientId);
     const name = S(client ? client.name : repair.clientName) || 'Bonjour';
-    return S(settings.smsTemplate)
+    return S(template === undefined ? settings.smsTemplate : template)
       .replace(/\{client\}/gi, name)
       .replace(/\{appareil\}/gi, S(repair.device))
       .replace(/\{boutique\}/gi, S(settings.shopName))
@@ -280,10 +292,74 @@
       .replace(/\{garantie\}/gi, String(I(settings.warrantyMonths, 3, 0)));
   }
 
+  function repairPhone(repair) {
+    return S(repair.clientPhone) || S(O(ops.findClient(repair.clientId)).phone);
+  }
+
+  /** Branche « Ouvrir l'application SMS » et « Copier » ; onSent(how) est appele apres l'un ou l'autre. */
+  function bindSms(root, repair, onSent) {
+    ui.on(root, '[data-act="sms"]', 'click', () => {
+      const body = S(ui.$('#sms-body', root).value);
+      const to = S(ui.$('#sms-phone', root).value).replace(/[^\d+]/g, '');
+      if (!to) { ui.toast('Renseignez un numéro de téléphone.', 'info'); return; }
+      const href = 'sms:' + to + '?&body=' + encodeURIComponent(body);
+      try {
+        window.location.href = href;
+        if (onSent) onSent('sms', to);
+      } catch (e) {
+        ui.toast("Aucune application de messagerie n’a pu être ouverte. Copiez le message.", 'error');
+      }
+    });
+    ui.on(root, '[data-act="copy"]', 'click', async () => {
+      const body = S(ui.$('#sms-body', root).value);
+      try {
+        await navigator.clipboard.writeText(body);
+        ui.toast('Message copié.', 'success');
+        if (onSent) onSent('copy');
+      } catch (e) {
+        const ta = ui.$('#sms-body', root);
+        ta.select();
+        ui.toast('Copiez le message sélectionné (Ctrl+C).', 'info');
+      }
+    });
+  }
+
+  function smsBlockHtml(message, phone, primary) {
+    return '<label class="field wide"><span>Message</span><textarea id="sms-body" rows="4">' + esc(message) + '</textarea></label>'
+      + '<label class="field"><span>Numéro</span><input id="sms-phone" value="' + esc(phone) + '" placeholder="06 12 34 56 78"></label>'
+      + '<div class="row-btns"><button type="button" class="btn' + (primary ? ' primary' : '') + '" data-act="sms">Ouvrir l’application SMS</button>'
+      + '<button type="button" class="btn ghost" data-act="copy">Copier le message</button></div>'
+      + '<p class="muted small">Dépend d’une application de messagerie sur l’appareil : sur un ordinateur sans relais de messages, l’envoi n’est pas possible. Le message reste copiable.</p>';
+  }
+
+  /* -------------------- Accuse de reception -------------------- */
+
+  /** Reponse au client a la prise en charge : l'appareil est recu et attend le technicien. */
+  function openAck(repair) {
+    if (!repair) return;
+    const settings = O(store.state.settings);
+    const message = smsText(repair, S(settings.ackTemplate, model.FACTORY_SETTINGS.ackTemplate) || model.FACTORY_SETTINGS.ackTemplate);
+    const m = ui.modal({
+      title: 'Accusé de réception — ' + repair.number,
+      body: '<div class="ack">'
+        + '<p class="lead">' + ui.icon('check') + ' Fiche créée. L’appareil reste <b>en attente du technicien</b>.</p>'
+        + (repair.ackAt ? '<p class="muted">Un accusé a déjà été envoyé le ' + esc(fmtDateTime(repair.ackAt)) + '.</p>' : '')
+        + '<div class="form-grid">' + smsBlockHtml(message, repairPhone(repair), true) + '</div>'
+        + '</div>',
+      footer: '<button type="button" class="btn ghost" data-close>Plus tard</button>',
+    });
+    if (!m) return;
+    bindSms(m.el, repair, (how) => {
+      ops.markRepairAck(repair.id, how);
+      if (how === 'sms') { m.close(); ui.toast('Accusé de réception envoyé. La fiche attend le technicien.', 'success'); }
+      MS.app.render();
+    });
+  }
+
   function openFinish(repair) {
     if (!repair) return;
     const balance = model.repairBalance(repair);
-    const phone = S(repair.clientPhone) || S(O(ops.findClient(repair.clientId)).phone);
+    const phone = repairPhone(repair);
     const parts = A(repair.parts);
     const pending = parts.filter((p) => !p.fromStock && S(p.productId));
     const message = smsText(repair);
@@ -293,11 +369,7 @@
       size: 'lg',
       body: '<div class="finish">'
         + '<section class="finish-block"><h3>' + ui.icon('sms') + ' Prévenir le client</h3>'
-        + '<label class="field wide"><span>Message</span><textarea id="sms-body" rows="3">' + esc(message) + '</textarea></label>'
-        + '<label class="field"><span>Numéro</span><input id="sms-phone" value="' + esc(phone) + '" placeholder="06 12 34 56 78"></label>'
-        + '<div class="row-btns"><button type="button" class="btn" data-act="sms">Ouvrir l’application SMS</button>'
-        + '<button type="button" class="btn ghost" data-act="copy">Copier le message</button></div>'
-        + '<p class="muted small">Dépend d’une application de messagerie sur l’appareil : sur un ordinateur sans relais de messages, l’envoi n’est pas possible. Le message reste copiable.</p>'
+        + smsBlockHtml(message, phone)
         + '</section>'
 
         + '<section class="finish-block"><h3>' + ui.icon('euro') + ' Encaisser le solde</h3>'
@@ -328,29 +400,10 @@
     });
     if (!m) return;
 
-    ui.on(m.el, '[data-act="sms"]', 'click', () => {
-      const body = S(ui.$('#sms-body', m.el).value);
-      const to = S(ui.$('#sms-phone', m.el).value).replace(/[^\d+]/g, '');
-      if (!to) { ui.toast('Renseignez un numéro de téléphone.', 'info'); return; }
-      const href = 'sms:' + to + '?&body=' + encodeURIComponent(body);
-      try {
-        window.location.href = href;
-        store.log('SMS client', repair.number + ' — ' + to, 'sms');
-        store.save({ reason: 'repairs', silent: true });
-      } catch (e) {
-        ui.toast("Aucune application de messagerie n’a pu être ouverte. Copiez le message.", 'error');
-      }
-    });
-    ui.on(m.el, '[data-act="copy"]', 'click', async () => {
-      const body = S(ui.$('#sms-body', m.el).value);
-      try {
-        await navigator.clipboard.writeText(body);
-        ui.toast('Message copié.', 'success');
-      } catch (e) {
-        const ta = ui.$('#sms-body', m.el);
-        ta.select();
-        ui.toast('Copiez le message sélectionné (Ctrl+C).', 'info');
-      }
+    bindSms(m.el, repair, (how, to) => {
+      if (how !== 'sms') return;
+      store.log('SMS client', repair.number + ' — ' + to, 'sms');
+      store.save({ reason: 'repairs', silent: true });
     });
     ui.on(m.el, '[data-act="cash"]', 'click', () => { m.close(); openCash(ops.findRepair(repair.id)); });
     ui.on(m.el, '[data-toggle]', 'click', (e, el) => {
@@ -411,5 +464,5 @@
     });
   }
 
-  MS.screens.repair = { render, openFinish, openCash, smsText };
+  MS.screens.repair = { render, openFinish, openCash, openAck, smsText };
 })();

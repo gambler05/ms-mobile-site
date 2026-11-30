@@ -138,8 +138,13 @@
       if (!res.ok) { ui.toast(res.error, 'error'); return; }
       m.close();
       ui.toast(repair ? 'Fiche mise à jour.' : 'Fiche ' + res.repair.number + ' créée.', 'success');
-      if (!repair) MS.app.go('repair/' + res.repair.id);
-      else MS.app.render();
+      if (!repair) {
+        MS.app.go('repair/' + res.repair.id);
+        // Reponse automatique : l'accuse de reception est pret a partir des la creation.
+        if (ops.autoAckEnabled() && res.repair.status === model.REPAIR_STATUSES[0]) {
+          setTimeout(() => MS.screens.repair.openAck(ops.findRepair(res.repair.id)), 60);
+        }
+      } else MS.app.render();
     };
     ui.on(m.el, '[data-act="save"]', 'click', submit);
     ui.$('#repair-form', m.el).addEventListener('submit', (e) => { e.preventDefault(); submit(); });

@@ -40,9 +40,13 @@
   function documentsHtml(s) {
     return '<section class="card"><h2>Documents</h2>'
       + '<form id="docs-form" class="form-grid">'
-      + '<label class="field wide"><span>Modèle de SMS</span>'
+      + '<label class="field wide"><span>Modèle de SMS (fin d’intervention)</span>'
       + '<textarea name="smsTemplate" rows="3">' + esc(s.smsTemplate) + '</textarea></label>'
       + '<p class="muted wide">Variables : <code>{client}</code>, <code>{appareil}</code>, <code>{boutique}</code>, <code>{montant}</code>, <code>{reference}</code>, <code>{garantie}</code>.</p>'
+      + '<label class="field check wide"><input type="checkbox" name="autoAck"' + (s.autoAck !== false ? ' checked' : '') + '>'
+      + '<span>Réponse automatique à la prise en charge : à chaque nouvelle fiche, préparer l’accusé de réception au client et laisser l’appareil « En attente » du technicien</span></label>'
+      + '<label class="field wide"><span>Modèle de l’accusé de réception</span>'
+      + '<textarea name="ackTemplate" rows="3">' + esc(s.ackTemplate) + '</textarea></label>'
       + '<label class="field wide"><span>Conditions de dépôt (imprimées sur le ticket)</span>'
       + '<textarea name="cgv" rows="5">' + esc(s.cgv) + '</textarea></label>'
       + '<div class="field wide"><span class="field-label">Logo</span>'
@@ -186,6 +190,8 @@
       const data = Object.fromEntries(new FormData(docs).entries());
       store.state.settings.smsTemplate = S(data.smsTemplate);
       store.state.settings.cgv = S(data.cgv);
+      store.state.settings.autoAck = data.autoAck === 'on';
+      store.state.settings.ackTemplate = S(data.ackTemplate) || model.FACTORY_SETTINGS.ackTemplate;
       store.log('Paramètres modifiés', 'Documents', 'settings');
       store.save({ reason: 'settings' });
       ui.toast('Documents enregistrés.', 'success');

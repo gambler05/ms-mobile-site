@@ -479,6 +479,9 @@ textarea { resize: vertical; }
 /* -------------------- Fiche de réparation -------------------- */
 
 .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; color: var(--slate); }
+.ack-line svg { width: 16px; height: 16px; flex: none; }
+.field.check input[type="checkbox"] { width: auto; flex: none; }
 .status-line { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .step {
   font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface);
@@ -929,7 +932,7 @@ globalThis.MS.config = {
   "storageKey": "msmobile.republique.v1",
   "syncDoc": "shops/republique",
   "firebase": {},
-  "buildDate": "2026-09-19"
+  "buildDate": "2026-11-30"
 };
 /* Premier démarrage : l’identité de la boutique renseigne les paramètres restés au réglage d’usine. */
 globalThis.MS.configDefaults = { shopName: MS.config.shopName, docName: MS.config.docName, address: MS.config.address, phone: MS.config.phone, email: MS.config.email, siret: MS.config.siret, logo: MS.config.logo };
@@ -1320,6 +1323,8 @@ MS.util = {
     lowStock: 2,
     warrantyMonths: 3,
     smsTemplate: 'Bonjour {client}, votre {appareil} est prêt. Montant à régler : {montant}. {boutique} — réf. {reference}.',
+    autoAck: true,
+    ackTemplate: 'Bonjour {client}, nous avons bien reçu votre {appareil} (réf. {reference}). Il est en attente de notre technicien : nous vous recontactons dès qu’il l’a examiné. {boutique}.',
     cgv: "Le client déclare avoir pris connaissance des conditions de dépôt. Tout appareil non retiré dans un délai de 90 jours pourra être considéré comme abandonné. La garantie couvre la pièce remplacée pendant {garantie} mois, hors casse, oxydation et mauvaise utilisation. Une sauvegarde des données est recommandée avant intervention : l’atelier ne peut être tenu responsable d’une perte de données.",
     logo: '',
     theme: 'light',
@@ -1344,6 +1349,8 @@ MS.util = {
     out.lowStock = I(s.lowStock === undefined ? FACTORY_SETTINGS.lowStock : s.lowStock, FACTORY_SETTINGS.lowStock, 0);
     out.warrantyMonths = I(s.warrantyMonths === undefined ? FACTORY_SETTINGS.warrantyMonths : s.warrantyMonths, FACTORY_SETTINGS.warrantyMonths, 0);
     out.smsTemplate = S(s.smsTemplate, FACTORY_SETTINGS.smsTemplate) || FACTORY_SETTINGS.smsTemplate;
+    out.autoAck = s.autoAck === undefined ? FACTORY_SETTINGS.autoAck : (s.autoAck === true || s.autoAck === 'true' || s.autoAck === 'on' || s.autoAck === 1);
+    out.ackTemplate = S(s.ackTemplate, FACTORY_SETTINGS.ackTemplate) || FACTORY_SETTINGS.ackTemplate;
     out.cgv = S(s.cgv, FACTORY_SETTINGS.cgv) || FACTORY_SETTINGS.cgv;
     out.logo = S(s.logo);
     out.theme = pick(s.theme, ['light', 'dark'], 'light');
@@ -1470,6 +1477,7 @@ MS.util = {
       parts: A(r.parts).map(normPart),
       signature: S(r.signature),
       invoiceNo: S(r.invoiceNo),
+      ackAt: S(r.ackAt) && !Number.isNaN(Date.parse(S(r.ackAt))) ? D(r.ackAt) : '',
       history,
       notes: S(r.notes),
       createdAt: D(r.createdAt),
@@ -3631,10 +3639,13 @@ MS.util = {
     if (!S(d.device).trim()) return { ok: false, error: "L’appareil est obligatoire." };
     if (!S(d.issue).trim()) return { ok: false, error: 'La panne déclarée est obligatoire.' };
     const { number, counter } = model.nextRepairNumber(store.state);
+    const status = MS.util.pick(d.status, model.REPAIR_STATUSES, model.REPAIR_STATUSES[0]);
+    // Accuse de reception actif : la fiche reste « En attente » du technicien.
+    const waiting = autoAckEnabled() && status === model.REPAIR_STATUSES[0];
     const repair = model.normRepair(Object.assign({}, d, {
-      id: uid('rep'), number, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-      history: [{ status: MS.util.pick(d.status, model.REPAIR_STATUSES, model.REPAIR_STATUSES[0]),
-        date: new Date().toISOString(), note: 'Prise en charge', user: MS.auth.currentUserName() }],
+      id: uid('rep'), number, status, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      history: [{ status, date: new Date().toISOString(),
+        note: waiting ? 'Prise en charge — en attente du technicien' : 'Prise en charge', user: MS.auth.currentUserName() }],
     }), 0);
     store.state.repairs.unshift(repair);
     store.state.counters.repair = counter;
@@ -3658,6 +3669,27 @@ MS.util = {
     merged.updatedAt = new Date().toISOString();
     Object.assign(repair, merged);
     store.log('Fiche modifiée', repair.number + ' — ' + repair.device, 'edit', { key: 'repair:' + repair.id });
+    store.save({ reason: 'repairs' });
+    return { ok: true, repair };
+  }
+
+  function autoAckEnabled() {
+    return O(store.state.settings).autoAck !== false;
+  }
+
+  /** Enregistre l'envoi de l'accuse de reception au client (SMS ouvert ou message copie). */
+  function markRepairAck(id, how) {
+    const repair = findRepair(id);
+    if (!repair) return { ok: false, error: 'Fiche introuvable.' };
+    const now = new Date().toISOString();
+    repair.ackAt = now;
+    repair.updatedAt = now;
+    repair.history = A(repair.history).concat([{
+      status: repair.status, date: now,
+      note: 'Accusé de réception ' + (how === 'copy' ? 'copié pour le client' : 'envoyé au client par SMS'),
+      user: MS.auth.currentUserName(),
+    }]);
+    store.log('Accusé de réception', repair.number + (how === 'copy' ? ' — message copié' : ' — SMS'), 'sms');
     store.save({ reason: 'repairs' });
     return { ok: true, repair };
   }
@@ -3913,7 +3945,7 @@ MS.util = {
     findProduct, findRepair, findClient,
     adjustStock, setStockQty, takeFromStock, giveBackToStock, saveProduct, deleteProduct,
     recordCash, recordWithdraw,
-    createRepair, updateRepair, setRepairStatus, deleteRepair,
+    createRepair, updateRepair, setRepairStatus, deleteRepair, markRepairAck, autoAckEnabled,
     addPart, togglePartStock, removePart, setPartQty,
     saveClient, deleteClient, repairsOfClient, countRepairs, searchClients,
     findPricing, priceFromText,
@@ -4938,8 +4970,13 @@ MS.util = {
       if (!res.ok) { ui.toast(res.error, 'error'); return; }
       m.close();
       ui.toast(repair ? 'Fiche mise à jour.' : 'Fiche ' + res.repair.number + ' créée.', 'success');
-      if (!repair) MS.app.go('repair/' + res.repair.id);
-      else MS.app.render();
+      if (!repair) {
+        MS.app.go('repair/' + res.repair.id);
+        // Reponse automatique : l'accuse de reception est pret a partir des la creation.
+        if (ops.autoAckEnabled() && res.repair.status === model.REPAIR_STATUSES[0]) {
+          setTimeout(() => MS.screens.repair.openAck(ops.findRepair(res.repair.id)), 60);
+        }
+      } else MS.app.render();
     };
     ui.on(m.el, '[data-act="save"]', 'click', submit);
     ui.$('#repair-form', m.el).addEventListener('submit', (e) => { e.preventDefault(); submit(); });
@@ -5135,6 +5172,7 @@ MS.util = {
       + '<a class="btn ghost small" href="#/repairs">← Réparations</a>'
       + '<div class="row-btns">'
       + '<button type="button" class="btn small" data-act="edit">' + ui.icon('edit') + ' Modifier</button>'
+      + '<button type="button" class="btn small" data-act="ack">' + ui.icon('sms') + ' Accusé de réception</button>'
       + '<button type="button" class="btn small" data-act="ticket">' + ui.icon('print') + ' Ticket</button>'
       + '<button type="button" class="btn small" data-act="invoice">' + ui.icon('doc') + ' Facture</button>'
       + '<button type="button" class="btn primary small" data-act="finish">' + ui.icon('check') + ' Fin d’intervention</button>'
@@ -5189,6 +5227,7 @@ MS.util = {
 
   function statusCard(repair) {
     return '<section class="card"><h2>Statut et historique</h2>'
+      + ackLine(repair)
       + '<div class="status-line">' + model.REPAIR_STATUSES.map((s) => {
         const done = model.REPAIR_STATUSES.indexOf(s) <= model.REPAIR_STATUSES.indexOf(repair.status);
         return '<button type="button" class="step' + (done ? ' done' : '') + (s === repair.status ? ' current' : '') + '" data-status="' + esc(s) + '">'
@@ -5199,6 +5238,15 @@ MS.util = {
         + '<span class="muted"> — ' + esc(fmtDateTime(h.date)) + (h.user ? ' · ' + esc(h.user) : '') + '</span>'
         + (h.note ? '<p class="muted">' + esc(h.note) + '</p>' : '') + '</div></li>').join('')
       + '</ol></section>';
+  }
+
+  /** « En attente du technicien » : la fiche est prise en charge, personne ne l'a encore commencée. */
+  function ackLine(repair) {
+    if (S(repair.status) !== model.REPAIR_STATUSES[0]) return '';
+    const sent = S(repair.ackAt)
+      ? ui.badge('Client prévenu le ' + fmtDateTime(repair.ackAt), 'good')
+      : ui.badge('Accusé de réception non envoyé', 'warn');
+    return '<p class="ack-line" data-ack-line>' + ui.icon('wrench') + ' <b>En attente du technicien</b> ' + sent + '</p>';
   }
 
   function partsCard(repair) {
@@ -5264,6 +5312,7 @@ MS.util = {
     });
     ui.on(host, '[data-act="cash"]', 'click', () => openCash(repair));
     ui.on(host, '[data-act="finish"]', 'click', () => openFinish(repair));
+    ui.on(host, '[data-act="ack"]', 'click', () => openAck(ops.findRepair(repair.id)));
     ui.on(host, '[data-act="sign"]', 'click', () => openSignature(repair));
     ui.on(host, '[data-act="ticket"]', 'click', () => MS.print.ticket(repair));
     ui.on(host, '[data-act="invoice"]', 'click', () => MS.print.invoice(repair));
@@ -5379,11 +5428,11 @@ MS.util = {
 
   /* -------------------- Fin d'intervention -------------------- */
 
-  function smsText(repair) {
+  function smsText(repair, template) {
     const settings = O(store.state.settings);
     const client = ops.findClient(repair.clientId);
     const name = S(client ? client.name : repair.clientName) || 'Bonjour';
-    return S(settings.smsTemplate)
+    return S(template === undefined ? settings.smsTemplate : template)
       .replace(/\{client\}/gi, name)
       .replace(/\{appareil\}/gi, S(repair.device))
       .replace(/\{boutique\}/gi, S(settings.shopName))
@@ -5392,10 +5441,74 @@ MS.util = {
       .replace(/\{garantie\}/gi, String(I(settings.warrantyMonths, 3, 0)));
   }
 
+  function repairPhone(repair) {
+    return S(repair.clientPhone) || S(O(ops.findClient(repair.clientId)).phone);
+  }
+
+  /** Branche « Ouvrir l'application SMS » et « Copier » ; onSent(how) est appele apres l'un ou l'autre. */
+  function bindSms(root, repair, onSent) {
+    ui.on(root, '[data-act="sms"]', 'click', () => {
+      const body = S(ui.$('#sms-body', root).value);
+      const to = S(ui.$('#sms-phone', root).value).replace(/[^\d+]/g, '');
+      if (!to) { ui.toast('Renseignez un numéro de téléphone.', 'info'); return; }
+      const href = 'sms:' + to + '?&body=' + encodeURIComponent(body);
+      try {
+        window.location.href = href;
+        if (onSent) onSent('sms', to);
+      } catch (e) {
+        ui.toast("Aucune application de messagerie n’a pu être ouverte. Copiez le message.", 'error');
+      }
+    });
+    ui.on(root, '[data-act="copy"]', 'click', async () => {
+      const body = S(ui.$('#sms-body', root).value);
+      try {
+        await navigator.clipboard.writeText(body);
+        ui.toast('Message copié.', 'success');
+        if (onSent) onSent('copy');
+      } catch (e) {
+        const ta = ui.$('#sms-body', root);
+        ta.select();
+        ui.toast('Copiez le message sélectionné (Ctrl+C).', 'info');
+      }
+    });
+  }
+
+  function smsBlockHtml(message, phone, primary) {
+    return '<label class="field wide"><span>Message</span><textarea id="sms-body" rows="4">' + esc(message) + '</textarea></label>'
+      + '<label class="field"><span>Numéro</span><input id="sms-phone" value="' + esc(phone) + '" placeholder="06 12 34 56 78"></label>'
+      + '<div class="row-btns"><button type="button" class="btn' + (primary ? ' primary' : '') + '" data-act="sms">Ouvrir l’application SMS</button>'
+      + '<button type="button" class="btn ghost" data-act="copy">Copier le message</button></div>'
+      + '<p class="muted small">Dépend d’une application de messagerie sur l’appareil : sur un ordinateur sans relais de messages, l’envoi n’est pas possible. Le message reste copiable.</p>';
+  }
+
+  /* -------------------- Accuse de reception -------------------- */
+
+  /** Reponse au client a la prise en charge : l'appareil est recu et attend le technicien. */
+  function openAck(repair) {
+    if (!repair) return;
+    const settings = O(store.state.settings);
+    const message = smsText(repair, S(settings.ackTemplate, model.FACTORY_SETTINGS.ackTemplate) || model.FACTORY_SETTINGS.ackTemplate);
+    const m = ui.modal({
+      title: 'Accusé de réception — ' + repair.number,
+      body: '<div class="ack">'
+        + '<p class="lead">' + ui.icon('check') + ' Fiche créée. L’appareil reste <b>en attente du technicien</b>.</p>'
+        + (repair.ackAt ? '<p class="muted">Un accusé a déjà été envoyé le ' + esc(fmtDateTime(repair.ackAt)) + '.</p>' : '')
+        + '<div class="form-grid">' + smsBlockHtml(message, repairPhone(repair), true) + '</div>'
+        + '</div>',
+      footer: '<button type="button" class="btn ghost" data-close>Plus tard</button>',
+    });
+    if (!m) return;
+    bindSms(m.el, repair, (how) => {
+      ops.markRepairAck(repair.id, how);
+      if (how === 'sms') { m.close(); ui.toast('Accusé de réception envoyé. La fiche attend le technicien.', 'success'); }
+      MS.app.render();
+    });
+  }
+
   function openFinish(repair) {
     if (!repair) return;
     const balance = model.repairBalance(repair);
-    const phone = S(repair.clientPhone) || S(O(ops.findClient(repair.clientId)).phone);
+    const phone = repairPhone(repair);
     const parts = A(repair.parts);
     const pending = parts.filter((p) => !p.fromStock && S(p.productId));
     const message = smsText(repair);
@@ -5405,11 +5518,7 @@ MS.util = {
       size: 'lg',
       body: '<div class="finish">'
         + '<section class="finish-block"><h3>' + ui.icon('sms') + ' Prévenir le client</h3>'
-        + '<label class="field wide"><span>Message</span><textarea id="sms-body" rows="3">' + esc(message) + '</textarea></label>'
-        + '<label class="field"><span>Numéro</span><input id="sms-phone" value="' + esc(phone) + '" placeholder="06 12 34 56 78"></label>'
-        + '<div class="row-btns"><button type="button" class="btn" data-act="sms">Ouvrir l’application SMS</button>'
-        + '<button type="button" class="btn ghost" data-act="copy">Copier le message</button></div>'
-        + '<p class="muted small">Dépend d’une application de messagerie sur l’appareil : sur un ordinateur sans relais de messages, l’envoi n’est pas possible. Le message reste copiable.</p>'
+        + smsBlockHtml(message, phone)
         + '</section>'
 
         + '<section class="finish-block"><h3>' + ui.icon('euro') + ' Encaisser le solde</h3>'
@@ -5440,29 +5549,10 @@ MS.util = {
     });
     if (!m) return;
 
-    ui.on(m.el, '[data-act="sms"]', 'click', () => {
-      const body = S(ui.$('#sms-body', m.el).value);
-      const to = S(ui.$('#sms-phone', m.el).value).replace(/[^\d+]/g, '');
-      if (!to) { ui.toast('Renseignez un numéro de téléphone.', 'info'); return; }
-      const href = 'sms:' + to + '?&body=' + encodeURIComponent(body);
-      try {
-        window.location.href = href;
-        store.log('SMS client', repair.number + ' — ' + to, 'sms');
-        store.save({ reason: 'repairs', silent: true });
-      } catch (e) {
-        ui.toast("Aucune application de messagerie n’a pu être ouverte. Copiez le message.", 'error');
-      }
-    });
-    ui.on(m.el, '[data-act="copy"]', 'click', async () => {
-      const body = S(ui.$('#sms-body', m.el).value);
-      try {
-        await navigator.clipboard.writeText(body);
-        ui.toast('Message copié.', 'success');
-      } catch (e) {
-        const ta = ui.$('#sms-body', m.el);
-        ta.select();
-        ui.toast('Copiez le message sélectionné (Ctrl+C).', 'info');
-      }
+    bindSms(m.el, repair, (how, to) => {
+      if (how !== 'sms') return;
+      store.log('SMS client', repair.number + ' — ' + to, 'sms');
+      store.save({ reason: 'repairs', silent: true });
     });
     ui.on(m.el, '[data-act="cash"]', 'click', () => { m.close(); openCash(ops.findRepair(repair.id)); });
     ui.on(m.el, '[data-toggle]', 'click', (e, el) => {
@@ -5523,7 +5613,7 @@ MS.util = {
     });
   }
 
-  MS.screens.repair = { render, openFinish, openCash, smsText };
+  MS.screens.repair = { render, openFinish, openCash, openAck, smsText };
 })();
 
 /* ===== 16-clients.js ===== */
@@ -6008,9 +6098,13 @@ MS.util = {
   function documentsHtml(s) {
     return '<section class="card"><h2>Documents</h2>'
       + '<form id="docs-form" class="form-grid">'
-      + '<label class="field wide"><span>Modèle de SMS</span>'
+      + '<label class="field wide"><span>Modèle de SMS (fin d’intervention)</span>'
       + '<textarea name="smsTemplate" rows="3">' + esc(s.smsTemplate) + '</textarea></label>'
       + '<p class="muted wide">Variables : <code>{client}</code>, <code>{appareil}</code>, <code>{boutique}</code>, <code>{montant}</code>, <code>{reference}</code>, <code>{garantie}</code>.</p>'
+      + '<label class="field check wide"><input type="checkbox" name="autoAck"' + (s.autoAck !== false ? ' checked' : '') + '>'
+      + '<span>Réponse automatique à la prise en charge : à chaque nouvelle fiche, préparer l’accusé de réception au client et laisser l’appareil « En attente » du technicien</span></label>'
+      + '<label class="field wide"><span>Modèle de l’accusé de réception</span>'
+      + '<textarea name="ackTemplate" rows="3">' + esc(s.ackTemplate) + '</textarea></label>'
       + '<label class="field wide"><span>Conditions de dépôt (imprimées sur le ticket)</span>'
       + '<textarea name="cgv" rows="5">' + esc(s.cgv) + '</textarea></label>'
       + '<div class="field wide"><span class="field-label">Logo</span>'
@@ -6154,6 +6248,8 @@ MS.util = {
       const data = Object.fromEntries(new FormData(docs).entries());
       store.state.settings.smsTemplate = S(data.smsTemplate);
       store.state.settings.cgv = S(data.cgv);
+      store.state.settings.autoAck = data.autoAck === 'on';
+      store.state.settings.ackTemplate = S(data.ackTemplate) || model.FACTORY_SETTINGS.ackTemplate;
       store.log('Paramètres modifiés', 'Documents', 'settings');
       store.save({ reason: 'settings' });
       ui.toast('Documents enregistrés.', 'success');
@@ -6832,7 +6928,7 @@ MS.util = {
      --------------------------------------------------------- */
 
   const INSTALL_FIELDS = ['shopName', 'docName', 'address', 'phone', 'email', 'siret', 'vatRate',
-    'currency', 'lowStock', 'warrantyMonths', 'smsTemplate', 'cgv', 'logo', 'theme'];
+    'currency', 'lowStock', 'warrantyMonths', 'smsTemplate', 'autoAck', 'ackTemplate', 'cgv', 'logo', 'theme'];
 
   function mergeSettings(current, incoming) {
     const cur = model.normSettings(current);

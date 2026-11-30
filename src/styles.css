@@ -463,6 +463,9 @@ textarea { resize: vertical; }
 /* -------------------- Fiche de réparation -------------------- */
 
 .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ack-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14px; color: var(--slate); }
+.ack-line svg { width: 16px; height: 16px; flex: none; }
+.field.check input[type="checkbox"] { width: auto; flex: none; }
 .status-line { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .step {
   font: inherit; cursor: pointer; border: 1px solid var(--border); background: var(--surface);

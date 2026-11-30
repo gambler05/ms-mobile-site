@@ -410,7 +410,7 @@
      --------------------------------------------------------- */
 
   const INSTALL_FIELDS = ['shopName', 'docName', 'address', 'phone', 'email', 'siret', 'vatRate',
-    'currency', 'lowStock', 'warrantyMonths', 'smsTemplate', 'cgv', 'logo', 'theme'];
+    'currency', 'lowStock', 'warrantyMonths', 'smsTemplate', 'autoAck', 'ackTemplate', 'cgv', 'logo', 'theme'];
 
   function mergeSettings(current, incoming) {
     const cur = model.normSettings(current);

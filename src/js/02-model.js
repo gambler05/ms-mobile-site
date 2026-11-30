@@ -36,6 +36,8 @@
     lowStock: 2,
     warrantyMonths: 3,
     smsTemplate: 'Bonjour {client}, votre {appareil} est prêt. Montant à régler : {montant}. {boutique} — réf. {reference}.',
+    autoAck: true,
+    ackTemplate: 'Bonjour {client}, nous avons bien reçu votre {appareil} (réf. {reference}). Il est en attente de notre technicien : nous vous recontactons dès qu’il l’a examiné. {boutique}.',
     cgv: "Le client déclare avoir pris connaissance des conditions de dépôt. Tout appareil non retiré dans un délai de 90 jours pourra être considéré comme abandonné. La garantie couvre la pièce remplacée pendant {garantie} mois, hors casse, oxydation et mauvaise utilisation. Une sauvegarde des données est recommandée avant intervention : l’atelier ne peut être tenu responsable d’une perte de données.",
     logo: '',
     theme: 'light',
@@ -60,6 +62,8 @@
     out.lowStock = I(s.lowStock === undefined ? FACTORY_SETTINGS.lowStock : s.lowStock, FACTORY_SETTINGS.lowStock, 0);
     out.warrantyMonths = I(s.warrantyMonths === undefined ? FACTORY_SETTINGS.warrantyMonths : s.warrantyMonths, FACTORY_SETTINGS.warrantyMonths, 0);
     out.smsTemplate = S(s.smsTemplate, FACTORY_SETTINGS.smsTemplate) || FACTORY_SETTINGS.smsTemplate;
+    out.autoAck = s.autoAck === undefined ? FACTORY_SETTINGS.autoAck : (s.autoAck === true || s.autoAck === 'true' || s.autoAck === 'on' || s.autoAck === 1);
+    out.ackTemplate = S(s.ackTemplate, FACTORY_SETTINGS.ackTemplate) || FACTORY_SETTINGS.ackTemplate;
     out.cgv = S(s.cgv, FACTORY_SETTINGS.cgv) || FACTORY_SETTINGS.cgv;
     out.logo = S(s.logo);
     out.theme = pick(s.theme, ['light', 'dark'], 'light');
@@ -186,6 +190,7 @@
       parts: A(r.parts).map(normPart),
       signature: S(r.signature),
       invoiceNo: S(r.invoiceNo),
+      ackAt: S(r.ackAt) && !Number.isNaN(Date.parse(S(r.ackAt))) ? D(r.ackAt) : '',
       history,
       notes: S(r.notes),
       createdAt: D(r.createdAt),

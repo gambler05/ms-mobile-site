@@ -168,10 +168,13 @@
     if (!S(d.device).trim()) return { ok: false, error: "L’appareil est obligatoire." };
     if (!S(d.issue).trim()) return { ok: false, error: 'La panne déclarée est obligatoire.' };
     const { number, counter } = model.nextRepairNumber(store.state);
+    const status = MS.util.pick(d.status, model.REPAIR_STATUSES, model.REPAIR_STATUSES[0]);
+    // Accuse de reception actif : la fiche reste « En attente » du technicien.
+    const waiting = autoAckEnabled() && status === model.REPAIR_STATUSES[0];
     const repair = model.normRepair(Object.assign({}, d, {
-      id: uid('rep'), number, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
-      history: [{ status: MS.util.pick(d.status, model.REPAIR_STATUSES, model.REPAIR_STATUSES[0]),
-        date: new Date().toISOString(), note: 'Prise en charge', user: MS.auth.currentUserName() }],
+      id: uid('rep'), number, status, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      history: [{ status, date: new Date().toISOString(),
+        note: waiting ? 'Prise en charge — en attente du technicien' : 'Prise en charge', user: MS.auth.currentUserName() }],
     }), 0);
     store.state.repairs.unshift(repair);
     store.state.counters.repair = counter;
@@ -195,6 +198,27 @@
     merged.updatedAt = new Date().toISOString();
     Object.assign(repair, merged);
     store.log('Fiche modifiée', repair.number + ' — ' + repair.device, 'edit', { key: 'repair:' + repair.id });
+    store.save({ reason: 'repairs' });
+    return { ok: true, repair };
+  }
+
+  function autoAckEnabled() {
+    return O(store.state.settings).autoAck !== false;
+  }
+
+  /** Enregistre l'envoi de l'accuse de reception au client (SMS ouvert ou message copie). */
+  function markRepairAck(id, how) {
+    const repair = findRepair(id);
+    if (!repair) return { ok: false, error: 'Fiche introuvable.' };
+    const now = new Date().toISOString();
+    repair.ackAt = now;
+    repair.updatedAt = now;
+    repair.history = A(repair.history).concat([{
+      status: repair.status, date: now,
+      note: 'Accusé de réception ' + (how === 'copy' ? 'copié pour le client' : 'envoyé au client par SMS'),
+      user: MS.auth.currentUserName(),
+    }]);
+    store.log('Accusé de réception', repair.number + (how === 'copy' ? ' — message copié' : ' — SMS'), 'sms');
     store.save({ reason: 'repairs' });
     return { ok: true, repair };
   }
@@ -450,7 +474,7 @@
     findProduct, findRepair, findClient,
     adjustStock, setStockQty, takeFromStock, giveBackToStock, saveProduct, deleteProduct,
     recordCash, recordWithdraw,
-    createRepair, updateRepair, setRepairStatus, deleteRepair,
+    createRepair, updateRepair, setRepairStatus, deleteRepair, markRepairAck, autoAckEnabled,
     addPart, togglePartStock, removePart, setPartQty,
     saveClient, deleteClient, repairsOfClient, countRepairs, searchClients,
     findPricing, priceFromText,

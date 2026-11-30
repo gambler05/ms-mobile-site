@@ -34,7 +34,7 @@ Ajouter une boutique : déposer un fichier dans `shops/` sur le modèle des exis
 ## Vérifier
 
 ```bash
-npm test           # build + 49 tests unitaires + 48 tests navigateur
+npm test           # build + 49 tests unitaires + 50 tests navigateur
 npm run test:unit  # tests unitaires seuls (Node, sans navigateur)
 npm run test:e2e   # tests navigateur seuls (Playwright/Chromium)
 ```
@@ -51,6 +51,7 @@ réellement :
 | Formats d’import : noms de champs, dates, correspondances de valeurs | `unit/04`, `e2e/06` |
 | Impression : PDF réel, pages comptées, images regardées | `e2e/04` |
 | Écran Atelier 3D : scène peinte, familles réelles, cycle de vie | `e2e/07` |
+| Accusé de réception : message prêt à la création, fiche en attente, option désactivable | `e2e/08` |
 | Largeurs de 360 à 1 600 px, aucun débordement, aucun libellé tronqué | `e2e/02` |
 | Visibilité contrôlée au style calculé et à la position réelle | `e2e/01`, `e2e/02` |
 
@@ -80,6 +81,15 @@ La scène est rendue par un petit moteur logiciel sur canvas 2D — projection
 perspective, tri des faces par profondeur, éclairage plat, brouillard et ombres
 portées. Aucune bibliothèque 3D : le fichier reste autonome et hors ligne. Le
 rendu suit le thème, studio clair ou atelier sombre.
+
+## Accusé de réception automatique
+
+À la création d'une fiche, l'application prépare la réponse au client (« nous avons
+bien reçu votre appareil, il est en attente de notre technicien ») et laisse la
+fiche au statut **En attente**. Un clic l'envoie par l'application SMS ou la copie ;
+la fiche garde la date d'envoi et affiche « En attente du technicien ». Le bouton
+*Accusé de réception* de la fiche permet de le renvoyer. L'option et le texte se
+règlent dans *Paramètres › Documents*.
 
 ## Organisation du code
 
