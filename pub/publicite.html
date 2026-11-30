@@ -410,26 +410,327 @@ function titleBlock(o){
   ctx.restore();
 }
 
+// ── Scènes animées (une par message) — repère ±100, centré ────────────────
+// Chaque scène reçoit lt (secondes depuis le début du message) et d (durée).
+const RS = rng(99);
+const BITS = Array.from({length:34},()=>({a:RS()*TAU, ph:RS(), sp:.55+RS()*.5, one:RS()<.5, r:150+RS()*90}));
+const CRACKS = (()=>{ const r = rng(5), out = [];
+  for (let i=0;i<11;i++){ let a = i/11*TAU + r()*0.4, x = 0, y = 0; const pts = [[0,0]];
+    const n = 3 + Math.floor(r()*3);
+    for (let j=0;j<n;j++){ a += (r()-.5)*0.7; const l = 12 + r()*22; x += Math.cos(a)*l; y += Math.sin(a)*l; pts.push([x,y]); }
+    out.push(pts); }
+  return out; })();
+const CONF = Array.from({length:26},()=>({x:RS()*240-120, ph:RS(), sp:.5+RS()*.6, rot:RS()*TAU, pct:RS()<.45, s:.6+RS()*.7, white:RS()<.35}));
+
+function glowDisc(r, a=0.35){
+  const g = ctx.createRadialGradient(0,0,0,0,0,r);
+  g.addColorStop(0,`rgba(60,115,215,${a})`); g.addColorStop(.55,`rgba(60,115,215,${a*0.25})`); g.addColorStop(1,'rgba(60,115,215,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill();
+}
+function phoneBody(sw = 1){
+  ctx.fillStyle = '#0b0f1a'; ctx.strokeStyle = '#d8e2f5'; ctx.lineWidth = 3*sw;
+  ctx.beginPath(); ctx.roundRect(-50,-96,100,192,18); ctx.fill(); ctx.stroke();
+}
+function phoneScreen(c0, c1){
+  const g = ctx.createLinearGradient(0,-88,0,88); g.addColorStop(0,c0); g.addColorStop(1,c1);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.fill();
+  ctx.fillStyle = '#0b0f1a'; ctx.beginPath(); ctx.roundRect(-14,-88,28,8,4); ctx.fill();
+}
+function ring(r, k, w, col){ if (k<=0||k>=1) return; ctx.strokeStyle = col.replace('A', (1-k).toFixed(3)); ctx.lineWidth = w*(1-k)+0.5; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke(); }
+function check(x, y, s, k){ if (k<=0) return; ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 7; ctx.lineCap='round'; ctx.lineJoin='round';
+  const p = eOut(k), L1 = 14, L2 = 30;
+  ctx.beginPath(); ctx.moveTo(-14,0);
+  if (p < .35){ const q = p/.35; ctx.lineTo(-14+10*q, 10*q); }
+  else { ctx.lineTo(-4,10); const q = (p-.35)/.65; ctx.lineTo(-4+22*q, 10-24*q); }
+  ctx.stroke(); ctx.restore(); }
+function sparkle(x, y, s, a){ if (a<=0) return; ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.globalAlpha *= a;
+  ctx.fillStyle = WHITE; ctx.beginPath();
+  for (let i=0;i<8;i++){ const r = i%2?2:9, an = i*Math.PI/4; ctx.lineTo(Math.cos(an)*r, Math.sin(an)*r); }
+  ctx.closePath(); ctx.fill(); ctx.restore(); }
+
+const SCENES = {
+  // 1. Données protégées : flux de données aspiré par le téléphone, cadenas qui se verrouille
+  donnees(lt){
+    glowDisc(150, 0.4);
+    ctx.font = `700 15px "JetBrains Mono",monospace`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    for (const b of BITS){
+      const p = (lt*b.sp + b.ph) % 1, r = b.r*(1-eIn(p)), a = Math.min(1, p*4) * (1 - Math.max(0,(p-.8)/.2));
+      if (r < 40) continue;
+      const x = Math.cos(b.a + p*0.6)*r*0.68, y = Math.sin(b.a + p*0.6)*r*0.75;
+      ctx.fillStyle = b.one ? `rgba(140,185,255,${a})` : `rgba(255,255,255,${a*0.8})`;
+      ctx.fillText(b.one?'1':'0', x, y);
+    }
+    phoneBody(); phoneScreen('#16357a', '#060d22');
+    // balayage de contrôle
+    const sy = -88 + ((lt*0.7)%1)*176;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    const sg2 = ctx.createLinearGradient(0,sy-26,0,sy); sg2.addColorStop(0,'rgba(111,163,255,0)'); sg2.addColorStop(1,'rgba(111,163,255,0.55)');
+    ctx.fillStyle = sg2; ctx.fillRect(-44,sy-26,88,26); ctx.fillStyle = 'rgba(200,225,255,0.9)'; ctx.fillRect(-44,sy-1.5,88,3);
+    ctx.restore();
+    // cadenas qui se ferme
+    const lk = eBack(lin(lt,0.3,0.8)), close = eOut(lin(lt,1.3,1.6));
+    ctx.save(); ctx.translate(0,6); ctx.scale(lk,lk);
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 8; ctx.lineCap='butt';
+    const up = (1-close)*16;
+    ctx.beginPath(); ctx.moveTo(-17,-6-up); ctx.lineTo(-17,-20-up); ctx.arc(0,-20-up,17,Math.PI,0); ctx.lineTo(17,-6 - (close<1?up+6:0)); ctx.stroke();
+    ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.roundRect(-28,-8,56,46,8); ctx.fill();
+    ctx.fillStyle = '#0b1530'; ctx.beginPath(); ctx.arc(0,10,6,0,TAU); ctx.fill(); ctx.fillRect(-3,12,6,14);
+    ctx.restore();
+    ring(40 + 120*eOut(lin(lt,1.6,2.4)), lin(lt,1.6,2.4), 6, 'rgba(140,185,255,A)');
+    check(30, -60, 0.9, lin(lt,1.8,2.2));
+  },
+
+  // 2. Écran : impact, fissures, puis verre protecteur qui « répare » et bouclier garanti
+  ecran(lt){
+    glowDisc(150, 0.35);
+    const hit = lin(lt,0.45,0.55), shake = lt>0.5 && lt<0.9 ? Math.sin(lt*90)*5*(1-lin(lt,0.5,0.9)) : 0;
+    ctx.save(); ctx.translate(shake, 0);
+    phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    // reflets d'interface
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    for (let i=0;i<4;i++){ ctx.beginPath(); ctx.roundRect(-34, -60 + i*28, 68 - i*10, 14, 7); ctx.fill(); }
+    const ys = mix(-100, 105, eIO(lin(lt,1.6,2.6)));   // passage du verre de protection
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    if (hit > 0){
+      ctx.save(); ctx.beginPath(); ctx.rect(-50, ys, 100, 200); ctx.clip();
+      ctx.translate(10,-25); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.6; ctx.lineJoin='round';
+      const grow = eOut(lin(lt,0.5,0.85));
+      for (const pts of CRACKS){ ctx.beginPath(); ctx.moveTo(0,0);
+        const n = Math.max(1, Math.round((pts.length-1)*grow));
+        for (let j=1;j<=n;j++) ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke(); }
+      ctx.restore();
+    }
+    // flash d'impact
+    const fl = lin(lt,0.5,0.8); if (fl>0 && fl<1){ ctx.fillStyle = `rgba(255,255,255,${0.8*(1-fl)})`; ctx.beginPath(); ctx.arc(10,-25,10+40*fl,0,TAU); ctx.fill(); }
+    // verre : bande lumineuse + reflet au-dessus
+    if (lt > 1.6){
+      ctx.fillStyle = 'rgba(160,200,255,0.12)'; ctx.fillRect(-44,-88,88,ys+88);
+      const g = ctx.createLinearGradient(0,ys-18,0,ys+4); g.addColorStop(0,'rgba(170,210,255,0)'); g.addColorStop(1,'rgba(220,235,255,0.95)');
+      if (lt < 2.65){ ctx.fillStyle = g; ctx.fillRect(-44,ys-18,88,22); }
+      const gx = mix(-90, 90, (lt*0.5)%1);
+      ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.moveTo(gx-20,-88); ctx.lineTo(gx+10,-88); ctx.lineTo(gx-40,88); ctx.lineTo(gx-70,88); ctx.fill();
+    }
+    ctx.restore(); ctx.restore();
+    // bouclier garanti
+    const sh = eBack(lin(lt,2.6,3.1));
+    if (sh > 0){ ctx.save(); ctx.translate(52,52); ctx.scale(sh,sh);
+      ctx.shadowColor = BLEU2; ctx.shadowBlur = 25;
+      ctx.fillStyle = BLEU; ctx.beginPath(); ctx.moveTo(0,-44); ctx.lineTo(36,-30); ctx.lineTo(36,0); ctx.quadraticCurveTo(32,30,0,48); ctx.quadraticCurveTo(-32,30,-36,0); ctx.lineTo(-36,-30); ctx.closePath(); ctx.fill();
+      ctx.shadowBlur = 0; ctx.strokeStyle = WHITE; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+      check(52, 52, 1.1, lin(lt,2.9,3.3)); }
+    for (let i=0;i<4;i++) sparkle(-70 + i*45, -110 + (i%2)*200, 0.9, Math.max(0, Math.sin((lt - 2.6)*4 + i*1.7)) * (lt>2.6?1:0));
+  },
+
+  // 3. À domicile : carte, itinéraire qui se trace de la boutique jusqu'au client
+  domicile(lt){
+    ctx.save(); const z = 1 + 0.06*lin(lt,0,5); ctx.scale(z,z); ctx.rotate(-0.08);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-118,-100,236,200,22); ctx.clip();
+    ctx.fillStyle = '#081129'; ctx.fillRect(-120,-102,240,204);
+    ctx.fillStyle = 'rgba(60,115,215,0.10)';
+    for (let gx=-120; gx<120; gx+=40) for (let gy=-100; gy<100; gy+=40) if (((gx*7+gy*3)/40|0)%3) ctx.fillRect(gx+6, gy+6, 28, 28);
+    ctx.strokeStyle = 'rgba(111,163,255,0.22)'; ctx.lineWidth = 2;
+    for (let gx=-120; gx<=120; gx+=40){ ctx.beginPath(); ctx.moveTo(gx,-102); ctx.lineTo(gx,102); ctx.stroke(); }
+    for (let gy=-100; gy<=100; gy+=40){ ctx.beginPath(); ctx.moveTo(-120,gy); ctx.lineTo(120,gy); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(111,163,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-118,-100,236,200,22); ctx.stroke();
+    // itinéraire
+    const P = [[-80,60],[-80,20],[0,20],[0,-20],[40,-20],[40,-60],[80,-60]];
+    const seg = []; let tot = 0; for (let i=1;i<P.length;i++){ const l = Math.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]); seg.push(l); tot += l; }
+    const prog = eIO(lin(lt,0.6,2.6)) * tot;
+    const at = d => { let acc = 0; for (let i=0;i<seg.length;i++){ if (acc+seg[i] >= d){ const k=(d-acc)/seg[i]; return [mix(P[i][0],P[i+1][0],k), mix(P[i][1],P[i+1][1],k), i]; } acc += seg[i]; } return [...P[P.length-1], seg.length-1]; };
+    const head = at(prog);
+    ctx.strokeStyle = BLEU2; ctx.lineWidth = 7; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowColor = BLEU2; ctx.shadowBlur = 16;
+    ctx.beginPath(); ctx.moveTo(P[0][0],P[0][1]); for (let i=1;i<=head[2];i++) ctx.lineTo(P[i][0],P[i][1]); ctx.lineTo(head[0],head[1]); ctx.stroke();
+    ctx.shadowBlur = 0;
+    // départ : boutique (épingle)
+    const pinK = eBack(lin(lt,0.1,0.5));
+    ctx.save(); ctx.translate(-80,60); ctx.scale(pinK,pinK);
+    ctx.fillStyle = BLEU; ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(-8,-12,-18,-20,-18,-32); ctx.arc(0,-32,18,Math.PI,0); ctx.bezierCurveTo(18,-20,8,-12,0,0); ctx.fill();
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0,-32,6,0,TAU); ctx.fill(); ctx.restore();
+    // arrivée : domicile du client
+    const arr = lin(lt,2.6,2.9);
+    ctx.save(); ctx.translate(80,-60);
+    ring(10 + 50*lin(lt,2.6,3.6), lin(lt,2.6,3.6), 5, 'rgba(140,185,255,A)');
+    ring(10 + 50*lin(lt,3.0,4.0), lin(lt,3.0,4.0), 4, 'rgba(140,185,255,A)');
+    const hs = 0.85 + 0.25*eBack(arr);
+    ctx.scale(hs,hs); ctx.fillStyle = arr > 0 ? WHITE : 'rgba(255,255,255,0.55)';
+    ctx.beginPath(); ctx.moveTo(0,-26); ctx.lineTo(24,-6); ctx.lineTo(18,-6); ctx.lineTo(18,18); ctx.lineTo(-18,18); ctx.lineTo(-18,-6); ctx.lineTo(-24,-6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = arr > 0 ? BLEU : '#081129'; ctx.fillRect(-6,2,12,16);
+    ctx.restore();
+    // véhicule d'intervention (tête de l'itinéraire)
+    if (lt > 0.6 && lt < 2.8){ ctx.fillStyle = WHITE; ctx.shadowColor = WHITE; ctx.shadowBlur = 18; ctx.beginPath(); ctx.arc(head[0],head[1],8,0,TAU); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = BLEU2; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(head[0],head[1],12,0,TAU); ctx.stroke(); }
+    ctx.restore();
+    // badge rendez-vous (calendrier validé)
+    const cal = eBack(lin(lt,3.0,3.4));
+    if (cal > 0){ ctx.save(); ctx.translate(92,70); ctx.scale(cal,cal); ctx.shadowColor = BLEU2; ctx.shadowBlur = 20;
+      ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-30,-26,60,56,9); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = BLEU; ctx.beginPath(); ctx.roundRect(-30,-26,60,16,[9,9,0,0]); ctx.fill();
+      ctx.fillStyle = '#0b0f1a'; ctx.fillRect(-16,-32,5,12); ctx.fillRect(11,-32,5,12);
+      ctx.restore(); ctx.save(); ctx.translate(92,74); ctx.scale(cal,cal); ctx.strokeStyle = BLEU; ctx.lineWidth = 6; ctx.lineCap='round'; ctx.lineJoin='round';
+      const q = eOut(lin(lt,3.3,3.6)); ctx.beginPath(); ctx.moveTo(-11,2); ctx.lineTo(-3,10); if (q>0) ctx.lineTo(-3+16*q, 10-18*q); ctx.stroke(); ctx.restore(); }
+  },
+
+  // 4. Taux de résolution : compteur qui défile jusqu'à 83 %, jauge et graduations
+  compteur(lt){
+    glowDisc(160, 0.45);
+    const p = eOut(lin(lt,0.3,2.3)), val = 0.83*p;
+    for (let i=0;i<60;i++){ const a = -Math.PI/2 + i/60*TAU, on = i/60 <= val;
+      ctx.strokeStyle = on ? BLEU2 : 'rgba(255,255,255,0.15)'; ctx.lineWidth = on ? 3.5 : 2;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a)*100, Math.sin(a)*100); ctx.lineTo(Math.cos(a)*(i%5?108:114), Math.sin(a)*(i%5?108:114)); ctx.stroke(); }
+    ctx.lineCap='round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(0,0,84,0,TAU); ctx.stroke();
+    const g = ctx.createLinearGradient(-84,-84,84,84); g.addColorStop(0,BLEU2); g.addColorStop(1,BLEU);
+    ctx.strokeStyle = g; ctx.lineWidth = 14; ctx.shadowColor = BLEU2; ctx.shadowBlur = 22;
+    if (val > 0.001){ ctx.beginPath(); ctx.arc(0,0,84,-Math.PI/2,-Math.PI/2 + val*TAU); ctx.stroke(); }
+    ctx.shadowBlur = 0;
+    const ea = -Math.PI/2 + val*TAU; ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(Math.cos(ea)*84, Math.sin(ea)*84, 6, 0, TAU); ctx.fill();
+    const pop = 1 + 0.12*Math.sin(Math.PI*lin(lt,2.3,2.7));
+    ctx.save(); ctx.scale(pop,pop); ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+    const n = String(Math.round(83*p));
+    ctx.font = `800 70px ${FONT}`; const nw = ctx.measureText(n).width;
+    ctx.font = `700 30px ${FONT}`; const pw = ctx.measureText('%').width;
+    const x0 = -(nw + 4 + pw)/2;
+    ctx.textAlign='left'; ctx.fillStyle = WHITE; ctx.font = `800 70px ${FONT}`; ctx.fillText(n, x0, 24);
+    ctx.fillStyle = BLEU2; ctx.font = `700 30px ${FONT}`; ctx.fillText('%', x0 + nw + 4, 24);
+    ctx.restore();
+    ring(90 + 70*lin(lt,2.3,3.2), lin(lt,2.3,3.2), 8, 'rgba(140,185,255,A)');
+    for (let i=0;i<6;i++){ const a = i/6*TAU + 0.4; sparkle(Math.cos(a)*135, Math.sin(a)*135, 1, lt>2.3 ? Math.max(0, Math.sin((lt-2.3)*3 + i)) : 0); }
+  },
+
+  // 5. Professionnels : étiquette de remise qui tombe et se balance, pluie de remises
+  pro(lt){
+    glowDisc(160, 0.35);
+    ctx.save(); ctx.globalAlpha *= 0.85;
+    for (const c of CONF){ const p = (lt*c.sp*0.45 + c.ph) % 1, y = -130 + p*270, a = Math.min(1,p*5)*(1-Math.max(0,(p-.85)/.15));
+      ctx.save(); ctx.translate(c.x + Math.sin(lt*2+c.rot)*8, y); ctx.rotate(c.rot + lt*1.5*c.sp); ctx.globalAlpha *= a*0.8;
+      if (c.pct){ ctx.fillStyle = c.white ? WHITE : BLEU2; ctx.font = `800 ${16*c.s}px ${FONT}`; ctx.textAlign='center'; ctx.fillText('%',0,0); }
+      else { ctx.fillStyle = c.white ? WHITE : BLEU2; ctx.fillRect(-4*c.s,-2*c.s,8*c.s,4*c.s); }
+      ctx.restore(); }
+    ctx.restore();
+    // mallette
+    const bob = Math.sin(lt*2.2)*3, bk = eBack(lin(lt,0.1,0.6));
+    ctx.save(); ctx.translate(0, 52 + bob); ctx.scale(bk,bk);
+    ctx.fillStyle = '#0d1426'; ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.roundRect(-62,-34,124,80,12); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-20,-52,40,18,6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-62,0); ctx.lineTo(62,0); ctx.stroke();
+    ctx.fillStyle = BLEU2; ctx.fillRect(-9,-6,18,12);
+    ctx.restore();
+    // étiquette suspendue (chute puis balancement amorti)
+    const drop = eBack(lin(lt,0.6,1.2)), sw = lt > 1.2 ? 0.45*Math.exp(-(lt-1.2)*0.9)*Math.sin((lt-1.2)*5) : 0;
+    ctx.save(); ctx.translate(40, -125 + (1-drop)*-90); ctx.rotate(sw);
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,58); ctx.stroke();
+    ctx.translate(0, 58); ctx.rotate(Math.PI/2);
+    ctx.shadowColor = BLEU2; ctx.shadowBlur = 24; ctx.fillStyle = BLEU;
+    ctx.beginPath(); ctx.moveTo(0,-30); ctx.lineTo(70,-30); ctx.lineTo(70,30); ctx.lineTo(0,30); ctx.lineTo(-22,0); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.strokeStyle = WHITE; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#060a16'; ctx.beginPath(); ctx.arc(-6,0,6,0,TAU); ctx.fill();
+    ctx.rotate(-Math.PI/2); ctx.fillStyle = WHITE; ctx.font = `800 40px ${FONT}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('%', 0, 36);
+    ctx.restore();
+    for (let i=0;i<3;i++) sparkle(-80 + i*30, -70 + i*25, 0.8, lt>1.2 ? Math.max(0, Math.sin((lt-1.2)*3.5 + i*2)) : 0);
+  },
+};
+
+// ── Texte cinétique : plusieurs styles d'apparition ────────────────────────
+//  reveal : lignes qui montent derrière un masque · mots : mot par mot avec rebond
+//  machine : frappe lettre par lettre avec curseur · glisse : lignes qui filent depuis la droite
+//  zoom : le bloc arrive de face
+function kinetic(o){
+  const {text, x, y, w, h, align, lt, d, style='reveal', accent, maxSize, weight=800, maxLines=4, delay=0} = o;
+  const tt = lt - delay; if (tt <= 0) return;
+  const kout = lin(lt, d - 0.5, d); if (kout >= 1) return;
+  const f = fitLines(text, w, h - 40*U, weight, maxSize, maxLines);
+  const size = f.size, lh = size * 1.1, blockH = f.lines.length * lh;
+  const ty = y + (h - blockH) / 2;
+  const full = f.lines.join(' ').replace(/ /g,' ');
+  const as = accent ? full.indexOf(accent) : -1, ae = as + (accent ? accent.length : 0);
+  const out = eIn(kout);
+  ctx.save(); ctx.globalAlpha *= 1 - out; ctx.translate(-out*90*U, 0);
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const sp = ctx.measureText(' ').width;
+  // barre bleue au-dessus
+  const bw = Math.min(w*0.3, 200*U) * eOut(lin(tt, 0, 0.5)), bh = 8*U;
+  const bx = align === 'center' ? x + w/2 - bw/2 : x;
+  ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 18*U; ctx.fillRect(bx, ty - 30*U, bw, bh); ctx.shadowBlur = 0;
+  // mots positionnés
+  const words = []; let off = 0, totalChars = 0;
+  f.lines.forEach((ln, li) => { const lw = ctx.measureText(ln).width; let cx = align === 'center' ? x + w/2 - lw/2 : x;
+    for (const wd of ln.split(' ')){ const ww = ctx.measureText(wd).width;
+      words.push({t:wd, x:cx, w:ww, li, base: ty + (li+1)*lh - lh*0.2, acc: as >= 0 && off < ae && off + wd.length > as, c0: totalChars});
+      cx += ww + sp; off += wd.length + 1; totalChars += wd.length + 1; } });
+  const N = words.length;
+  const cps = Math.max(26, totalChars / 1.7), typed = tt * cps;
+  const white = b => { const g = ctx.createLinearGradient(0, b - size, 0, b); g.addColorStop(0,'#ffffff'); g.addColorStop(.6,'#eef1f6'); g.addColorStop(1,'#c3ccdc'); return g; };
+  const blue  = b => { const g = ctx.createLinearGradient(0, b - size, 0, b); g.addColorStop(0,'#a9ccff'); g.addColorStop(1,'#4f8bf0'); return g; };
+  let cursor = null;
+  words.forEach((wd, gi) => {
+    let a = 1, dx = 0, dy = 0, s = 1, txt = wd.t, clip = false;
+    if (style === 'mots'){ const k = lin(tt, 0.1 + gi*0.11, 0.45 + gi*0.11); a = clamp(k*2.5); s = 0.3 + 0.7*eBack(k); dy = (1-eOut(k))*size*0.35; }
+    else if (style === 'machine'){ const n = Math.floor(typed - wd.c0); if (n <= 0) return; txt = wd.t.slice(0, n);
+      if (n < wd.t.length || gi === N-1 || typed < words[gi+1].c0) cursor = {x: wd.x + ctx.measureText(txt).width + 4*U, base: wd.base}; }
+    else if (style === 'glisse'){ const k = eOut(lin(tt, 0.05 + wd.li*0.12, 0.75 + wd.li*0.12)); a = k; dx = (1-k)*W*0.4; }
+    else if (style === 'zoom'){ const k = eOut(lin(tt, 0.05, 0.9)); a = k; s = mix(1.6, 1, k);
+      const cx0 = x + w/2, cy0 = ty + blockH/2; dx = (wd.x + wd.w/2 - cx0)*(s-1); dy = (wd.base - size*0.35 - cy0)*(s-1); }
+    else { const k = eOut(lin(tt, 0.1 + wd.li*0.12, 0.8 + wd.li*0.12)); dy = (1-k)*lh*1.1; clip = true; }
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha *= a;
+    if (clip){ ctx.beginPath(); ctx.rect(x - w, wd.base - lh*1.02, w*3, lh*1.25); ctx.clip(); }
+    const ox = wd.x + dx, oy = wd.base + dy;
+    if (s !== 1){ ctx.translate(ox + wd.w/2, oy - size*0.35); ctx.scale(s,s); ctx.translate(-(ox + wd.w/2), -(oy - size*0.35)); }
+    if (style === 'glisse' && a < 1){ ctx.save(); ctx.globalAlpha *= 0.25*(1-a); ctx.fillStyle = '#6fa3ff'; ctx.fillText(txt, ox + W*0.06, oy); ctx.restore(); }
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(txt, ox + 3*U, oy + 4*U);
+    if (wd.acc){ ctx.shadowColor = 'rgba(79,139,240,0.8)'; ctx.shadowBlur = 22*U*clamp(lin(tt,1.2,1.8)); }
+    ctx.fillStyle = wd.acc ? blue(oy) : white(oy); ctx.fillText(txt, ox, oy);
+    ctx.restore();
+  });
+  // soulignement des mots mis en avant
+  if (as >= 0 && style !== 'machine' || (style === 'machine' && typed > totalChars)){
+    const k = eOut(lin(tt, style === 'machine' ? totalChars/cps + 0.1 : 1.1, (style === 'machine' ? totalChars/cps + 0.1 : 1.1) + 0.5));
+    const byLine = {}; for (const wd of words) if (wd.acc){ const b = byLine[wd.li] || (byLine[wd.li] = {x0: wd.x, x1: wd.x + wd.w, base: wd.base}); b.x1 = wd.x + wd.w; }
+    ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 12*U;
+    for (const b of Object.values(byLine)) ctx.fillRect(b.x0, b.base + size*0.12, (b.x1 - b.x0)*k, 5*U);
+    ctx.shadowBlur = 0;
+  }
+  if (cursor && Math.floor(tt*2.5) % 2 === 0){ ctx.fillStyle = BLEU2; ctx.fillRect(cursor.x, cursor.base - size*0.8, 5*U, size*0.9); }
+  ctx.restore();
+}
+
+// ── Transition entre messages : bandes bleues diagonales en parallaxe ─────
+function sweep(t, tc, i){
+  const k = lin(t, tc - 0.45, tc + 0.45); if (k <= 0 || k >= 1) return;
+  const D = Math.hypot(W, H), dir = i % 2 ? -1 : 1, ang = [0.38, -0.3, 0.5, -0.45][i % 4];
+  ctx.save(); ctx.translate(W/2, H/2); ctx.rotate(ang); ctx.scale(dir, 1);
+  const bands = [[0.34, 0, 'rgba(47,88,166,0.95)'], [0.06, 0.12, 'rgba(111,163,255,0.9)'], [0.015, 0.2, 'rgba(255,255,255,0.95)'], [0.12, -0.1, 'rgba(25,52,110,0.9)']];
+  for (const [bw, lag, col] of bands){
+    const kk = eIO(clamp(k*1.15 - lag*0.5));
+    const cx = mix(-D*0.9, D*0.9, kk);
+    ctx.fillStyle = col; ctx.fillRect(cx - bw*D/2, -D, bw*D, 2*D);
+  }
+  ctx.restore();
+}
+
 // ── Mise en page selon le format ───────────────────────────────────────────
 function layout(){
   if (MODE === 'paysage') return {
     introLogo: {x:W/2, y:H*0.47, h:H*0.68},
     bug:       {x:W*0.05 + H*0.1*LOGO_AR, y:H*0.14, h:H*0.2},
-    card:      {tx:W*0.08, ty:H*0.27, tw:W*0.54, th:H*0.56, align:'left', ix:W*0.8, iy:H*0.53, ir:H*0.24, maxSize:H*0.12},
+    card:      {tx:W*0.07, ty:H*0.25, tw:W*0.52, th:H*0.6, align:'left', ix:W*0.79, iy:H*0.53, ir:H*0.26, maxSize:H*0.12},
     outLogo:   {x:W*0.27, y:H*0.47, h:H*0.66},
     outText:   {x:W*0.44, y:H*0.2, w:W*0.5, h:H*0.58, align:'left', maxSize:H*0.085},
   };
   if (MODE === 'portrait') return {
     introLogo: {x:W/2, y:H*0.46, h:H*0.46},
     bug:       {x:W/2, y:H*0.085, h:H*0.11},
-    card:      {tx:W*0.07, ty:H*0.55, tw:W*0.86, th:H*0.32, align:'center', ix:W/2, iy:H*0.35, ir:W*0.27, maxSize:W*0.11},
+    card:      {tx:W*0.07, ty:H*0.58, tw:W*0.86, th:H*0.3, align:'center', ix:W/2, iy:H*0.36, ir:W*0.3, maxSize:W*0.11},
     outLogo:   {x:W/2, y:H*0.36, h:H*0.44},
     outText:   {x:W*0.07, y:H*0.6, w:W*0.86, h:H*0.3, align:'center', maxSize:W*0.075},
   };
   return { // 4:3, 5:4… (iPad)
     introLogo: {x:W/2, y:H*0.47, h:H*0.66},
     bug:       {x:W*0.06 + H*0.09*LOGO_AR, y:H*0.13, h:H*0.18},
-    card:      {tx:W*0.07, ty:H*0.25, tw:W*0.5, th:H*0.56, align:'left', ix:W*0.8, iy:H*0.52, ir:H*0.18, maxSize:W*0.075},
+    card:      {tx:W*0.07, ty:H*0.24, tw:W*0.5, th:H*0.58, align:'left', ix:W*0.79, iy:H*0.52, ir:H*0.2, maxSize:W*0.075},
     outLogo:   {x:W*0.27, y:H*0.47, h:H*0.6},
     outText:   {x:W*0.46, y:H*0.22, w:W*0.48, h:H*0.54, align:'left', maxSize:W*0.06},
   };
@@ -466,26 +767,36 @@ function render(t){
   // Messages
   cards.forEach((c, i) => {
     const lt = t - c.t0; if (lt < -0.1 || lt > c.d + 0.1) return;
-    const kin = lin(lt, 0.05, 1.0), kout = lin(lt, c.d - 0.6, c.d);
-    const C = Lo.card;
-    const ma = eOut(lin(lt, 0.0, 0.7)) * (1 - eIn(kout));
-    const mo = (1 - eOut(lin(lt,0,0.8))) * 60*U;
-    medallion(C.ix + mo, C.iy, C.ir * (0.9 + 0.1*ma), c.icone || ['reparation','vente','reconditionnement','accessoires'][i%4], t, ma, lin(lt,0,1));
-    titleBlock({text:c.titre, sub:c.sousTitre, x:C.tx, y:C.ty, w:C.tw, h:C.th, align:C.align, kin, kout, maxSize:C.maxSize});
-    // compteur discret 01 / 04 et barre de progression
+    const C = Lo.card, kout = lin(lt, c.d - 0.5, c.d);
+    // scène animée
+    const va = eOut(lin(lt, 0.05, 0.55)) * (1 - eIn(kout));
+    if (va > 0){
+      ctx.save(); ctx.globalAlpha = va;
+      const sc = C.ir/100 * mix(0.82, 1, eOut(lin(lt, 0.05, 0.7))) * (1 + 0.04*eIn(kout));
+      ctx.translate(C.ix + (1-eOut(lin(lt,0,0.7)))*70*U, C.iy + Math.sin(lt*1.3)*6*U); ctx.scale(sc, sc);
+      if (SCENES[c.scene]) SCENES[c.scene](lt, c.d);
+      else { ctx.restore(); ctx.save(); medallion(C.ix, C.iy, C.ir, c.icone || 'telephone', t, va, lin(lt,0,1)); }
+      ctx.restore();
+    }
+    kinetic({text:c.titre, x:C.tx, y:C.ty, w:C.tw, h:C.th, align:C.align, lt, d:c.d, delay:0.15,
+      style:c.style || ['reveal','mots','glisse','zoom','machine'][i%5], accent:c.accent, maxSize:C.maxSize});
+    // barre de progression
     ctx.save(); ctx.globalAlpha = eOut(lin(lt,0.2,0.8)) * (1 - kout);
-    const px = MODE==='portrait' ? W*0.2 : C.tx, pw = MODE==='portrait' ? W*0.6 : W*0.25, py = H*0.92;
+    const px = MODE==='portrait' ? W*0.2 : C.tx, pw = MODE==='portrait' ? W*0.6 : W*0.25, py = H*0.93;
     ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(px, py, pw, 3*U);
-    ctx.fillStyle = BLEU; ctx.fillRect(px, py, pw * ((i + clamp(lt/c.d)) / cards.length), 3*U);
+    ctx.fillStyle = BLEU2; ctx.fillRect(px, py, pw * ((i + clamp(lt/c.d)) / cards.length), 3*U);
     ctx.restore();
   });
 
   // Conclusion
   if (CFG.final && t > OUT0){
-    const X = Lo.outText;
-    titleBlock({text:CFG.final, x:X.x, y:X.y, w:X.w, h:X.h, align:X.align,
-      kin:lin(t, OUT0 + 0.8, OUT0 + 2.0), kout:lin(t, T - 1.7, T - 1.0), maxSize:X.maxSize, weight:700, maxLines:6});
+    const X = Lo.outText, t0 = OUT0 + 0.8;
+    kinetic({text:CFG.final, x:X.x, y:X.y, w:X.w, h:X.h, align:X.align, lt:t - t0, d:T - 1.0 - t0,
+      style:CFG.finalStyle || 'reveal', accent:CFG.finalAccent, maxSize:X.maxSize, weight:700, maxLines:6});
   }
+  // Transitions dynamiques entre les messages
+  cards.forEach((c, i) => sweep(t, c.t0, i));
+  sweep(t, OUT0, cards.length);
   // Onde lumineuse quand le logo se pose en conclusion
   shockwave(t, OUT0 + 0.95, Lo.outLogo.x, Lo.outLogo.y, 0.12);
 }

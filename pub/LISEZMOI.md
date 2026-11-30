@@ -1,10 +1,10 @@
 # Publicité animée MS-MOBILE (écrans et iPad de la boutique)
 
-Boucle silencieuse de 40 s (5 s d’intro, 4,5 à 5,5 s par message, 10 s de fin avec le dernier texte), qui se raccorde sans coupure.
+Boucle silencieuse de 44 s qui se raccorde sans coupure : intro du logo (5 s), cinq messages de 5,5 à 6 s chacun avec sa propre scène animée et son propre style de texte, transitions en bandes diagonales, puis conclusion de 10 s avec le logo.
 
 | Fichier | Rôle |
 |---|---|
-| `textes.js` | **Les messages affichés.** Seul fichier à modifier. |
+| `textes.js` | **Les messages affichés**, avec pour chacun la scène animée, le style d'apparition du texte et les mots mis en valeur. Seul fichier à modifier. |
 | `publicite.html` | L'animation. Ouverte dans un navigateur (iPad compris), elle tourne en boucle ; un toucher passe en plein écran. |
 | `assets/logo-ms-mobile-contour.png` | Logo officiel détouré avec contour blanc et bleu (produit par `prep_logo.py`). |
 | `render.cjs` | Fabrique directement les MP4 dans `videos/`. |

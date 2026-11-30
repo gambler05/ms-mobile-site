@@ -29,6 +29,7 @@ function serve(){ return new Promise(res => { const srv = http.createServer((q, 
 
 async function open(browser, w, h){
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  page.on('pageerror', e => { console.error('Erreur dans la page :', e.message); process.exitCode = 1; });
   await page.goto(`${PAGE}?w=${w}&h=${h}&capture=1`);
   await page.evaluate(() => window.MS_READY);
   return page;
@@ -68,7 +69,7 @@ async function renderVideo(browser, name){
       for (const name of ['paysage-1080p', 'vertical-9x16', 'ipad-paysage']){
         const [w, h] = VERSIONS[name]; const page = await open(browser, w, h);
         const T = await page.evaluate(() => window.MS_DURATION);
-        for (const t of [2.0, 4.6, 7.5, 12, 16.5, 21.5, 26.5, T-8.5, T-6, T-2, T-0.6]){
+        for (const t of (process.env.TIMES ? process.env.TIMES.split(',').map(Number) : [2.0, 4.6, 7.5, 12, 16.5, 21.5, 26.5, T-8.5, T-6, T-2, T-0.6])){
           await page.evaluate(x => window.MS_RENDER(x), t);
           await page.screenshot({ path: path.join(dir, `${name}_${t.toFixed(1).padStart(5,'0')}.jpg`), type: 'jpeg', quality: 85 });
         }
