@@ -638,7 +638,7 @@ const SCENES = {
 //  machine : frappe lettre par lettre avec curseur · glisse : lignes qui filent depuis la droite
 //  zoom : le bloc arrive de face
 function kinetic(o){
-  const {text, x, y, w, h, align, lt, d, style='reveal', accent, maxSize, weight=800, maxLines=4, delay=0} = o;
+  const {text, x, y, w, h, align, lt, d, style='reveal', accent, maxSize, weight=800, maxLines=4, delay=0, bar=true, color} = o;
   const tt = lt - delay; if (tt <= 0) return;
   const kout = lin(lt, d - 0.5, d); if (kout >= 1) return;
   const f = fitLines(text, w, h - 40*U, weight, maxSize, maxLines);
@@ -653,7 +653,7 @@ function kinetic(o){
   // barre bleue au-dessus
   const bw = Math.min(w*0.3, 200*U) * eOut(lin(tt, 0, 0.5)), bh = 8*U;
   const bx = align === 'center' ? x + w/2 - bw/2 : x;
-  ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 18*U; ctx.fillRect(bx, ty - 30*U, bw, bh); ctx.shadowBlur = 0;
+  if (bar){ ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 18*U; ctx.fillRect(bx, ty - 30*U, bw, bh); ctx.shadowBlur = 0; }
   // mots positionnés
   const words = []; let off = 0, totalChars = 0;
   f.lines.forEach((ln, li) => { const lw = ctx.measureText(ln).width; let cx = align === 'center' ? x + w/2 - lw/2 : x;
@@ -682,7 +682,7 @@ function kinetic(o){
     if (style === 'glisse' && a < 1){ ctx.save(); ctx.globalAlpha *= 0.25*(1-a); ctx.fillStyle = '#6fa3ff'; ctx.fillText(txt, ox + W*0.06, oy); ctx.restore(); }
     ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(txt, ox + 3*U, oy + 4*U);
     if (wd.acc){ ctx.shadowColor = 'rgba(79,139,240,0.8)'; ctx.shadowBlur = 22*U*clamp(lin(tt,1.2,1.8)); }
-    ctx.fillStyle = wd.acc ? blue(oy) : white(oy); ctx.fillText(txt, ox, oy);
+    ctx.fillStyle = wd.acc ? blue(oy) : (color || white(oy)); ctx.fillText(txt, ox, oy);
     ctx.restore();
   });
   // soulignement des mots mis en avant

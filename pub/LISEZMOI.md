@@ -21,3 +21,13 @@ Il faut Node, Playwright (Chromium) et ffmpeg. La durée s'ajuste au nombre de m
 
 Versions produites : `paysage-1080p` (1920×1080), `paysage-4k` (3840×2160), `vertical-9x16` (1080×1920),
 `ipad-paysage` (2048×1536), `ipad-portrait` (1536×2048). Toutes en H.264, 30 i/s, sans piste audio.
+
+## Reel « conseils » (9:16 pour Instagram, Facebook, TikTok)
+
+`conseils.html` réutilise le même moteur. Les conseils se modifient dans `conseils-textes.js`
+(titre, explication, scène animée, style du texte, mots mis en valeur), puis :
+
+```bash
+node render.cjs --conseils            # → videos/ms-mobile-conseils-reel.mp4 (1080×1920)
+node render.cjs --conseils --apercu   # images fixes de contrôle
+```

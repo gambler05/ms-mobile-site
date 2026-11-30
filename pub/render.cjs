@@ -4,13 +4,16 @@
       node render.cjs                 → toutes les versions
       node render.cjs paysage-1080p   → une seule version
       node render.cjs --apercu        → quelques images fixes PNG (contrôle rapide)
+      node render.cjs --conseils      → le Reel « conseils » (9:16), avec ou sans --apercu
     Besoin : Node, Playwright (Chromium) et ffmpeg. Sortie : dossier videos/      */
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), http = require('http');
 
 const FPS = 30;
-const VERSIONS = {
+const CONSEILS = process.argv.includes('--conseils');
+const PAGE_FILE = CONSEILS ? 'conseils.html' : 'publicite.html';
+const VERSIONS = CONSEILS ? { 'conseils-reel': [1080, 1920] } : {
   'paysage-1080p':  [1920, 1080],
   'paysage-4k':     [3840, 2160],
   'vertical-9x16':  [1080, 1920],
@@ -25,7 +28,7 @@ function serve(){ return new Promise(res => { const srv = http.createServer((q, 
     const f = path.join(__dirname, decodeURIComponent(q.url.split('?')[0]));
     if (!f.startsWith(__dirname) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
-  }).listen(0, '127.0.0.1', () => { PAGE = `http://127.0.0.1:${srv.address().port}/publicite.html`; res(srv); }); }); }
+  }).listen(0, '127.0.0.1', () => { PAGE = `http://127.0.0.1:${srv.address().port}/${PAGE_FILE}`; res(srv); }); }); }
 
 async function open(browser, w, h){
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -60,13 +63,13 @@ async function renderVideo(browser, name){
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const args = process.argv.slice(2);
+  const args = process.argv.slice(2).filter(a => a !== '--conseils');
   const srv = await serve();
   const browser = await chromium.launch();
   try {
     if (args.includes('--apercu')){
       const dir = path.join(OUT, 'apercu'); fs.mkdirSync(dir, { recursive: true });
-      for (const name of ['paysage-1080p', 'vertical-9x16', 'ipad-paysage']){
+      for (const name of (CONSEILS ? ['conseils-reel'] : ['paysage-1080p', 'vertical-9x16', 'ipad-paysage'])){
         const [w, h] = VERSIONS[name]; const page = await open(browser, w, h);
         const T = await page.evaluate(() => window.MS_DURATION);
         for (const t of (process.env.TIMES ? process.env.TIMES.split(',').map(Number) : [2.0, 4.6, 7.5, 12, 16.5, 21.5, 26.5, T-8.5, T-6, T-2, T-0.6])){
