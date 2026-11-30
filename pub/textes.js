@@ -18,8 +18,6 @@ window.MS_CONFIG = {
       scene: "ecran",    style: "glisse",  accent: "garantie à vie",           duree: 5.5 },
     { titre: "Intervention à domicile ou sur site, et réparation sur rendez-vous.",
       scene: "domicile", style: "mots",    accent: "à domicile ou sur site",   duree: 6 },
-    { titre: "83 % des pannes résolues par nos techniciens.",
-      scene: "compteur", style: "reveal",  accent: "83 %",                     duree: 5.5 },
     { titre: "Tarifs préférentiels pour les professionnels sur l’ensemble des réparations.",
       scene: "pro",      style: "zoom",    accent: "Tarifs préférentiels",     duree: 6 },
   ],

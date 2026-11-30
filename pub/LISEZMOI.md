@@ -1,6 +1,6 @@
 # Publicité animée MS-MOBILE (écrans et iPad de la boutique)
 
-Boucle silencieuse de 44 s qui se raccorde sans coupure : intro du logo (5 s), cinq messages de 5,5 à 6 s chacun avec sa propre scène animée et son propre style de texte, transitions en bandes diagonales, puis conclusion de 10 s avec le logo.
+Boucle silencieuse de 38,5 s qui se raccorde sans coupure : intro du logo (5 s), quatre messages de 5,5 à 6 s chacun avec sa propre scène animée et son propre style de texte, transitions en bandes diagonales, puis conclusion de 10 s avec le logo.
 
 | Fichier | Rôle |
 |---|---|
