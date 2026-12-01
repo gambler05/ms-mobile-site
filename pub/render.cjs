@@ -44,9 +44,13 @@ async function renderVideo(browser, name){
   const T = await page.evaluate(() => window.MS_DURATION);
   const n = Math.round(T * FPS);
   const file = path.join(OUT, `ms-mobile-${name}.mp4`);
-  // Vidéo silencieuse (aucune piste audio), H.264 compatible partout, lecture immédiate.
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', w > 3000 ? '18' : '16', '-pix_fmt', 'yuv420p',
+  // H.264 compatible partout, lecture immédiate. Sans piste audio, sauf si la page déclare une voix off (MS_AUDIO).
+  const audio = await page.evaluate(() => window.MS_AUDIO);
+  const aIn = audio ? ['-i', path.join(__dirname, audio)] : [];
+  const aOut = audio ? ['-map', '0:v', '-map', '1:a', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,apad', '-shortest', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000']
+                     : ['-an'];
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...aIn,
+    ...aOut, '-c:v', 'libx264', '-preset', 'fast', '-crf', w > 3000 ? '18' : '16', '-pix_fmt', 'yuv420p',
     '-profile:v', 'high', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => ff.on('close', c => c ? rej(new Error('ffmpeg ' + c)) : res()));
   const t0 = Date.now();

@@ -42,13 +42,14 @@ const BLEU = '#3468c8', BLEU2 = '#6fa3ff', WHITE = '#ffffff';
 const FONT = '"Inter Display","Inter",Arial,sans-serif';
 
 // ── Chronologie ────────────────────────────────────────────────────────────
-const HOOK = 3.5, OUTRO = 6, INTRO = HOOK;   // accroche, puis conseils, puis fin
+const HOOK = CFG.accrocheDuree || 3.5, OUTRO = CFG.finDuree || 6, INTRO = HOOK;   // accroche, puis conseils, puis fin
 const cards = []; { let t = HOOK;
   for (const c of CFG.cartes){ const d = c.duree || 5.5; cards.push({...c, t0:t, d}); t += d; }
 }
 const OUT0 = HOOK + cards.reduce((s,c)=>s+c.d, 0);
 const T = OUT0 + OUTRO;           // durée totale du Reel
 window.MS_DURATION = T;
+window.MS_AUDIO = CFG.audio || null;
 
 // ── Outils ─────────────────────────────────────────────────────────────────
 const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));

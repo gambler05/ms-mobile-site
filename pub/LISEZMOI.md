@@ -31,3 +31,7 @@ Versions produites : `paysage-1080p` (1920×1080), `paysage-4k` (3840×2160), `v
 node render.cjs --conseils            # → videos/ms-mobile-conseils-reel.mp4 (1080×1920)
 node render.cjs --conseils --apercu   # images fixes de contrôle
 ```
+
+La voix off (`assets/voix-conseils.mp3`, ElevenLabs) est intégrée au MP4 si `audio` est renseigné dans
+`conseils-textes.js` ; son volume est normalisé pour les réseaux sociaux (−14 LUFS). Les durées des cartes et
+de l'accroche y sont calées sur la voix : avec un nouvel enregistrement, il faut les réajuster.
