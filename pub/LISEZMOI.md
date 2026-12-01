@@ -35,3 +35,12 @@ node render.cjs --conseils --apercu   # images fixes de contrôle
 La voix off (`assets/voix-conseils.mp3`, ElevenLabs) est intégrée au MP4 si `audio` est renseigné dans
 `conseils-textes.js` ; son volume est normalisé pour les réseaux sociaux (−14 LUFS). Les durées des cartes et
 de l'accroche y sont calées sur la voix : avec un nouvel enregistrement, il faut les réajuster.
+
+## Autres Reels
+
+Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec `node render.cjs --reel <nom>` :
+
+| Reel | Fichier | Vidéo |
+|---|---|---|
+| 6 conseils pour faire durer votre téléphone | `conseils-textes.js` | `videos/ms-mobile-conseils-reel.mp4` |
+| Téléphone tombé dans l'eau ? 5 réflexes | `eau-textes.js` | `videos/ms-mobile-eau-reel.mp4` |

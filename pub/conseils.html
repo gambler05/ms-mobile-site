@@ -11,7 +11,8 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<script src="conseils-textes.js"></script>
+<script>/* fichier de textes : ?textes=xxx-textes.js (par défaut conseils-textes.js) */
+document.write('<script src="' + ((new URLSearchParams(location.search).get('textes') || 'conseils-textes.js').replace(/[^\w.-]/g, '')) + '"><\/script>');</script>
 <script>
 /*  Reel « conseils » MS-MOBILE (moteur partagé avec publicite.html)
     Publicité animée MS-MOBILE — rendu 100 % déterministe : l'image à l'instant t
@@ -862,6 +863,162 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « téléphone tombé dans l'eau » ──────────────────────────────────
+function drop(x, y, s, a){ if (a <= 0) return; ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.globalAlpha *= a;
+  const g = ctx.createLinearGradient(-6,-12,6,8); g.addColorStop(0,'rgba(220,235,255,0.95)'); g.addColorStop(1,'rgba(111,163,255,0.85)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0,-12); ctx.bezierCurveTo(4,-5,8,0,8,4); ctx.arc(0,4,8,0,Math.PI); ctx.bezierCurveTo(-8,0,-4,-5,0,-12); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(-3,3,2,0,TAU); ctx.fill(); ctx.restore(); }
+const WDROPS = (()=>{ const r = rng(77); return Array.from({length:9},()=>({x:-36 + r()*72, y:-78 + r()*150, s:.6+r()*.6, sp:.2+r()*.5, ph:r()})); })();
+function wetDrops(lt, fade=0, wipeY=null){
+  for (const d of WDROPS){ const y = d.y + ((lt*d.sp*30 + d.ph*20) % 20);
+    if (wipeY !== null && y < wipeY) continue; drop(d.x, y, d.s, 1 - fade); } }
+const SPLASH = (()=>{ const r = rng(31); return Array.from({length:16},()=>({vx:(r()-.5)*160, vy:-90 - r()*120, s:.5+r()*.8})); })();
+const BUBBLES = (()=>{ const r = rng(12); return Array.from({length:10},()=>({x:(r()-.5)*70, ph:r(), r:2+r()*5, sp:.6+r()*.6})); })();
+
+Object.assign(SCENES, {
+  // Accroche : le téléphone tombe et plonge dans l'eau
+  chute(lt){
+    const wy = 40, imp = 0.75;
+    const fall = eIn(lin(lt, 0, imp)), sink = eOut(lin(lt, imp, 2.4));
+    const py = lt < imp ? mix(-200, wy - 40, fall) : (wy - 40) + sink*45;
+    const rot = lt < imp ? mix(-0.9, 0.25, fall) : 0.25 + 0.15*Math.sin(lt*2);
+    ctx.save(); ctx.translate(8, py); ctx.rotate(rot); ctx.scale(0.62, 0.62); phoneBody(); phoneScreen('#2f62c4', '#0a1636'); ctx.restore();
+    // eau (devant le téléphone pour l'effet immergé)
+    const wg = ctx.createLinearGradient(0, wy, 0, 95); wg.addColorStop(0, 'rgba(47,88,166,0.8)'); wg.addColorStop(1, 'rgba(10,22,54,0)');
+    ctx.fillStyle = wg; ctx.beginPath(); ctx.moveTo(-140, 95);
+    for (let x = -140; x <= 140; x += 10) ctx.lineTo(x, wy + Math.sin(x*0.06 + lt*4)*3*(1 + 2*lin(lt, imp, imp+0.3)*(1-lin(lt, imp+0.3, 2.5))));
+    ctx.lineTo(140, 95); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(170,205,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let x = -140; x <= 140; x += 10){ const y = wy + Math.sin(x*0.06 + lt*4)*3; x === -140 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); } ctx.stroke();
+    // ronds dans l'eau
+    for (let i=0;i<3;i++){ const k = lin(lt, imp + i*0.25, imp + 1.4 + i*0.25); if (k > 0 && k < 1){
+      ctx.strokeStyle = `rgba(190,215,255,${(1-k)*0.8})`; ctx.lineWidth = 3*(1-k)+0.5; ctx.beginPath(); ctx.ellipse(8, wy, 20 + 110*k, 5 + 16*k, 0, 0, TAU); ctx.stroke(); } }
+    // éclaboussures
+    const sk = lt - imp; if (sk > 0 && sk < 1.1) for (const p of SPLASH){ drop(8 + p.vx*sk, wy + p.vy*sk + 260*sk*sk, p.s, 1 - sk/1.1); }
+    // bulles
+    if (lt > imp) for (const b of BUBBLES){ const p = ((lt - imp)*b.sp + b.ph) % 1;
+      ctx.strokeStyle = `rgba(200,225,255,${0.8*Math.sin(p*Math.PI)})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(8 + b.x + Math.sin(p*9)*4, 88 - p*45, b.r, 0, TAU); ctx.stroke(); }
+  },
+
+  // 1. Éteindre : appui sur le bouton, l'écran se coupe, icône d'arrêt
+  eteindre(lt){
+    glowDisc(160, 0.35);
+    const press = lin(lt, 0.7, 0.85) * (1 - lin(lt, 1.0, 1.15));
+    ctx.fillStyle = '#d8e2f5'; ctx.beginPath(); ctx.roundRect(50 - 6*press, -50, 8, 34, 3); ctx.fill();
+    phoneBody();
+    const off = lin(lt, 0.95, 1.45);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    ctx.fillStyle = '#020409'; ctx.fillRect(-44,-88,88,176);
+    // extinction façon vieil écran : l'image se resserre en une ligne puis un point
+    const sy = 1 - eIn(clamp(off*1.6)), sx = 1 - eIn(clamp((off - 0.6)/0.4));
+    if (off < 1){ ctx.save(); ctx.scale(Math.max(sx, 0.02), Math.max(sy, 0.012)); phoneScreen('#3b74d8', '#0d1d48');
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; for (let i=0;i<4;i++){ ctx.beginPath(); ctx.roundRect(-34, -60 + i*28, 68 - i*10, 14, 7); ctx.fill(); }
+      if (off > 0) { ctx.fillStyle = `rgba(255,255,255,${off})`; ctx.fillRect(-44,-88,88,176); } ctx.restore(); }
+    ctx.restore();
+    // icône d'arrêt
+    const ik = eBack(lin(lt, 1.5, 1.9));
+    if (ik > 0){ ctx.save(); ctx.scale(ik, ik); ctx.strokeStyle = BLEU2; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(0, 4, 24, -Math.PI*0.32, Math.PI*1.32); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(0, 2); ctx.stroke(); ctx.restore();
+      ring(30 + 90*lin(lt, 1.6, 2.4), lin(lt, 1.6, 2.4), 6, 'rgba(140,185,255,A)'); }
+    // anneau d'appui sur le bouton
+    ring(8 + 30*lin(lt, 0.8, 1.3), lin(lt, 0.8, 1.3), 4, 'rgba(255,255,255,A)');
+    wetDrops(lt);
+  },
+
+  // 2. Ne pas charger : la prise approche, étincelles, interdiction
+  pas_charger(lt){
+    glowDisc(160, 0.35);
+    ctx.save(); ctx.translate(-10, -40); ctx.scale(0.7, 0.7); phoneBody(); phoneScreen('#16357a', '#060d22'); wetDrops(lt); ctx.restore();
+    const py = mix(120, 48, eOut(lin(lt, 0.2, 0.9)));
+    ctx.save(); ctx.beginPath(); ctx.rect(-200, -200, 400, 290); ctx.clip();
+    const cg = ctx.createLinearGradient(0, py, 0, 92); cg.addColorStop(0, WHITE); cg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = cg; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-10, py + 30); ctx.bezierCurveTo(-10, py + 60, 40, py + 50, 70, 130); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-22, py, 24, 32, 5); ctx.fill(); ctx.fillStyle = '#c9d4ea'; ctx.fillRect(-17, py - 10, 14, 11);
+    // étincelles entre la prise et le port mouillé
+    const sp = lin(lt, 0.85, 1.5);
+    if (sp > 0 && sp < 1) for (let i=0;i<3;i++){ const a = -Math.PI/2 + (i-1)*0.9 + Math.sin(lt*40 + i)*0.3;
+      ctx.strokeStyle = i === 1 ? WHITE : BLEU2; ctx.lineWidth = 3; ctx.globalAlpha = (1 - sp) * (0.5 + 0.5*Math.sin(lt*50 + i*2));
+      ctx.beginPath(); let x = -10, y = 30; ctx.moveTo(x,y);
+      for (let j=0;j<4;j++){ x += Math.cos(a)*8 + (j%2 ? 5 : -5); y += Math.sin(a)*8; ctx.lineTo(x,y); } ctx.stroke(); ctx.globalAlpha = 1; }
+    forbid(-10, 38, 40, eBack(lin(lt, 1.3, 1.7)));
+  },
+
+  // 3. Retirer coque et SIM, sécher au chiffon
+  secher(lt){
+    glowDisc(160, 0.35);
+    // coque qui s'éloigne
+    const ck = eIO(lin(lt, 0.2, 0.9));
+    ctx.save(); ctx.globalAlpha *= 1 - ck; ctx.translate(-ck*80, ck*20); ctx.rotate(-ck*0.3);
+    ctx.strokeStyle = BLEU2; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-58,-104,116,208,24); ctx.stroke(); ctx.restore();
+    phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    // tiroir SIM
+    const tk = eOut(lin(lt, 0.7, 1.2)), tx = 50 + tk*42;
+    ctx.fillStyle = '#d8e2f5'; ctx.beginPath(); ctx.roundRect(tx - 46, 10, 46 + 4, 14, 3); ctx.fill();
+    ctx.fillStyle = BLEU; ctx.beginPath(); ctx.roundRect(tx - 34, 12, 26, 10, 2); ctx.fill();
+    ctx.fillStyle = WHITE; ctx.fillRect(tx - 26, 14, 10, 6);
+    // chiffon qui essuie (deux passages)
+    let wipe = null;
+    for (let i=0;i<2;i++){ const k = lin(lt, 1.3 + i*0.65, 1.9 + i*0.65); if (k > 0 && k < 1){
+      const y = mix(-110, 110, eIO(k)); wipe = i === 1 ? y : (wipe ?? y);
+      ctx.save(); ctx.translate(Math.sin(k*20)*8, y); ctx.rotate(-0.08);
+      ctx.fillStyle = 'rgba(235,242,255,0.95)'; ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.roundRect(-62, -14, 124, 28, 8); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(111,163,255,0.5)'; ctx.lineWidth = 2; for (let j=-50;j<=50;j+=12){ ctx.beginPath(); ctx.moveTo(j,-10); ctx.lineTo(j+6,10); ctx.stroke(); }
+      ctx.restore(); } }
+    const dry = lin(lt, 1.3, 1.9);
+    if (dry < 1) wetDrops(lt, 0, dry > 0 ? mix(-110, 110, eIO(dry)) : null);
+    for (let i=0;i<4;i++) sparkle(-60 + i*40, -100 + (i%2)*190, 0.9, lt > 2.6 ? Math.max(0, Math.sin((lt - 2.6)*4 + i*1.7)) : 0);
+  },
+
+  // 4. Ni riz ni sèche-cheveux
+  pas_riz(lt){
+    glowDisc(160, 0.35);
+    // bol de riz
+    const bk = eBack(lin(lt, 0.1, 0.5));
+    ctx.save(); ctx.translate(-58, 10); ctx.scale(bk, bk);
+    ctx.fillStyle = '#eef3fb'; const r = rng(8);
+    for (let i=0;i<46;i++){ const a = r()*Math.PI, d = r()*40; ctx.save(); ctx.translate(Math.cos(a)*d, -Math.sin(a)*d*0.55); ctx.rotate(r()*TAU);
+      ctx.beginPath(); ctx.ellipse(0,0,4.5,2,0,0,TAU); ctx.fill(); ctx.restore(); }
+    ctx.fillStyle = BLEU; ctx.beginPath(); ctx.moveTo(-50,0); ctx.lineTo(50,0); ctx.arc(0,0,50,0,Math.PI); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-54,0); ctx.lineTo(54,0); ctx.stroke(); ctx.fillRect(-18, 48, 36, 6);
+    ctx.restore();
+    // sèche-cheveux
+    const hk = eBack(lin(lt, 0.3, 0.7));
+    ctx.save(); ctx.translate(60, -10); ctx.scale(hk, hk);
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 3;
+    for (let i=0;i<3;i++){ const ph = (lt*1.5 + i*0.33) % 1; ctx.globalAlpha = Math.sin(ph*Math.PI); ctx.beginPath();
+      for (let x=0; x<=40; x+=4){ const xx = -56 - x - ph*20, yy = -14 + i*14 + Math.sin(x*0.3 + lt*8)*3; x ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy); } ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#d8e2f5'; ctx.beginPath(); ctx.roundRect(4, 4, 22, 62, 9); ctx.fill();
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(20, 0, 30, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0,-18); ctx.lineTo(-48,-14); ctx.lineTo(-48,14); ctx.lineTo(0,18); ctx.fill();
+    ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(20, 0, 13, 0, TAU); ctx.fill();
+    ctx.restore();
+    forbid(-58, 0, 44, eBack(lin(lt, 1.1, 1.5)));
+    forbid(55, -5, 44, eBack(lin(lt, 1.5, 1.9)));
+  },
+
+  // 5. Course contre la montre : chronomètre, puis réparateur et validation
+  urgence(lt){
+    glowDisc(170, 0.4);
+    ctx.save(); const mk = eIO(lin(lt, 1.7, 2.2)); ctx.translate(mix(0, -52, mk), mix(0, -30, mk)); ctx.scale(mix(1, 0.62, mk), mix(1, 0.62, mk));
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-12, -98, 24, 14, 4); ctx.fill(); ctx.fillRect(-5, -86, 10, 10);
+    ctx.save(); ctx.rotate(0.7); ctx.fillRect(-5, -92, 10, 10); ctx.restore();
+    ctx.fillStyle = '#0b0f1a'; ctx.strokeStyle = WHITE; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(0, 0, 76, 0, TAU); ctx.fill(); ctx.stroke();
+    const el = Math.min(lt, 1.7) * 0.55;
+    ctx.fillStyle = 'rgba(111,163,255,0.3)'; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 64, -Math.PI/2, -Math.PI/2 + el*TAU); ctx.closePath(); ctx.fill();
+    for (let i=0;i<12;i++){ const a = i/12*TAU; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(Math.cos(a)*58, Math.sin(a)*58); ctx.lineTo(Math.cos(a)*66, Math.sin(a)*66); ctx.stroke(); }
+    ctx.save(); ctx.rotate(-Math.PI/2 + el*TAU); ctx.strokeStyle = BLEU2; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(56, 0); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0, 0, 7, 0, TAU); ctx.fill();
+    ctx.restore();
+    // le réparateur prend le relais
+    const rk = eBack(lin(lt, 2.0, 2.5));
+    if (rk > 0){ ctx.save(); ctx.translate(38, 20); ctx.scale(rk*0.85, rk*0.85); ctx.strokeStyle = WHITE; icon('reparation', (lt % 4) / 4); ctx.restore(); }
+    shieldBadge(85, 70, 0.75, eBack(lin(lt, 2.6, 3.0)), lin(lt, 2.9, 3.3));
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   return {
@@ -908,15 +1065,18 @@ function render(t){
   }
   drawLogo(lp.x, lp.y, lp.h, rot, a, s, refl);
 
-  // Accroche
+  // Accroche (avec une scène animée si accrocheScene est renseignée)
   if (t < HOOK + 0.1){
-    const X = Lo.hook;
+    const hs = CFG.accrocheScene && SCENES[CFG.accrocheScene];
+    if (hs){ const S = Lo.scene, va = eOut(lin(t, 0, 0.3)) * (1 - eIn(lin(t, HOOK - 0.4, HOOK)));
+      ctx.save(); ctx.globalAlpha = va; ctx.translate(S.x, S.y - H*0.03); ctx.scale(S.r/100, S.r/100); hs(t, HOOK); ctx.restore(); }
+    const X = hs ? {x:W*0.07, y:H*0.52, w:W*0.86, h:H*0.22, maxSize:W*0.12} : Lo.hook;
     kinetic({text:CFG.accroche, x:X.x, y:X.y, w:X.w, h:X.h, align:'center', lt:t, d:HOOK, delay:0.35,
       style:'mots', accent:CFG.accrocheAccent, maxSize:X.maxSize, maxLines:4});
-    shockwave(t, 0.5, W/2, H*0.47, 0.25);
+    if (!hs) shockwave(t, 0.5, W/2, H*0.47, 0.25);
     // flèche « à suivre » qui rebondit
     const ka = lin(t, 1.6, 2.0) * (1 - lin(t, HOOK - 0.5, HOOK));
-    if (ka > 0){ ctx.save(); ctx.globalAlpha = ka; ctx.translate(W/2, H*0.72 + Math.abs(Math.sin(t*5))*12*U);
+    if (ka > 0){ ctx.save(); ctx.globalAlpha = ka; ctx.translate(W/2, H*(hs ? 0.775 : 0.72) + Math.abs(Math.sin(t*5))*12*U);
       ctx.strokeStyle = BLEU2; ctx.lineWidth = 8*U; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(-26*U,-12*U); ctx.lineTo(0,12*U); ctx.lineTo(26*U,-12*U); ctx.stroke(); ctx.restore(); }
   }
@@ -930,7 +1090,7 @@ function render(t){
     ctx.font = `900 ${W*0.62}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.strokeStyle = BLEU2; ctx.lineWidth = 3*U;
     ctx.strokeText(String(i+1).padStart(2,'0'), W/2 + (lt*-14 + 40)*U, S.y + 10*U); ctx.restore();
-    pill(`CONSEIL ${String(i+1).padStart(2,'0')}`, W/2, Lo.label.y, lin(lt, 0.1, 0.6) * (1 - eIn(kout)));
+    pill(`${CFG.etiquette || 'CONSEIL'} ${String(i+1).padStart(2,'0')}`, W/2, Lo.label.y, lin(lt, 0.1, 0.6) * (1 - eIn(kout)));
     const va = eOut(lin(lt, 0.05, 0.55)) * (1 - eIn(kout));
     if (va > 0 && SCENES[c.scene]){
       ctx.save(); ctx.globalAlpha = va;
