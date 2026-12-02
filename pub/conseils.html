@@ -1019,6 +1019,143 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « batterie fatiguée » ───────────────────────────────────────────
+function warn(x, y, s, k){ if (k <= 0) return; ctx.save(); ctx.translate(x,y); ctx.scale(s*k, s*k);
+  ctx.shadowColor = BLEU2; ctx.shadowBlur = 22; ctx.fillStyle = WHITE; ctx.lineJoin = 'round'; ctx.strokeStyle = WHITE; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(0,-34); ctx.lineTo(36,28); ctx.lineTo(-36,28); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.fillStyle = BLEU; ctx.beginPath(); ctx.roundRect(-4.5,-16,9,26,4); ctx.fill(); ctx.beginPath(); ctx.arc(0,19,5,0,TAU); ctx.fill(); ctx.restore(); }
+function battV(x, y, s, lvl, pct, blink=1){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  const top = -82, bot = 72, hgt = bot - top;
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 6; ctx.beginPath(); ctx.roundRect(-48,-92,96,174,16); ctx.stroke();
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-18,-106,36,12,4); ctx.fill();
+  const g = ctx.createLinearGradient(0, bot, 0, top); g.addColorStop(0, BLEU); g.addColorStop(1, BLEU2);
+  ctx.globalAlpha *= blink; ctx.fillStyle = g; ctx.shadowColor = BLEU2; ctx.shadowBlur = 18;
+  const h = Math.max(6, hgt*lvl); ctx.beginPath(); ctx.roundRect(-38, bot - h, 76, h, 8); ctx.fill(); ctx.shadowBlur = 0;
+  if (pct){ ctx.globalAlpha = 1; ctx.font = `800 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE;
+    ctx.fillText(Math.round(lvl*100) + ' %', 0, -30); }
+  ctx.restore(); }
+function heatWaves(lt, x0, y0){
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3;
+  for (let i=0;i<3;i++){ const xx0 = x0 + i*22, rise = ((lt*0.8 + i*0.33) % 1);
+    ctx.save(); ctx.globalAlpha *= Math.sin(rise*Math.PI); ctx.beginPath();
+    for (let y=0; y<=24; y+=4){ const yy = y0 - rise*14 - y, xx = xx0 + Math.sin(y*0.25 + lt*6)*4; y ? ctx.lineTo(xx,yy) : ctx.moveTo(xx,yy); }
+    ctx.stroke(); ctx.restore(); } }
+function thermo(x, y, lv){ ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(-9,-70,18,100,9); ctx.stroke();
+  ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.arc(0,44,15,0,TAU); ctx.fill(); ctx.strokeStyle = WHITE; ctx.stroke();
+  ctx.fillRect(-4, 30 - 92*lv, 8, 92*lv + 6);
+  for (let i=0;i<4;i++){ ctx.fillStyle = WHITE; ctx.fillRect(10, -56 + i*22, 8, 2.5); } ctx.restore(); }
+function snowflake(x, y, s, a){ if (a <= 0) return; ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.globalAlpha *= a;
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (let i=0;i<6;i++){ ctx.rotate(Math.PI/3); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-16); ctx.moveTo(0,-10); ctx.lineTo(-5,-15); ctx.moveTo(0,-10); ctx.lineTo(5,-15); ctx.stroke(); }
+  ctx.restore(); }
+
+Object.assign(SCENES, {
+  // Accroche : batterie qui se vide et clignote, alerte
+  batterie_vide(lt){
+    glowDisc(160, 0.4);
+    const lvl = mix(0.62, 0.03, eIn(lin(lt, 0.2, 1.6)));
+    const blink = lt > 1.6 ? (Math.floor(lt*5) % 2 ? 0.25 : 1) : 1;
+    battV(0, 0, 1, lvl, true, blink);
+    warn(70, -70, 0.9, eBack(lin(lt, 1.6, 2.0)));
+    ring(50 + 100*lin(lt, 1.7, 2.5), lin(lt, 1.7, 2.5), 6, 'rgba(140,185,255,A)');
+  },
+  // 1. Se vide à vue d'œil : horloge qui file, batterie qui chute
+  decharge(lt){
+    glowDisc(160, 0.35);
+    ctx.save(); ctx.translate(-62, -10);
+    ctx.fillStyle = '#0b0f1a'; ctx.strokeStyle = WHITE; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0,0,48,0,TAU); ctx.fill(); ctx.stroke();
+    for (let i=0;i<12;i++){ const a = i/12*TAU; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(Math.cos(a)*38, Math.sin(a)*38); ctx.lineTo(Math.cos(a)*43, Math.sin(a)*43); ctx.stroke(); }
+    ctx.lineCap = 'round'; ctx.strokeStyle = BLEU2; ctx.lineWidth = 5;
+    const hs = Math.min(lt, 2.5);
+    ctx.save(); ctx.rotate(hs*TAU*1.6); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-34); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = WHITE; ctx.save(); ctx.rotate(hs*TAU*0.13); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-22); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0,0,5,0,TAU); ctx.fill();
+    ctx.restore();
+    const lvl = mix(1, 0.12, eIO(lin(lt, 0.3, 2.5)));
+    battV(52, 0, 0.72, lvl, true);
+    // flèches qui descendent
+    for (let i=0;i<2;i++){ const p = ((lt*1.2 + i*0.5) % 1); ctx.save(); ctx.globalAlpha = Math.sin(p*Math.PI) * (lt < 2.6 ? 1 : 0);
+      ctx.translate(108, -40 + p*70); ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.moveTo(-10,-6); ctx.lineTo(10,-6); ctx.lineTo(0,8); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  },
+  // 2. S'éteint tout seul à 30 %
+  coupure(lt){
+    glowDisc(160, 0.35);
+    phoneBody();
+    const off = lin(lt, 1.3, 1.7);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    ctx.fillStyle = '#020409'; ctx.fillRect(-44,-88,88,176);
+    const sy = 1 - eIn(clamp(off*1.6)), sx = 1 - eIn(clamp((off - 0.6)/0.4));
+    if (off < 1){ ctx.save(); ctx.scale(Math.max(sx, 0.02), Math.max(sy, 0.012)); phoneScreen('#2f62c4', '#0a1636');
+      ctx.globalAlpha = 1; battV(0, 10, 0.45, 0.3, false);
+      ctx.font = `800 26px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE; ctx.fillText('30 %', 0, -62);
+      if (off > 0){ ctx.fillStyle = `rgba(255,255,255,${off})`; ctx.fillRect(-44,-88,88,176); } ctx.restore(); }
+    ctx.restore();
+    const q = eBack(lin(lt, 1.9, 2.3));
+    if (q > 0){ ctx.save(); ctx.scale(q, q); ctx.font = `900 96px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 25; ctx.fillText('?', 0, 4); ctx.restore(); }
+    for (let i=0;i<3;i++) snowflake(-78 + i*12, -70 + i*55, 0.9, lt > 2.2 ? Math.min(1, (lt - 2.2)*3) * (0.6 + 0.4*Math.sin(lt*3 + i)) : 0);
+  },
+  // 3. Chauffe sans raison
+  chauffe(lt){
+    glowDisc(160, 0.35);
+    const hot = lin(lt, 0.4, 2.0);
+    ctx.save(); ctx.translate(-22, 12); ctx.scale(0.78, 0.78);
+    ctx.shadowColor = `rgba(170,205,255,${0.9*hot})`; ctx.shadowBlur = 40*hot; phoneBody(); ctx.shadowBlur = 0;
+    phoneScreen('#2f62c4', '#0a1636');
+    ctx.fillStyle = `rgba(255,255,255,${0.25*hot*(0.6 + 0.4*Math.sin(lt*8))})`; ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.fill();
+    ctx.restore();
+    heatWaves(lt, -44, -70);
+    thermo(78, 18, eOut(hot));
+    warn(-22, 12, 0.8, eBack(lin(lt, 2.0, 2.4)));
+  },
+  // 4. Batterie gonflée : l'écran se soulève
+  gonflee(lt){
+    glowDisc(160, 0.35);
+    const sw = eOut(lin(lt, 0.4, 2.0)), shake = lt > 0.4 && lt < 2.0 ? Math.sin(lt*30)*1.2*sw : 0;
+    ctx.save(); ctx.translate(shake, 0);
+    phoneBody();
+    // batterie qui gonfle dans l'ouverture
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    ctx.fillStyle = '#060a16'; ctx.fillRect(-44,-88,88,176);
+    const bg = ctx.createRadialGradient(10,10,4,10,10,70); bg.addColorStop(0, BLEU2); bg.addColorStop(1, BLEU);
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(4, 6, 40 + 10*sw, 80 + 8*sw, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; for (let i=0;i<3;i++){ ctx.beginPath(); ctx.ellipse(4, 6, 14 + i*10 + 6*sw, 30 + i*18 + 6*sw, 0, 0, TAU); ctx.stroke(); }
+    ctx.restore();
+    // l'écran pivote autour du bord gauche
+    ctx.save(); ctx.translate(-44, 88); ctx.rotate(-0.2*sw); ctx.translate(44, -88); ctx.translate(-30*sw, -6*sw); ctx.scale(1 - 0.12*sw, 1 - 0.06*sw);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 16*sw; phoneScreen('#2f62c4', '#0a1636'); ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.stroke();
+    ctx.restore(); ctx.restore();
+    warn(64, -64, 0.85, eBack(lin(lt, 2.0, 2.4)));
+    forbid(-70, 70, 30, eBack(lin(lt, 2.4, 2.8)));
+    if (lt > 2.4){ ctx.save(); ctx.translate(-70, 70); ctx.scale(0.55, 0.55); bolt(0, 0, 1, `rgba(255,255,255,${Math.min(1,(lt-2.4)*3)})`); ctx.restore(); }
+  },
+  // 5. Santé de la batterie sous 80 %
+  sante(lt){
+    glowDisc(170, 0.4);
+    const k = eBack(lin(lt, 0.1, 0.5));
+    ctx.save(); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(14,22,44,0.95)'; ctx.strokeStyle = 'rgba(160,195,255,0.6)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(-112,-74,224,148,20); ctx.fill(); ctx.stroke();
+    // en-tête : icône batterie + lignes
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-92,-56,34,18,4); ctx.stroke(); ctx.fillStyle = WHITE; ctx.fillRect(-57,-50,4,6);
+    ctx.fillStyle = BLEU2; ctx.fillRect(-89,-53,22,12);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.roundRect(-46,-54,90,8,4); ctx.fill(); ctx.beginPath(); ctx.roundRect(-46,-42,56,6,3); ctx.fill();
+    // valeur et jauge
+    const v = mix(1, 0.76, eIO(lin(lt, 0.5, 2.3)));
+    ctx.font = `800 46px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = WHITE;
+    ctx.fillText(Math.round(v*100) + ' %', -92, 16);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.roundRect(-92, 34, 184, 14, 7); ctx.fill();
+    ctx.fillStyle = v < 0.8 ? WHITE : BLEU2; ctx.beginPath(); ctx.roundRect(-92, 34, 184*v, 14, 7); ctx.fill();
+    const mx = -92 + 184*0.8, fl = v < 0.8 ? 0.5 + 0.5*Math.sin(lt*10) : 1;
+    ctx.fillStyle = `rgba(111,163,255,${fl})`; ctx.fillRect(mx - 2, 26, 4, 30);
+    ctx.font = `700 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = BLEU2; ctx.fillText('80 %', mx, 70);
+    ctx.restore();
+    warn(92, -66, 0.7, eBack(lin(lt, 2.3, 2.7)));
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   return {
