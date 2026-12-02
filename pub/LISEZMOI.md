@@ -45,3 +45,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | 6 conseils pour faire durer votre téléphone | `conseils-textes.js` | `videos/ms-mobile-conseils-reel.mp4` |
 | Téléphone tombé dans l'eau ? 5 réflexes | `eau-textes.js` | `videos/ms-mobile-eau-reel.mp4` |
 | Votre batterie est-elle fatiguée ? 5 signes | `batterie-textes.js` | `videos/ms-mobile-batterie-reel.mp4` |
+| Vous vendez votre téléphone ? 5 étapes avant | `vente-textes.js` | `videos/ms-mobile-vente-reel.mp4` |
