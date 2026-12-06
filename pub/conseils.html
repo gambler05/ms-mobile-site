@@ -1311,6 +1311,216 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Effets « nouvelle génération » (activés par effets: true dans le fichier texte) ──
+function orbit(lt, a){ if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.rotate(-0.28);
+  ctx.strokeStyle = 'rgba(111,163,255,0.22)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 0, 150, 42, 0, 0, TAU); ctx.stroke();
+  for (let i=0;i<7;i++){ const an = lt*0.9 + i/7*TAU, x = Math.cos(an)*150, y = Math.sin(an)*42, z = (Math.sin(an) + 1)/2;
+    ctx.fillStyle = i%3 ? `rgba(160,195,255,${0.35 + 0.5*z})` : `rgba(255,255,255,${0.4 + 0.5*z})`;
+    ctx.beginPath(); ctx.arc(x, y, 2.5 + 3*z, 0, TAU); ctx.fill(); }
+  ctx.restore(); }
+function speedLines(lt, a, x0, y0, len){ if (a <= 0) return; ctx.save(); ctx.lineCap = 'round';
+  for (let i=0;i<7;i++){ const p = ((lt*1.8 + i*0.37) % 1), y = y0 + (i - 3)*16, x = x0 + p*len;
+    ctx.strokeStyle = `rgba(160,195,255,${a*Math.sin(p*Math.PI)*0.9})`; ctx.lineWidth = i%2 ? 3 : 5;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26 + (i%3)*10, y); ctx.stroke(); }
+  ctx.restore(); }
+function gauge(x, y, s, v, lt){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.15)'; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(0,0,70,Math.PI,TAU); ctx.stroke();
+  const g = ctx.createLinearGradient(-70,0,70,0); g.addColorStop(0, BLEU); g.addColorStop(1, '#bcd4ff');
+  ctx.strokeStyle = g; ctx.shadowColor = BLEU2; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(0,0,70,Math.PI,Math.PI + Math.max(0.02, v)*Math.PI); ctx.stroke(); ctx.shadowBlur = 0;
+  for (let i=0;i<=10;i++){ const an = Math.PI + i/10*Math.PI; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = i%5 ? 2 : 3.5;
+    ctx.beginPath(); ctx.moveTo(Math.cos(an)*50, Math.sin(an)*50); ctx.lineTo(Math.cos(an)*(i%5 ? 44 : 40), Math.sin(an)*(i%5 ? 44 : 40)); ctx.stroke(); }
+  ctx.save(); ctx.rotate(Math.PI + v*Math.PI); ctx.fillStyle = WHITE; ctx.shadowColor = BLEU2; ctx.shadowBlur = 12;
+  ctx.beginPath(); ctx.moveTo(0,-4); ctx.lineTo(58,0); ctx.lineTo(0,4); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0,0,8,0,TAU); ctx.fill(); ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(0,0,3.5,0,TAU); ctx.fill();
+  ctx.restore(); }
+const APPC = ['#3468c8','#6fa3ff','#2a4f9e','#9cc0ff','#4f86e8','#1f3d7a'];
+function appIcon(x, y, s, i){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  const g = ctx.createLinearGradient(-23,-23,23,23); g.addColorStop(0, APPC[i%6]); g.addColorStop(1, APPC[(i+2)%6]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-23,-23,46,46,12); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = WHITE; ctx.strokeStyle = WHITE; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  switch (i % 6){
+    case 0: ctx.beginPath(); ctx.arc(0,0,10,0,TAU); ctx.stroke(); break;
+    case 1: ctx.beginPath(); ctx.moveTo(-6,-10); ctx.lineTo(10,0); ctx.lineTo(-6,10); ctx.closePath(); ctx.fill(); break;
+    case 2: ctx.beginPath(); ctx.roundRect(-10,-10,20,20,4); ctx.stroke(); break;
+    case 3: ctx.beginPath(); ctx.moveTo(-11,6); ctx.lineTo(-3,-6); ctx.lineTo(3,2); ctx.lineTo(11,-8); ctx.stroke(); break;
+    case 4: for (let k=-1;k<=1;k++){ ctx.beginPath(); ctx.moveTo(-10,k*7); ctx.lineTo(10,k*7); ctx.stroke(); } break;
+    case 5: ctx.beginPath(); ctx.arc(0,-3,6,0,TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(0,11,10,5,0,Math.PI,TAU); ctx.fill(); break; }
+  ctx.restore(); }
+function powerIcon(x, y, s, col){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.strokeStyle = col; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0,2,18,-Math.PI/2 + 0.7, -Math.PI/2 - 0.7 + TAU); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,-20); ctx.lineTo(0,0); ctx.stroke(); ctx.restore(); }
+function spinner(x, y, r, rot, col, w=5){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0,0,r,0.3,TAU*0.8); ctx.stroke(); const a = TAU*0.8; ctx.fillStyle = col;
+  ctx.translate(Math.cos(a)*r, Math.sin(a)*r); ctx.rotate(a + Math.PI/2); ctx.beginPath(); ctx.moveTo(-w*1.6,-w*0.6); ctx.lineTo(w*1.6,-w*0.6); ctx.lineTo(0,w*1.6); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function battH(x, y, s, lvl, glow){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(-46,-22,86,44,10); ctx.stroke();
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(42,-9,8,18,3); ctx.fill();
+  const g = ctx.createLinearGradient(-40,0,36,0); g.addColorStop(0, BLEU); g.addColorStop(1, BLEU2);
+  ctx.fillStyle = glow ? g : 'rgba(150,165,195,0.55)'; if (glow){ ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; }
+  ctx.beginPath(); ctx.roundRect(-39,-15,Math.max(4, 72*lvl),30,6); ctx.fill(); ctx.restore(); }
+function hourglass(x, y, s, lt){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  const cyc = 1.6, ph = lt % cyc, flip = eIO(lin(ph, cyc - 0.35, cyc)); ctx.rotate(flip*Math.PI);
+  const k = lin(ph, 0, cyc - 0.35);
+  ctx.fillStyle = BLEU2; ctx.save(); ctx.beginPath(); ctx.moveTo(-20,-30); ctx.lineTo(20,-30); ctx.lineTo(2,-3); ctx.lineTo(-2,-3); ctx.closePath(); ctx.clip();
+  ctx.fillRect(-22, -30 + 27*k, 44, 30); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.moveTo(-2,3); ctx.lineTo(2,3); ctx.lineTo(20,30); ctx.lineTo(-20,30); ctx.closePath(); ctx.clip();
+  ctx.fillRect(-22, 30 - 27*k, 44, 30); ctx.restore();
+  if (k < 1){ ctx.fillRect(-1.2, -3, 2.4, 33); }
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(-20,-30); ctx.lineTo(20,-30); ctx.lineTo(2,0); ctx.lineTo(20,30); ctx.lineTo(-20,30); ctx.lineTo(-2,0); ctx.closePath(); ctx.stroke();
+  ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-26,-32); ctx.lineTo(26,-32); ctx.moveTo(-26,32); ctx.lineTo(26,32); ctx.stroke();
+  ctx.restore(); }
+function fileIcon(x, y, s, video){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-16,-13,32,26,5); ctx.fill();
+  ctx.fillStyle = BLEU;
+  if (video){ ctx.beginPath(); ctx.moveTo(-5,-7); ctx.lineTo(8,0); ctx.lineTo(-5,7); ctx.closePath(); ctx.fill(); }
+  else { ctx.beginPath(); ctx.moveTo(-12,9); ctx.lineTo(-3,-3); ctx.lineTo(3,4); ctx.lineTo(7,0); ctx.lineTo(12,9); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.arc(7,-6,3.5,0,TAU); ctx.fill(); }
+  ctx.restore(); }
+const DUST = (() => { const R = rng(4242); return Array.from({length:46}, () => ({x:-38 + R()*76, y:-80 + R()*160, s:1.5 + R()*3.5, vy:-30 - R()*70, vx:60 + R()*90, w:R() < 0.4})); })();
+function invIO(k){ let a = 0, b = 1; for (let i=0;i<18;i++){ const m = (a+b)/2; eIO(m) < k ? a = m : b = m; } return (a+b)/2; }
+
+Object.assign(SCENES, {
+  // Accroche : téléphone qui rame (chargement saccadé + sablier)
+  lent(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.8);
+    ctx.save(); ctx.translate(-24, 6); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    spinner(0, -18, 22, Math.floor(lt*5)/5*1.3, WHITE, 5);
+    ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.roundRect(-30, 30, 60, 8, 4); ctx.fill();
+    const p = 0.06 + 0.16*eOut(lin(lt, 0.2, 3.4)); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-30, 30, 60*p, 8, 4); ctx.fill();
+    ctx.font = `700 13px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.fillText('Chargement' + '...'.slice(0, Math.floor(lt*3) % 4), 0, 56);
+    ctx.restore();
+    const hk = eBack(lin(lt, 0.4, 0.8)); if (hk > 0){ ctx.save(); ctx.translate(72, -44); ctx.scale(hk, hk); hourglass(0, 0, 0.95, Math.max(0, lt - 0.4)); ctx.restore(); }
+    for (let i=0;i<3;i++){ const q = ((lt*0.7 + i/3) % 1); ctx.save(); ctx.globalAlpha = Math.sin(q*Math.PI)*lin(lt, 0.8, 1.2);
+      ctx.font = `800 ${16 + i*5}px ${FONT}`; ctx.fillStyle = BLEU2; ctx.textAlign = 'center'; ctx.fillText('z', 58 + q*24 + i*6, 50 - q*40); ctx.restore(); }
+  },
+  // 1. Redémarrer : bouton, écran noir, redémarrage, compteur de vitesse qui grimpe
+  redemarrer(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const press = Math.sin(lin(lt, 0.3, 0.7)*Math.PI), boot = lin(lt, 1.0, 2.2), on = lin(lt, 2.2, 2.5);
+    speedLines(lt, lin(lt, 2.5, 2.9), 50, 0, 120); speedLines(lt + 0.5, lin(lt, 2.5, 2.9), -190, 0, 120);
+    ctx.save(); ctx.scale(0.86, 0.86);
+    ctx.fillStyle = '#d8e2f5'; ctx.beginPath(); ctx.roundRect(50 - 4*press, -52, 8, 30, 3); ctx.fill();
+    phoneBody();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    const dark = lin(lt, 0.7, 1.0);
+    phoneScreen('#2f62c4', '#0a1636');
+    if (on < 1){ ctx.fillStyle = `rgba(2,4,9,${dark})`; ctx.fillRect(-44,-88,88,176); }
+    if (lt < 0.9){ ctx.save(); ctx.globalAlpha = 1 - lin(lt, 0.6, 0.9); powerIcon(0, -6, 1.2, WHITE); ctx.restore(); }
+    if (boot > 0 && on < 1){ ctx.save(); ctx.globalAlpha = Math.min(1, boot*4) * (1 - on); spinner(0, -4, 20, lt*6, BLEU2, 5); ctx.restore(); }
+    if (on > 0){ ctx.save(); ctx.globalAlpha = on; const v = mix(0.15, 0.92, eOut(lin(lt, 2.4, 3.2))) + (lt > 3.2 ? Math.sin(lt*9)*0.015 : 0);
+      gauge(0, 14, 0.52, v, lt); ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE; ctx.fillText('Rapide', 0, 40); ctx.restore();
+      const fl = 1 - lin(lt, 2.2, 2.6); ctx.fillStyle = `rgba(255,255,255,${0.8*fl})`; ctx.fillRect(-44,-88,88,176); }
+    ctx.restore(); ctx.restore();
+    ring(40, Math.max(0, lin(lt, 0.35, 0.9)), 5, 'rgba(255,255,255,A)');
+    ctx.save(); ctx.translate(43, -32); ring(18 + 30*lin(lt, 0.3, 0.9), lin(lt, 0.3, 0.9), 4, 'rgba(160,195,255,A)'); ctx.restore();
+    ring(60 + 110*lin(lt, 2.3, 3.0), lin(lt, 2.3, 3.0), 6, 'rgba(140,185,255,A)');
+  },
+  // 2. Libérer du stockage : les fichiers partent à la corbeille, la barre descend
+  stockage(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const N = 8, freed = clamp((lt - 0.7) / 2.0);
+    const lvl = mix(0.97, 0.52, eOut(freed));
+    // panneau stockage
+    ctx.fillStyle = 'rgba(14,22,44,0.92)'; ctx.strokeStyle = 'rgba(160,195,255,0.55)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(-112,-96,224,62,16); ctx.fill(); ctx.stroke();
+    ctx.font = `700 16px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE; ctx.fillText('Stockage', -96, -78);
+    ctx.textAlign = 'right'; ctx.font = `800 18px ${FONT}`; ctx.fillStyle = lvl > 0.9 ? WHITE : BLEU2; ctx.fillText(Math.round(lvl*100) + ' %', 96, -78);
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.roundRect(-96,-60,192,14,7); ctx.fill();
+    const bl = lvl > 0.9 ? 0.75 + 0.25*Math.sin(lt*12) : 1;
+    ctx.save(); ctx.globalAlpha *= bl; ctx.beginPath(); ctx.roundRect(-96,-60,192*lvl,14,7); ctx.clip();
+    ctx.fillStyle = BLEU2; ctx.fillRect(-96,-60,192*0.45,14); ctx.fillStyle = BLEU; ctx.fillRect(-96 + 192*0.45,-60,192*0.3,14); ctx.fillStyle = WHITE; ctx.fillRect(-96 + 192*0.75,-60,192*0.3,14);
+    ctx.restore();
+    // corbeille
+    const tx = 80, ty = 46; let bump = 0;
+    for (let i=0;i<N;i++){ const t0 = 0.7 + i*0.24, q = lin(lt, t0 + 0.42, t0 + 0.6); bump = Math.max(bump, Math.sin(q*Math.PI)); }
+    ctx.save(); ctx.translate(tx, ty);
+    ctx.fillStyle = 'rgba(14,22,44,0.9)'; ctx.strokeStyle = WHITE; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-24,-18); ctx.lineTo(24,-18); ctx.lineTo(19,34); ctx.lineTo(-19,34); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 3; for (let k=-1;k<=1;k++){ ctx.beginPath(); ctx.moveTo(k*9,-8); ctx.lineTo(k*8,26); ctx.stroke(); }
+    ctx.save(); ctx.translate(-28, -24); ctx.rotate(-0.5*bump); ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(56,0); ctx.stroke(); ctx.beginPath(); ctx.moveTo(20,-6); ctx.lineTo(36,-6); ctx.stroke(); ctx.restore();
+    ctx.restore();
+    // fichiers
+    for (let i=0;i<N;i++){ const col = i%4, row = Math.floor(i/4), x0 = -96 + col*36, y0 = 8 + row*40;
+      const t0 = 0.7 + i*0.24, q = eIn(lin(lt, t0, t0 + 0.5));
+      if (q >= 1) continue;
+      const x = mix(x0, tx, q), y = mix(y0, ty - 8, q) - Math.sin(q*Math.PI)*50, s = 1 - 0.6*q;
+      const pop = eBack(lin(lt, 0.05 + i*0.05, 0.35 + i*0.05));
+      ctx.save(); ctx.translate(x, y); ctx.rotate(q*2.5); fileIcon(0, 0, s*pop, i%3 === 1); ctx.restore(); }
+    for (let i=0;i<4;i++) sparkle([-90, -40, 20, -70][i], [20, 70, 30, 60][i], 0.8, lt > 3 ? (0.5 + 0.5*Math.sin(lt*4 + i*1.7))*lin(lt, 3, 3.4) : 0);
+  },
+  // 3. Applis inutiles : les icônes tremblent, trois disparaissent, les autres se réorganisent
+  applis(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const del = [1, 5, 6], tDel = [1.0, 1.45, 1.9], jig = lt > 0.35 && lt < 2.9 ? 1 : 0;
+    const keep = [0,1,2,3,4,5,6,7,8].filter(i => !del.includes(i)), re = eIO(lin(lt, 2.4, 3.0));
+    const pos = j => ({x: (j%3 - 1)*60, y: (Math.floor(j/3) - 1)*60});
+    for (let i=0;i<9;i++){
+      const di = del.indexOf(i); let s = eBack(lin(lt, 0.02*i, 0.3 + 0.02*i)), p = pos(i);
+      if (di >= 0){ const k = lin(lt, tDel[di], tDel[di] + 0.3); if (k >= 1){
+          for (let m=0;m<8;m++){ const q = lin(lt, tDel[di] + 0.3, tDel[di] + 0.9); if (q > 0 && q < 1){ const an = m/8*TAU;
+            ctx.fillStyle = `rgba(160,195,255,${1-q})`; ctx.beginPath(); ctx.arc(p.x + Math.cos(an)*q*40, p.y + Math.sin(an)*q*40, 4*(1-q), 0, TAU); ctx.fill(); } }
+          continue; }
+        s *= 1 - eIn(k); }
+      else { const j = keep.indexOf(i), q = pos(j); p = {x: mix(p.x, q.x, re), y: mix(p.y, q.y, re)}; }
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(jig*Math.sin(lt*22 + i*1.3)*0.06); appIcon(0, 0, s*1.05, i);
+      if (di >= 0 && lt > 0.55){ const b = eBack(lin(lt, 0.55 + di*0.1, 0.85 + di*0.1));
+        ctx.save(); ctx.translate(-22, -22); ctx.scale(b, b); ctx.fillStyle = 'rgba(230,236,248,0.95)'; ctx.beginPath(); ctx.arc(0,0,10,0,TAU); ctx.fill();
+        ctx.fillStyle = '#0b0f1a'; ctx.fillRect(-5,-1.5,10,3); ctx.restore(); }
+      ctx.restore(); }
+    okBadge(98, -86, 0.8, eBack(lin(lt, 3.0, 3.4)));
+    ring(60 + 100*lin(lt, 3.0, 3.7), lin(lt, 3.0, 3.7), 6, 'rgba(140,185,255,A)');
+  },
+  // 4. Vider le cache : un balai nettoie l'écran
+  cache(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const t0 = 0.6, t1 = 2.2, bx = mix(-80, 95, eIO(lin(lt, t0, t1)));
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    // brouillard du cache, côté non nettoyé
+    if (bx < 44){ ctx.fillStyle = 'rgba(120,135,165,0.45)'; ctx.fillRect(Math.max(-44, bx), -88, 44 - Math.max(-44, bx), 176); }
+    // reflet qui passe une fois propre
+    if (lt > 2.4){ const sx = -80 + ((lt - 2.4) % 1.6)/1.6*200; const g = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0);
+      g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,0.28)'); g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.save(); ctx.transform(1,0,-0.4,1,0,0); ctx.fillRect(sx - 30, -90, 60, 180); ctx.restore(); }
+    ctx.restore();
+    for (const d of DUST){
+      const tp = t0 + (t1 - t0)*invIO(clamp((d.x + 80)/175)), e = lt - tp;
+      if (e < 0){ ctx.fillStyle = d.w ? 'rgba(230,236,248,0.85)' : 'rgba(150,170,205,0.9)'; ctx.beginPath(); ctx.arc(d.x + Math.sin(lt*3 + d.y)*1.5, d.y, d.s, 0, TAU); ctx.fill(); }
+      else if (e < 0.8){ ctx.fillStyle = `rgba(200,215,240,${1 - e/0.8})`; ctx.beginPath(); ctx.arc(d.x + d.vx*e + 20*e, d.y + d.vy*e + 80*e*e, d.s*(1 - e*0.5), 0, TAU); ctx.fill(); }
+    }
+    ctx.restore();
+    // balai
+    if (lt > 0.2 && lt < t1 + 0.6){ const a = Math.min(1, (lt - 0.2)*4) * (1 - lin(lt, t1 + 0.1, t1 + 0.5));
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(bx*0.9, 20 + Math.sin(lt*14)*4); ctx.rotate(0.35 + Math.sin(lt*14)*0.12);
+      ctx.strokeStyle = '#e8eef9'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0,-20); ctx.lineTo(0,-120); ctx.stroke();
+      ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.roundRect(-20,-24,40,14,4); ctx.fill();
+      ctx.fillStyle = WHITE; ctx.beginPath(); ctx.moveTo(-18,-12); ctx.lineTo(18,-12); ctx.lineTo(28,36); ctx.lineTo(-28,36); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = BLEU; ctx.lineWidth = 2; for (let k=-3;k<=3;k++){ ctx.beginPath(); ctx.moveTo(k*4.5,-8); ctx.lineTo(k*7.5,34); ctx.stroke(); }
+      ctx.restore(); }
+    for (let i=0;i<4;i++) sparkle([-70, 70, 64, -64][i], [-70, -50, 70, 64][i], 0.9, lt > 2.4 ? (0.5 + 0.5*Math.sin(lt*4 + i*1.9))*lin(lt, 2.4, 2.8) : 0);
+    okBadge(86, -82, 0.8, eBack(lin(lt, 2.5, 2.9)));
+  },
+  // 5. Batterie usée qui bride : on change la batterie, le compteur s'envole
+  perf(lt){
+    glowDisc(170, 0.45); orbit(lt, 0.7);
+    const boost = eOut(lin(lt, 2.1, 2.8));
+    const v = mix(0.22 + Math.sin(lt*7)*0.02, 0.95 + Math.sin(lt*9)*0.012, boost);
+    gauge(0, -22, 1.05, v, lt);
+    ctx.font = `800 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = boost > 0.5 ? BLEU2 : 'rgba(255,255,255,0.7)';
+    ctx.fillText(boost > 0.5 ? 'Performances' : 'Ralenti', 0, 6);
+    // ancienne batterie qui sort, nouvelle qui entre
+    const out = eIn(lin(lt, 0.9, 1.4)), inn = eOut(lin(lt, 1.4, 2.0));
+    if (out < 1){ ctx.save(); ctx.globalAlpha *= 1 - out; battH(-150*out, 64, 0.9, 0.3, false); ctx.restore();
+      if (lt < 0.9){ ctx.save(); ctx.translate(-48, 52); ctx.scale(0.55, 0.55); warn(0, 0, 1, eBack(lin(lt, 0.2, 0.5))); ctx.restore(); } }
+    if (inn > 0){ battH(150*(1 - inn), 64, 0.9, mix(0.4, 1, lin(lt, 2.0, 2.6)), true); }
+    speedLines(lt, lin(lt, 2.4, 2.8), 70, -30, 100); speedLines(lt + 0.4, lin(lt, 2.4, 2.8), -180, -30, 100);
+    ring(50 + 110*lin(lt, 2.1, 2.8), lin(lt, 2.1, 2.8), 7, 'rgba(140,185,255,A)');
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   return {
@@ -1386,8 +1596,17 @@ function render(t){
     const va = eOut(lin(lt, 0.05, 0.55)) * (1 - eIn(kout));
     if (va > 0 && SCENES[c.scene]){
       ctx.save(); ctx.globalAlpha = va;
-      const sc = S.r/100 * mix(0.8, 1, eOut(lin(lt, 0.05, 0.7)));
-      ctx.translate(S.x, S.y + Math.sin(lt*1.3)*6*U); ctx.scale(sc, sc);
+      if (CFG.effets){
+        // entrée en rotation 3D avec rebond, flottement continu, sortie en zoom
+        const kin = lin(lt, 0, 0.75), fx = Math.cos((1 - eOut(kin))*Math.PI*0.45);
+        const sc = S.r/100 * mix(0.6, 1, eBack(kin)) * (1 + 0.12*eIn(kout)) * (1 + 0.015*Math.sin(lt*2.1));
+        ctx.translate(S.x + Math.sin(lt*0.8)*6*U, S.y + Math.sin(lt*1.3)*8*U);
+        ctx.rotate((1 - eOut(kin))*-0.2 + Math.sin(lt*1.05)*0.018); ctx.scale(sc*Math.max(0.05, fx), sc);
+        ring(60 + 55*lin(lt, 0.05, 0.7), lin(lt, 0.05, 0.7), 6, 'rgba(160,195,255,A)');
+      } else {
+        const sc = S.r/100 * mix(0.8, 1, eOut(lin(lt, 0.05, 0.7)));
+        ctx.translate(S.x, S.y + Math.sin(lt*1.3)*6*U); ctx.scale(sc, sc);
+      }
       SCENES[c.scene](lt, c.d); ctx.restore();
     }
     const Tt = Lo.title, Su = Lo.sub;
