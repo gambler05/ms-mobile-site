@@ -46,4 +46,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | Téléphone tombé dans l'eau ? 5 réflexes | `eau-textes.js` | `videos/ms-mobile-eau-reel.mp4` |
 | Votre batterie est-elle fatiguée ? 5 signes | `batterie-textes.js` | `videos/ms-mobile-batterie-reel.mp4` |
 | Vous vendez votre téléphone ? 5 étapes avant | `vente-textes.js` | `videos/ms-mobile-vente-reel.mp4` |
-| Téléphone lent ? 5 astuces pour le booster | `lent-textes.js` | `videos/ms-mobile-lent-reel.mp4` |
+| Téléphone lent ? 5 solutions | `lent-textes.js` | `videos/ms-mobile-lent-reel.mp4` |
