@@ -1571,6 +1571,138 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « écran cassé » ─────────────────────────────────────────────────
+const CRACK = (() => { const R = rng(777), rays = [];
+  for (let i=0;i<10;i++){ const a0 = i/10*TAU + R()*0.4; let x = 0, y = 0, a = a0; const pts = [[0,0]];
+    for (let s=0;s<7;s++){ const l = 10 + R()*16; a += (R() - 0.5)*0.7; x += Math.cos(a)*l; y += Math.sin(a)*l; pts.push([x, y]); }
+    rays.push(pts); }
+  return rays; })();
+function crack(k, cx, cy, w=2.2){ if (k <= 0) return; ctx.save(); ctx.translate(cx, cy);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.shadowColor = 'rgba(160,195,255,0.8)'; ctx.shadowBlur = 6;
+  for (const pts of CRACK){ const n = (pts.length - 1)*k; ctx.beginPath(); ctx.moveTo(0,0);
+    for (let s=1;s<pts.length;s++){ if (s - 1 > n) break; const f = Math.min(1, n - (s - 1));
+      ctx.lineTo(mix(pts[s-1][0], pts[s][0], f), mix(pts[s-1][1], pts[s][1], f)); } ctx.stroke(); }
+  // anneaux de liaison
+  ctx.lineWidth = w*0.6; for (const r of [2, 4]){ if (k*7 < r + 0.5) continue; ctx.beginPath();
+    CRACK.forEach((pts, i) => { const p = pts[r]; i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath(); ctx.stroke(); }
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0,0,3.5*Math.min(1,k*3),0,TAU); ctx.fill();
+  ctx.restore(); }
+function screenClip(){ ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); }
+
+Object.assign(SCENES, {
+  // Accroche : le téléphone tombe, l'impact fissure l'écran
+  casse(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fall = eIn(lin(lt, 0.1, 0.65)), hit = lt > 0.65, sh = hit ? Math.sin(lt*60)*4*Math.exp(-(lt - 0.65)*8) : 0;
+    ctx.save(); ctx.translate(sh, mix(-150, 0, fall)); ctx.rotate(mix(-0.6, 0, fall)); ctx.scale(0.88, 0.88);
+    phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.save(); screenClip(); crack(eOut(lin(lt, 0.65, 1.4)), 14, -26, 2.6); ctx.restore();
+    ctx.restore();
+    if (hit){ ring(30 + 120*lin(lt, 0.65, 1.3), lin(lt, 0.65, 1.3), 8, 'rgba(255,255,255,A)');
+      for (let i=0;i<10;i++){ const q = lin(lt, 0.65, 1.4), an = -Math.PI/2 + (i - 4.5)*0.3;
+        if (q > 0 && q < 1){ ctx.fillStyle = `rgba(200,220,255,${1 - q})`; ctx.save(); ctx.translate(12 + Math.cos(an)*q*120, 80 + Math.sin(an)*q*90 + q*q*80); ctx.rotate(i + lt*6);
+          ctx.beginPath(); ctx.moveTo(0,-5); ctx.lineTo(4,3); ctx.lineTo(-4,3); ctx.closePath(); ctx.fill(); ctx.restore(); } } }
+    warn(74, -70, 0.8, eBack(lin(lt, 1.4, 1.8)));
+  },
+  // 1. Continuer à l'utiliser fissuré : la fissure s'étend, le doigt se blesse
+  fissure(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.save(); screenClip(); crack(0.25 + 0.75*eOut(lin(lt, 0.3, 3.2)), -10, 40, 2.4);
+    ctx.restore();
+    // doigt qui glisse sur l'écran
+    const fx = mix(-20, 30, (Math.sin(lt*1.6) + 1)/2), fy = 10 + Math.sin(lt*1.1)*30;
+    ctx.save(); ctx.translate(fx, fy); ctx.rotate(-0.35); ctx.fillStyle = 'rgba(230,236,248,0.95)';
+    ctx.beginPath(); ctx.roundRect(-12, 0, 24, 90, 12); ctx.fill(); ctx.fillStyle = 'rgba(160,195,255,0.6)'; ctx.beginPath(); ctx.ellipse(0, 12, 8, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
+    ctx.restore();
+    // pourcentage de fissure qui grimpe
+    const flash = lt > 1.5 ? 0.6 + 0.4*Math.sin(lt*8) : 0;
+    ctx.save(); ctx.translate(80, -60); ctx.scale(0.75, 0.75); warn(0, 0, 1, eBack(lin(lt, 1.2, 1.6))); ctx.restore();
+    if (flash){ ctx.save(); ctx.globalAlpha *= lin(lt, 1.5, 1.9); ctx.strokeStyle = `rgba(160,195,255,${flash})`; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -lt*30;
+      ctx.beginPath(); ctx.arc(-9, 36, 50 + 10*Math.sin(lt*3), 0, TAU); ctx.stroke(); ctx.restore(); }
+  },
+  // 2. Le scotch : des bandes collées sur l'écran fissuré, puis interdit
+  scotch(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.save(); screenClip(); crack(1, 6, -10, 2.2);
+    for (let i=0;i<3;i++){ const k = eOut(lin(lt, 0.4 + i*0.45, 0.8 + i*0.45)); if (k <= 0) continue;
+      ctx.save(); ctx.translate(0, -40 + i*38); ctx.rotate(-0.35 + i*0.3); ctx.fillStyle = 'rgba(225,232,245,0.55)';
+      ctx.fillRect(-70, -11, 140*k, 22); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1;
+      for (let x=-70; x<-70 + 140*k; x+=7){ ctx.beginPath(); ctx.moveTo(x, -11); ctx.lineTo(x + 3, -14); ctx.stroke(); }
+      ctx.restore(); }
+    ctx.restore(); ctx.restore();
+    // rouleau de scotch qui suit
+    if (lt < 2.0){ ctx.save(); ctx.globalAlpha *= 1 - lin(lt, 1.7, 2.0); const i = Math.min(2, Math.floor((lt - 0.4)/0.45)), k = clamp(((lt - 0.4) - Math.max(0,i)*0.45)/0.4);
+      ctx.translate(mix(-60, 66, eOut(k)), -36 + Math.max(0,i)*34 + 20); ctx.strokeStyle = WHITE; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0,0,16,0,TAU); ctx.stroke();
+      ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(0,0,8,0,TAU); ctx.fill(); ctx.restore(); }
+    forbid(78, 66, 32, eBack(lin(lt, 2.1, 2.5)));
+  },
+  // 3. Les kits de réparation : ventouse, l'écran se soulève, la nappe casse
+  kit(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const lift = eOut(lin(lt, 0.6, 1.6)), snap = lin(lt, 1.6, 1.7);
+    ctx.save(); ctx.translate(-14, 10); ctx.scale(0.82, 0.82);
+    phoneBody(); ctx.fillStyle = '#0a1224'; ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.fill();
+    ctx.strokeStyle = 'rgba(160,195,255,0.35)'; ctx.lineWidth = 1.5; for (let i=0;i<5;i++){ ctx.strokeRect(-34 + (i%2)*36, -76 + i*30, 30, 22); }
+    // nappe
+    const ex = 0, ey = -88 - 40*lift;
+    ctx.strokeStyle = BLEU2; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    if (snap < 1){ ctx.beginPath(); ctx.moveTo(20, -50); ctx.quadraticCurveTo(40, -90 - 18*lift, 20, ey + 40); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(20, -50); ctx.lineTo(32, -74); ctx.stroke(); ctx.beginPath(); ctx.moveTo(26, ey + 40); ctx.lineTo(34, ey + 58); ctx.stroke();
+      const q = lin(lt, 1.7, 2.2); for (let i=0;i<8;i++){ const an = i/8*TAU; ctx.fillStyle = `rgba(255,255,255,${1-q})`; ctx.beginPath(); ctx.arc(32 + Math.cos(an)*q*34, -82 + Math.sin(an)*q*34, 3*(1-q) + 0.5, 0, TAU); ctx.fill(); } }
+    // écran soulevé par la ventouse
+    ctx.save(); ctx.translate(-8*lift, -40*lift); ctx.rotate(-0.12*lift); phoneScreen('#2f62c4', '#0a1636');
+    ctx.save(); screenClip(); crack(1, 10, 20, 2); ctx.restore();
+    ctx.fillStyle = 'rgba(230,236,248,0.9)'; ctx.beginPath(); ctx.ellipse(0, -40, 24, 10, 0, 0, TAU); ctx.fill(); ctx.fillRect(-4, -76, 8, 34);
+    ctx.beginPath(); ctx.roundRect(-14, -86, 28, 12, 6); ctx.fill(); ctx.restore();
+    ctx.restore();
+    // tournevis qui tourne
+    ctx.save(); ctx.translate(82, 46); ctx.rotate(0.7 + Math.sin(lt*6)*0.15); ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.roundRect(-8,-50,16,40,6); ctx.fill();
+    ctx.fillStyle = WHITE; ctx.fillRect(-2.5,-10,5,46); ctx.restore();
+    forbid(76, -66, 30, eBack(lin(lt, 2.1, 2.5)));
+  },
+  // 4. Pièces bas de gamme : écran terne et rayé vs écran de qualité
+  pieces(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const a = eBack(lin(lt, 0.1, 0.5)), b = eBack(lin(lt, 0.5, 0.9));
+    // bas de gamme
+    ctx.save(); ctx.translate(-54, 6); ctx.scale(0.68*a, 0.68*a); phoneBody(); phoneScreen('#59627a', '#262b38');
+    ctx.save(); screenClip(); const fl = Math.floor(lt*7) % 3;
+    for (let i=0;i<4;i++){ ctx.fillStyle = `rgba(255,255,255,${0.1 + 0.1*((i + fl) % 3)})`; ctx.fillRect(-44, -60 + i*40 + fl*3, 88, 4); }
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(10, -88, 6, 176); ctx.restore();
+    ctx.restore();
+    // qualité
+    ctx.save(); ctx.translate(54, 6); ctx.scale(0.68*b, 0.68*b); ctx.shadowColor = BLEU2; ctx.shadowBlur = 40; phoneBody(); ctx.shadowBlur = 0; phoneScreen('#4a82ea', '#122a63');
+    ctx.save(); screenClip(); const sx = -90 + ((lt) % 1.8)/1.8*200; const g = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0);
+    g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,0.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.transform(1,0,-0.4,1,0,0); ctx.fillRect(sx - 30, -90, 60, 180); ctx.restore();
+    ctx.restore();
+    ctx.font = `900 26px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.globalAlpha *= lin(lt, 0.9, 1.2); ctx.fillText('VS', 0, 4); ctx.globalAlpha = 1;
+    forbid(-54, -66, 24, eBack(lin(lt, 1.6, 2.0)));
+    okBadge(54, -68, 0.8, eBack(lin(lt, 1.9, 2.3)));
+    for (let i=0;i<3;i++) sparkle([90, 22, 96][i], [-20, -80, 60][i], 0.9, lt > 2.0 ? (0.5 + 0.5*Math.sin(lt*4 + i*2))*lin(lt, 2.0, 2.4) : 0);
+  },
+  // 5. Verre trempé : la protection descend sur l'écran, bouclier « à vie »
+  verre(lt){
+    glowDisc(170, 0.45); orbit(lt, 0.7);
+    ctx.save(); ctx.translate(-16, 8); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#4a82ea', '#122a63');
+    const d = eOut(lin(lt, 0.4, 1.4)), sx = mix(60, 0, d), sy = mix(-170, 0, d), sc = mix(1.25, 1, d);
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(mix(0.3, 0, d)); ctx.scale(sc, sc); ctx.globalAlpha *= lin(lt, 0.3, 0.6);
+    ctx.fillStyle = 'rgba(200,220,255,0.18)'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(-46,-90,92,180,13); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-46,-90,92,180,13); ctx.clip(); const px = -100 + ((lt*0.9) % 1.4)/1.4*220;
+    const g = ctx.createLinearGradient(px - 25, 0, px + 25, 0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,0.45)'); g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.transform(1,0,-0.5,1,0,0); ctx.fillRect(px - 25, -92, 50, 184); ctx.restore();
+    ctx.restore(); ctx.restore();
+    if (lt > 1.4) ring(50 + 100*lin(lt, 1.4, 2.1), lin(lt, 1.4, 2.1), 7, 'rgba(160,195,255,A)');
+    // impact qui rebondit sur la protection
+    const bl = lin(lt, 2.2, 2.6); if (bl > 0 && bl < 1){ ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(mix(-120, -60, bl < 0.5 ? bl*2 : 1) - (bl > 0.5 ? (bl - 0.5)*120 : 0), -30 - (bl > 0.5 ? (bl - 0.5)*80 : 0), 7, 0, TAU); ctx.fill(); }
+    shieldBadge(78, 48, 0.9, eBack(lin(lt, 1.8, 2.2)), lin(lt, 2.1, 2.5));
+    if (lt > 2.5){ ctx.save(); ctx.globalAlpha *= lin(lt, 2.5, 2.8); ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.fillText('À VIE', 78, 108); ctx.restore(); }
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   return {
