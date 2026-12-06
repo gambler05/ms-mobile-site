@@ -1703,6 +1703,150 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « ne charge plus » ──────────────────────────────────────────────
+function plugC(x, y, s, rot){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.scale(s,s);
+  ctx.fillStyle = '#c9d4ea'; ctx.beginPath(); ctx.roundRect(-9,-34,18,16,4); ctx.fill();
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-14,-20,28,44,8); ctx.fill();
+  ctx.fillStyle = BLEU; ctx.fillRect(-8,-8,16,3); ctx.restore(); }
+function cablePath(pts){ ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i=1;i<pts.length - 1;i++){ const mx = (pts[i][0] + pts[i+1][0])/2, my = (pts[i][1] + pts[i+1][1])/2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
+  const l = pts[pts.length - 1]; ctx.lineTo(l[0], l[1]); }
+function flowDots(pts, lt, n, col){ // points d'énergie le long d'un trajet polyligne
+  const seg = []; let L = 0; for (let i=1;i<pts.length;i++){ const d = Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]); seg.push(d); L += d; }
+  for (let k=0;k<n;k++){ let p = ((lt*0.6 + k/n) % 1)*L, i = 0; while (i < seg.length - 1 && p > seg[i]){ p -= seg[i]; i++; }
+    const f = p/seg[i], x = mix(pts[i][0], pts[i+1][0], f), y = mix(pts[i][1], pts[i+1][1], f);
+    ctx.fillStyle = col; ctx.shadowColor = BLEU2; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill(); ctx.shadowBlur = 0; } }
+function portView(x, y, s, f){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle = '#c9d4ea'; ctx.beginPath(); ctx.roundRect(-92,-44,184,88,30); ctx.fill();
+  ctx.fillStyle = '#05070d'; ctx.beginPath(); ctx.roundRect(-74,-28,148,56,28); ctx.fill();
+  ctx.fillStyle = '#1b2336'; ctx.beginPath(); ctx.roundRect(-50,-8,100,16,6); ctx.fill();
+  if (f) f(); ctx.restore(); }
+
+Object.assign(SCENES, {
+  // Accroche : branché, mais la batterie reste à 1 %
+  pas_charge(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const wig = Math.sin(lt*7)*4*lin(lt, 0.4, 0.8);
+    ctx.save(); ctx.translate(-10, -24); ctx.scale(0.75, 0.75); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    const blink = Math.floor(lt*3) % 2 ? 0.25 : 1; battV(0, -4, 0.5, 0.03, false, blink);
+    ctx.font = `800 22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE; ctx.fillText('1 %', 0, 60);
+    ctx.restore();
+    plugC(-10, 72 + wig, 0.8, Math.PI);
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 6; ctx.lineCap = 'round'; cablePath([[-10, 90 + wig], [-10, 92], [40, 84], [130, 70]]); ctx.stroke();
+    const q = eBack(lin(lt, 1.0, 1.4));
+    if (q > 0){ ctx.save(); ctx.translate(78, -50); ctx.scale(q, q); ctx.fillStyle = 'rgba(8,14,30,0.8)'; ctx.beginPath(); ctx.arc(0,0,30,0,TAU); ctx.fill();
+      bolt(0, 0, 0.8, BLEU2); ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-20,-20); ctx.lineTo(20,20); ctx.stroke(); ctx.restore(); }
+    const qm = eBack(lin(lt, 1.6, 2.0)); if (qm > 0){ ctx.save(); ctx.translate(-86, -40); ctx.scale(qm, qm); ctx.font = `900 64px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; ctx.fillText('?', 0, 0); ctx.restore(); }
+  },
+  // 1. Câble abîmé : la gaine est déchirée, ça fait des étincelles → câble neuf
+  cable(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const sw = eIO(lin(lt, 1.8, 2.4)), oldA = 1 - sw;
+    // ancien câble effiloché
+    if (oldA > 0){ ctx.save(); ctx.globalAlpha *= oldA; ctx.translate(0, -30*sw);
+      ctx.strokeStyle = '#c9d4ea'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-120, 30); ctx.quadraticCurveTo(-60, -40, -16, -10); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(16, -6); ctx.quadraticCurveTo(60, 20, 96, -40); ctx.stroke();
+      // fils à nu
+      for (let i=0;i<4;i++){ ctx.strokeStyle = ['#6fa3ff','#ffffff','#3468c8','#9cc0ff'][i]; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-16, -12 + i*2); ctx.quadraticCurveTo(0, -18 + i*6 + Math.sin(lt*3 + i)*3, 16, -8 + i*1.5); ctx.stroke(); }
+      plugC(96, -40, 0.8, 0.6);
+      // étincelles
+      if (lt > 0.5){ const fl = Math.floor(lt*10) % 3 === 0; if (fl){ for (let i=0;i<6;i++){ const an = i/6*TAU + lt; ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(Math.cos(an)*8, -10 + Math.sin(an)*8); ctx.lineTo(Math.cos(an)*22, -10 + Math.sin(an)*22); ctx.stroke(); } } }
+      warn(0, 56, 0.6, eBack(lin(lt, 0.8, 1.2)));
+      ctx.restore(); }
+    // câble neuf
+    if (sw > 0){ ctx.save(); ctx.globalAlpha *= sw; ctx.translate(0, 30*(1 - sw));
+      const pts = [[-120, 30], [-60, -30], [0, -8], [60, 20], [96, -40]];
+      ctx.strokeStyle = WHITE; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; cablePath(pts); ctx.stroke(); ctx.shadowBlur = 0;
+      flowDots(pts, lt, 6, BLEU2); plugC(96, -40, 0.8, 0.6); ctx.restore();
+      okBadge(-70, 58, 0.85, eBack(lin(lt, 2.5, 2.9))); }
+  },
+  // 2. Chargeur inadapté : le bas de gamme chauffe, le certifié charge vite
+  chargeur2(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const brick = (x, good, k) => { if (k <= 0) return; ctx.save(); ctx.translate(x, -20); ctx.scale(k, k);
+      if (good){ ctx.shadowColor = BLEU2; ctx.shadowBlur = 30; }
+      ctx.fillStyle = good ? WHITE : '#7d8596'; ctx.beginPath(); ctx.roundRect(-34,-40,68,80,14); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = good ? '#c9d4ea' : '#5d6475'; ctx.fillRect(-14,-58,8,18); ctx.fillRect(6,-58,8,18);
+      if (good) bolt(0, 0, 0.9, BLEU); else { ctx.fillStyle = '#3a4050'; ctx.fillRect(-18,-6,36,12); }
+      ctx.restore(); };
+    brick(-62, false, eBack(lin(lt, 0.1, 0.5))); brick(62, true, eBack(lin(lt, 0.5, 0.9)));
+    // le mauvais chauffe
+    if (lt > 0.8){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.8, 1.1); heatWaves(lt, -84, -70); ctx.restore(); }
+    forbid(-62, 52, 26, eBack(lin(lt, 1.4, 1.8)));
+    // le bon envoie l'énergie
+    if (lt > 1.0){ const pts = [[62, 20], [62, 46], [20, 64], [-10, 84]]; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      cablePath(pts); ctx.stroke(); flowDots(pts, lt*1.6, 4, WHITE); }
+    okBadge(100, -74, 0.75, eBack(lin(lt, 1.8, 2.2)));
+    for (let i=0;i<3;i++) sparkle([102, 30, 110][i], [10, -86, 60][i], 0.9, lt > 2.0 ? (0.5 + 0.5*Math.sin(lt*4 + i*2))*lin(lt, 2.0, 2.4) : 0);
+  },
+  // 3. Port encrassé : peluches dans le port, aiguille interdite → nettoyage pro
+  port(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const clean = lin(lt, 2.0, 2.8);
+    portView(0, -10, 1, () => {
+      const R = rng(99); for (let i=0;i<26;i++){ const x = -60 + R()*120, y = -20 + R()*40, r = 3 + R()*6, e = clamp((clean*1.4 - R()*0.4));
+        if (e >= 1) continue; ctx.fillStyle = `rgba(${170 + R()*40|0},${175 + R()*40|0},${190 + R()*30|0},${0.9*(1 - e)})`;
+        ctx.beginPath(); ctx.arc(x + e*90, y - e*40, r*(1 - e*0.5), 0, TAU); ctx.fill(); }
+      if (clean >= 1){ ctx.fillStyle = 'rgba(111,163,255,0.5)'; ctx.fillRect(-46, -2, 92*((lt*0.8) % 1), 4); }
+    });
+    // loupe
+    const mk = eBack(lin(lt, 0.3, 0.7)); if (mk > 0 && clean < 1){ ctx.save(); ctx.globalAlpha *= 1 - clean; ctx.translate(-50 + Math.sin(lt*1.5)*30, -10); ctx.scale(mk, mk);
+      ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0,0,30,0,TAU); ctx.stroke(); ctx.lineWidth = 9; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(22,22); ctx.lineTo(44,44); ctx.stroke(); ctx.restore(); }
+    // aiguille qui approche puis interdit
+    const nd = eOut(lin(lt, 0.9, 1.3)), nOut = lin(lt, 1.8, 2.0);
+    if (nd > 0 && nOut < 1){ ctx.save(); ctx.globalAlpha *= 1 - nOut; ctx.translate(mix(150, 60, nd), -66); ctx.rotate(0.5);
+      ctx.strokeStyle = WHITE; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(40, 0); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(46, 0, 8, 4, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+    forbid(76, -66, 26, eBack(lin(lt, 1.3, 1.6)) * (1 - nOut));
+    // brosse antistatique pro
+    if (clean > 0 && clean < 1){ ctx.save(); ctx.translate(mix(-60, 70, clean), -50 + Math.sin(lt*20)*4); ctx.rotate(0.3);
+      ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.roundRect(-6,-70,12,56,5); ctx.fill(); ctx.fillStyle = WHITE; for (let k=-3;k<=3;k++) ctx.fillRect(k*3 - 1, -14, 2, 22); ctx.restore(); }
+    for (let i=0;i<3;i++) sparkle([-70, 0, 70][i], [-60, 50, -56][i], 0.9, lt > 2.8 ? (0.5 + 0.5*Math.sin(lt*4 + i*2))*lin(lt, 2.8, 3.2) : 0);
+    okBadge(0, 64, 0.8, eBack(lin(lt, 2.9, 3.3)));
+  },
+  // 4. Connecteur usé : la prise branle, faux contact → connecteur neuf, clic
+  connecteur(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fixd = lt > 2.2, k = eOut(lin(lt, 2.2, 2.6));
+    ctx.save(); ctx.translate(0, -34); ctx.rotate(Math.PI/2); ctx.scale(0.6, 0.6);
+    ctx.fillStyle = fixd ? '#c9d4ea' : '#8d97ab'; ctx.beginPath(); ctx.roundRect(-92,-60,184,120,24); ctx.fill();
+    ctx.fillStyle = '#05070d'; ctx.beginPath(); ctx.roundRect(-74,-28,148,56,28); ctx.fill();
+    ctx.restore();
+    // fiche : branle puis s'enfonce bien
+    const wob = fixd ? 0 : Math.sin(lt*9)*0.18, gap = fixd ? mix(26, 0, k) : 26 + Math.sin(lt*9)*6;
+    ctx.save(); ctx.translate(0, 12 + gap); ctx.rotate(wob); plugC(0, 0, 0.9, Math.PI);
+    ctx.strokeStyle = WHITE; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(0, 46); ctx.stroke(); ctx.restore();
+    // éclair qui clignote (faux contact) puis stable
+    const on = fixd ? 1 : (Math.floor(lt*6) % 3 === 0 ? 1 : 0.15);
+    ctx.save(); ctx.globalAlpha *= on * lin(lt, 0.4, 0.6); ctx.translate(-82, -40); ctx.fillStyle = 'rgba(8,14,30,0.8)'; ctx.beginPath(); ctx.arc(0,0,28,0,TAU); ctx.fill();
+    bolt(0, 0, 0.75, fixd ? BLEU2 : WHITE); ctx.restore();
+    if (!fixd) warn(82, -40, 0.65, eBack(lin(lt, 0.8, 1.2)));
+    if (fixd){ ring(30 + 90*lin(lt, 2.5, 3.1), lin(lt, 2.5, 3.1), 6, 'rgba(160,195,255,A)'); okBadge(82, -44, 0.8, eBack(lin(lt, 2.6, 3.0))); }
+  },
+  // 5. Batterie en fin de vie : la charge coince puis retombe → batterie neuve qui charge à fond
+  fin_batt(lt){
+    glowDisc(170, 0.45); orbit(lt, 0.7);
+    const neu = lt > 2.0;
+    const sw = eIO(lin(lt, 1.8, 2.3));
+    if (!neu || sw < 1){ ctx.save(); ctx.globalAlpha *= 1 - sw; ctx.translate(-120*sw, 0);
+      const cyc = (lt % 1.2)/1.2, lvl = cyc < 0.7 ? mix(0.12, 0.42, cyc/0.7) : mix(0.42, 0.12, (cyc - 0.7)/0.3);
+      battV(-10, 0, 0.95, lvl, true); ctx.restore();
+      ctx.save(); ctx.globalAlpha *= 1 - sw; warn(70, -60, 0.7, eBack(lin(lt, 0.6, 1.0))); ctx.restore(); }
+    if (sw > 0){ ctx.save(); ctx.globalAlpha *= sw; ctx.translate(120*(1 - sw), 0);
+      const lvl = mix(0.1, 1, eOut(lin(lt, 2.3, 3.6))); battV(-10, 0, 0.95, lvl, true);
+      ctx.save(); ctx.translate(-10, -6); ctx.globalAlpha *= 0.5 + 0.5*Math.sin(lt*6); bolt(0, 30, 0.9, WHITE); ctx.restore();
+      ctx.restore(); }
+    if (lt > 3.6) ring(60 + 100*lin(lt, 3.6, 4.3), lin(lt, 3.6, 4.3), 7, 'rgba(160,195,255,A)');
+    okBadge(78, -64, 0.8, eBack(lin(lt, 3.6, 4.0)));
+    for (let i=0;i<3;i++) sparkle([-90, 80, 70][i], [-60, 30, 80][i], 0.9, lt > 3.6 ? (0.5 + 0.5*Math.sin(lt*4 + i*2))*lin(lt, 3.6, 4.0) : 0);
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   return {
