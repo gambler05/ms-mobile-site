@@ -1847,6 +1847,116 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « acheter d'occasion » ──────────────────────────────────────────
+function lockIcon(x, y, s, open){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -10 - 8*(open||0), 15, Math.PI, 0); ctx.lineTo(15, 2 - 8*(open||0)); ctx.stroke();
+  ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-22,-4,44,36,8); ctx.fill(); ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(0,10,5,0,TAU); ctx.fill(); ctx.fillRect(-2,10,4,10); ctx.restore(); }
+function xray(cx, cy, r, inner){ ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.clip(); inner(); ctx.restore();
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx + r*0.72, cy + r*0.72); ctx.lineTo(cx + r*1.25, cy + r*1.25); ctx.stroke(); }
+
+Object.assign(SCENES, {
+  // Accroche : téléphone d'occasion avec étiquette, points d'interrogation
+  occasion(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    smallPhone(-26, 6, 0.82);
+    const k = eBack(lin(lt, 0.3, 0.7)); if (k > 0){ ctx.save(); ctx.translate(48, -46); ctx.scale(k, k); priceTag(0, 0, 0.72, 0.35 + Math.sin(lt*3)*0.08, '€'); ctx.restore(); }
+    for (let i=0;i<3;i++){ const q = ((lt*0.5 + i/3) % 1); ctx.save(); ctx.globalAlpha *= Math.sin(q*Math.PI)*lin(lt, 0.8, 1.2);
+      ctx.font = `900 ${30 + i*8}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 14;
+      ctx.fillText('?', [-92, 74, -70][i], [-30, 40, 70][i] - q*30); ctx.restore(); }
+    warn(70, 62, 0.7, eBack(lin(lt, 1.4, 1.8)));
+  },
+  // 1. Bloqué par le compte de l'ancien propriétaire
+  compte_bloque(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    const tries = lt > 0.8 && lt < 2.4 ? Math.sin(lt*40)*5*(Math.floor((lt - 0.8)*2) % 2 === 0 ? 1 : 0) : 0;
+    ctx.save(); ctx.translate(tries, 0);
+    lockIcon(0, -34, 1.1, 0);
+    ctx.font = `800 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE; ctx.fillText('Verrouillé', 0, 18);
+    for (let i=0;i<4;i++){ const f = lt > 0.6 + i*0.12 && (lt % 0.5) > 0.1; ctx.fillStyle = f ? WHITE : 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.arc(-24 + i*16, 46, 5, 0, TAU); ctx.fill(); }
+    ctx.restore(); ctx.restore();
+    // message du compte de l'ancien propriétaire
+    const k = eBack(lin(lt, 1.6, 2.0)); if (k > 0){ ctx.save(); ctx.translate(84, -30); ctx.scale(k, k);
+      ctx.fillStyle = 'rgba(14,22,44,0.95)'; ctx.strokeStyle = 'rgba(160,195,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-44,-26,88,52,12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(-24,0,13,0,TAU); ctx.fill(); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(-24,-4,5,0,TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(-24,9,9,5,0,Math.PI,TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.roundRect(-6,-9,40,6,3); ctx.fill(); ctx.beginPath(); ctx.roundRect(-6,3,28,6,3); ctx.fill(); ctx.restore(); }
+    forbid(-78, 66, 26, eBack(lin(lt, 2.4, 2.8)));
+  },
+  // 2. Téléphone signalé volé : vérification de l'IMEI, tampon « bloqué »
+  imei(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const k = eBack(lin(lt, 0.1, 0.5)); ctx.save(); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(14,22,44,0.95)'; ctx.strokeStyle = 'rgba(160,195,255,0.6)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-112,-70,224,140,20); ctx.fill(); ctx.stroke();
+    ctx.font = `800 20px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = BLEU2; ctx.fillText('IMEI', -92, -44);
+    const digits = '35 2069 1146 3087'; const n = Math.floor(lin(lt, 0.4, 1.4)*digits.length);
+    ctx.font = `700 19px "JetBrains Mono",monospace`; ctx.fillStyle = WHITE; ctx.fillText(digits.slice(0, n) + (n < digits.length && Math.floor(lt*4) % 2 ? '▍' : ''), -92, -14);
+    // code-barres balayé
+    const R = rng(5); for (let i=0;i<40;i++){ const w = 1 + Math.floor(R()*3); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fillRect(-92 + i*4.6, 12, w, 38); }
+    const sc = lin(lt, 1.2, 2.0); if (sc > 0 && sc < 1){ const x = -92 + 184*sc; ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 14; ctx.fillRect(x - 2, 4, 4, 54); ctx.shadowBlur = 0; }
+    ctx.restore();
+    // tampon
+    const st = lin(lt, 2.1, 2.35); if (st > 0){ ctx.save(); ctx.translate(20, 6); ctx.rotate(-0.22); ctx.scale(mix(1.8, 1, eOut(st)), mix(1.8, 1, eOut(st))); ctx.globalAlpha *= st;
+      ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.beginPath(); ctx.roundRect(-82,-26,164,52,8); ctx.stroke();
+      ctx.font = `900 30px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE; ctx.fillText('BLOQUÉ', 0, 2); ctx.restore();
+      if (st >= 1) ring(40 + 100*lin(lt, 2.35, 3.0), lin(lt, 2.35, 3.0), 6, 'rgba(255,255,255,A)'); }
+  },
+  // 3. Batterie usée cachée : la loupe rayons X révèle la batterie à 71 %
+  batt_cachee(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.translate(-10, 4); ctx.scale(0.88, 0.88); ctx.shadowColor = BLEU2; ctx.shadowBlur = 30; phoneBody(); ctx.shadowBlur = 0; phoneScreen('#4a82ea', '#122a63');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); const sx = -90 + (lt % 1.8)/1.8*200; const g = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0);
+    g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,0.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.transform(1,0,-0.4,1,0,0); ctx.fillRect(sx - 30, -90, 60, 180); ctx.restore();
+    ctx.restore();
+    const mv = eIO(lin(lt, 0.6, 1.8)), lx = mix(70, -10, mv), ly = mix(-70, 4, mv), a = lin(lt, 0.4, 0.7);
+    if (a > 0){ ctx.save(); ctx.globalAlpha *= a; xray(lx, ly, 56, () => {
+        ctx.fillStyle = '#060c1c'; ctx.fillRect(lx - 50, ly - 50, 100, 100);
+        ctx.strokeStyle = 'rgba(111,163,255,0.35)'; ctx.lineWidth = 1; for (let i=-60;i<=60;i+=12){ ctx.beginPath(); ctx.moveTo(-60, i); ctx.lineTo(60, i); ctx.stroke(); }
+        ctx.save(); ctx.translate(-10, 4); ctx.scale(0.88, 0.88); battV(0, 0, 0.62, 0.71, mv >= 1); ctx.restore(); });
+      ctx.restore(); }
+    warn(78, -64, 0.7, eBack(lin(lt, 2.0, 2.4)));
+  },
+  // 4. Pièces de mauvaise qualité : notification « Pièce inconnue »
+  piece_inconnue(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); phoneScreen('#59627a', '#262b38');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); const fl = Math.floor(lt*7) % 3;
+    for (let i=0;i<4;i++){ ctx.fillStyle = `rgba(255,255,255,${0.08 + 0.08*((i + fl) % 3)})`; ctx.fillRect(-44, -60 + i*40 + fl*3, 88, 3); }
+    ctx.restore();
+    const k = eOut(lin(lt, 0.6, 1.0)); if (k > 0){ ctx.save(); ctx.translate(0, mix(-130, -52, k)); ctx.globalAlpha *= k;
+      ctx.fillStyle = 'rgba(235,240,250,0.96)'; ctx.beginPath(); ctx.roundRect(-40,-20,80,40,10); ctx.fill();
+      ctx.save(); ctx.translate(-26, 0); ctx.scale(0.3, 0.3); warn(0, 0, 1, 1); ctx.restore();
+      ctx.font = `800 9.5px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#0b0f1a'; ctx.fillText('Pièce', -14, -6); ctx.fillText('inconnue', -14, 7); ctx.restore(); }
+    ctx.restore();
+    // pièces détachées qui tremblent à côté
+    if (lt > 1.2){ ctx.save(); ctx.globalAlpha *= lin(lt, 1.2, 1.5);
+      for (let i=0;i<3;i++){ ctx.save(); ctx.translate(82, -40 + i*40); ctx.rotate(Math.sin(lt*14 + i)*0.12);
+        ctx.fillStyle = 'rgba(150,165,195,0.8)'; ctx.beginPath(); ctx.roundRect(-16,-10,32,20,4); ctx.fill(); ctx.fillStyle = '#3a4050'; ctx.fillRect(-10,-3,20,6); ctx.restore(); }
+      ctx.restore(); }
+    forbid(-78, 66, 26, eBack(lin(lt, 2.2, 2.6)));
+  },
+  // 5. Achetez chez un pro : la boutique, un téléphone reconditionné testé
+  boutique(lt){
+    glowDisc(180, 0.45); orbit(lt, 0.7);
+    const k = eBack(lin(lt, 0.1, 0.6));
+    ctx.save(); ctx.translate(0, 10); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(14,22,44,0.95)'; ctx.strokeStyle = 'rgba(200,220,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.rect(-100,-40,200,110); ctx.fill(); ctx.stroke();
+    // store bleu et blanc
+    for (let i=0;i<8;i++){ ctx.fillStyle = i%2 ? WHITE : BLEU; ctx.beginPath(); ctx.moveTo(-108 + i*27, -70); ctx.lineTo(-81 + i*27, -70); ctx.lineTo(-81 + i*27, -44); ctx.quadraticCurveTo(-94.5 + i*27, -34, -108 + i*27, -44); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = WHITE; ctx.fillRect(-112,-78,224,10);
+    // vitrine avec téléphones
+    ctx.fillStyle = 'rgba(111,163,255,0.18)'; ctx.fillRect(-88,-24,100,70);
+    for (let i=0;i<3;i++){ ctx.save(); ctx.translate(-70 + i*32, 12 + Math.sin(lt*2 + i)*2); ctx.scale(0.2, 0.2); phoneBody(2); phoneScreen('#4a82ea', '#122a63'); ctx.restore(); }
+    ctx.fillStyle = 'rgba(160,195,255,0.35)'; ctx.fillRect(30,-24,52,94); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(72, 24, 3, 0, TAU); ctx.fill();
+    ctx.restore();
+    // un téléphone sort, brillant, avec la liste « testé »
+    const p = eBack(lin(lt, 1.2, 1.7));
+    if (p > 0){ ctx.save(); ctx.translate(104, -6 + 8*Math.sin(lt*2)); ctx.rotate(0.12); ctx.scale(0.42*p, 0.42*p); ctx.shadowColor = BLEU2; ctx.shadowBlur = 40; phoneBody(2); ctx.shadowBlur = 0; phoneScreen('#4a82ea', '#122a63'); ctx.restore(); }
+    okBadge(-86, -76, 0.75, eBack(lin(lt, 2.0, 2.4)));
+    for (let i=0;i<4;i++) sparkle([110, 40, -110, 100][i], [-40, -100, 10, 60][i], 0.9, lt > 1.8 ? (0.5 + 0.5*Math.sin(lt*4 + i*1.7))*lin(lt, 1.8, 2.2) : 0);
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   return {

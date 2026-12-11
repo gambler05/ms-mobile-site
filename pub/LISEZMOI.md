@@ -49,3 +49,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | Téléphone lent ? 5 solutions | `lent-textes.js` | `videos/ms-mobile-lent-reel.mp4` |
 | Écran cassé ? 5 erreurs à éviter | `ecran-textes.js` | `videos/ms-mobile-ecran-reel.mp4` |
 | Votre téléphone ne charge plus ? 5 causes | `charge-textes.js` | `videos/ms-mobile-charge-reel.mp4` |
+| Téléphone d’occasion ? 5 pièges à éviter | `occasion-textes.js` | `videos/ms-mobile-occasion-reel.mp4` |
