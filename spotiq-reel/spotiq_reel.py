@@ -394,29 +394,94 @@ def ball(ctx, x, y, r=27, glow=1.0):
     ctx.set_source(g); ctx.arc(x, y, r, 0, 2 * math.pi); ctx.fill()
     ctx.set_source_rgba(1, 1, 1, 0.9); ellipse(ctx, x - r * 0.35, y - r * 0.42, r * 0.22, r * 0.14); ctx.fill()
 
-# ---------------------------------------------------------------- melange
+# ---------------------------------------------------------------- melange / configuration d'episode
 T_SWAP0 = 8.7
-def build_swaps():
-    phases = [("LENT", 0.85, 3, 0.12), ("MOYEN", 0.55, 4, 0.1), ("RAPIDE", 0.34, 5, 0.05), ("RAPIDE", 0.27, 4, 0.04)]
-    rnd = random.Random(2026)
-    pairs = [(0, 1), (1, 2), (0, 2)]
-    t = T_SWAP0
+T_END_SWAPS = 18.0
+# profils de difficulte : nombre de gobelets, (phase, duree d'un echange, pause)
+PROFILES = {
+    "FACILE":    dict(cups=3, phases=[("LENT", 1.0, 0.15), ("MOYEN", 0.72, 0.12), ("RAPIDE", 0.52, 0.08)]),
+    "MOYEN":     dict(cups=3, phases=[("LENT", 0.85, 0.12), ("MOYEN", 0.55, 0.1), ("RAPIDE", 0.32, 0.05)]),
+    "DIFFICILE": dict(cups=4, phases=[("LENT", 0.75, 0.1), ("MOYEN", 0.48, 0.08), ("RAPIDE", 0.3, 0.04)]),
+    "EXPERT":    dict(cups=5, phases=[("LENT", 0.62, 0.08), ("MOYEN", 0.42, 0.06), ("RAPIDE", 0.26, 0.03)]),
+}
+DEFAULT_CFG = dict(
+    label="NIVEAU 1", difficulty=None, seed=2026, cups=3, ball_cup=1,
+    hook="TESTE TON CERVEAU !", bubble=["TU PENSES AVOIR DE BONS", "RÉFLEXES ? PROUVE-LE !"],
+    end=["10 NIVEAUX. 1 CERVEAU.", "À TOI DE JOUER !"],
+    # reel d'origine (niveau 1) : sequence fixe
+    legacy_phases=[("LENT", 0.85, 3, 0.12), ("MOYEN", 0.55, 4, 0.1), ("RAPIDE", 0.34, 5, 0.05), ("RAPIDE", 0.27, 4, 0.04)],
+)
+WORDS3 = ["GAUCHE", "CENTRE", "DROITE"]
+
+def _pairs(n):
+    if n == 3:
+        return [(0, 1), (1, 2), (0, 2)]
+    return [(a, b) for a in range(n) for b in range(a + 1, n)]
+
+def build_swaps(cfg):
+    rnd = random.Random(cfg["seed"])
+    pairs = _pairs(cfg["cups"])
     swaps, last = [], None
-    for name, d, n, gap in phases:
+    if cfg.get("legacy_phases"):
+        t = T_SWAP0
+        for name, d, n, gap in cfg["legacy_phases"]:
+            for _ in range(n):
+                p = rnd.choice([q for q in pairs if q != last]); last = p
+                swaps.append((t, t + d, p, name)); t += d + gap
+            t += 0.25
+        return swaps
+    phases = PROFILES[cfg["difficulty"]]["phases"]
+    avail = T_END_SWAPS - T_SWAP0 - 0.25 * (len(phases) - 1)
+    fracs = [0.28, 0.32, 0.40]
+    plan = []
+    for (name, d, gap), f in zip(phases, fracs):
+        plan.append((name, d, gap, max(2, round(f * avail / (d + gap)))))
+    raw = sum(n * (d + gap) for _, d, gap, n in plan) + 0.25 * (len(plan) - 1)
+    k = (T_END_SWAPS - T_SWAP0) / raw          # on etire pour finir pile a 18 s
+    ball_slot = cfg["ball_cup"]
+    t = T_SWAP0
+    for name, d, gap, n in plan:
         for _ in range(n):
-            p = rnd.choice([q for q in pairs if q != last])
-            last = p
-            swaps.append((t, t + d, p, name))
-            t += d + gap
-        t += 0.25
+            cand = [q for q in pairs if q != last]
+            with_ball = [q for q in cand if ball_slot in q]
+            p = rnd.choice(with_ball if (with_ball and rnd.random() < 0.55) else cand); last = p
+            if ball_slot in p:
+                ball_slot = p[1] if p[0] == ball_slot else p[0]
+            swaps.append((t, t + d * k, p, name)); t += (d + gap) * k
+        t += 0.25 * k
     return swaps
 
-SWAPS = build_swaps()
-T_STOP = SWAPS[-1][1]
+def configure(cfg=None):
+    """Prepare toutes les variables globales d'un episode."""
+    global CFG, N_CUPS, CUP_S, SLOTS_X, SWAPS, T_STOP, BALL_CUP, BALL_X, ANSWER_IDX, ANSWER, ANSWER_TXT
+    c = dict(DEFAULT_CFG)
+    if cfg:
+        c.update(cfg)
+        if cfg.get("difficulty"):
+            c["legacy_phases"] = None
+            c["cups"] = PROFILES[cfg["difficulty"]]["cups"]
+    CFG = c
+    N_CUPS = c["cups"]
+    spacing = {3: 240, 4: 185, 5: 155}[N_CUPS]
+    CUP_S = {3: 1.0, 4: 0.85, 5: 0.72}[N_CUPS]
+    SLOTS_X = [540 + (i - (N_CUPS - 1) / 2) * spacing for i in range(N_CUPS)]
+    BALL_CUP = c["ball_cup"] % N_CUPS
+    BALL_X = SLOTS_X[BALL_CUP]
+    SWAPS = build_swaps(c)
+    T_STOP = SWAPS[-1][1]
+    st, _ = cup_state(1e9)
+    ANSWER_IDX = SLOTS_X.index(st[BALL_CUP][0])
+    if N_CUPS == 3:
+        ANSWER = WORDS3[ANSWER_IDX]
+        ANSWER_TXT = f"{ANSWER_IDX + 1} — {ANSWER}"
+    else:
+        ANSWER = f"N°{ANSWER_IDX + 1}"
+        ANSWER_TXT = f"GOBELET N°{ANSWER_IDX + 1}"
+    return c
 
 def cup_state(t):
-    """renvoie liste (cup_id -> x, y, scale), slot de la balle, phase."""
-    slot_of = [0, 1, 2]  # cup id -> slot
+    """renvoie liste (cup_id -> x, y, scale, en_mouvement), phase."""
+    slot_of = list(range(N_CUPS))  # cup id -> slot
     phase = None
     moving = {}
     for (t0, t1, (a, b), name) in SWAPS:
@@ -432,29 +497,26 @@ def cup_state(t):
             phase = name
             break
     out = []
-    for cid in range(3):
+    for cid in range(N_CUPS):
         if cid in moving:
             s0, s1, p, depth = moving[cid]
             x = SLOTS_X[s0] + (SLOTS_X[s1] - SLOTS_X[s0]) * p
-            d = math.sin(p * math.pi) * depth * (0.55 if abs(s1 - s0) == 1 else 0.85)
-            out.append((x, TABLE_Y + d * 70, 1 + d * 0.13, True))
+            dist = abs(s1 - s0)
+            d = math.sin(p * math.pi) * depth * (0.55 if dist == 1 else min(1.1, 0.35 + 0.25 * dist))
+            out.append((x, TABLE_Y + d * 70, CUP_S * (1 + d * 0.13), True))
         else:
-            out.append((SLOTS_X[slot_of[cid]], TABLE_Y, 1.0, False))
+            out.append((SLOTS_X[slot_of[cid]], TABLE_Y, CUP_S, False))
     return out, phase
-
-BALL_CUP = 1  # la balle va sous le gobelet du centre (id 1)
-FINAL_SLOT = cup_state(DUR)[0][BALL_CUP][0]
-ANSWER = {300: "GAUCHE", 540: "CENTRE", 780: "DROITE"}[FINAL_SLOT]
 
 def draw_cups(ctx, t, lift_center=0.0, ball_pos=None, trails=True):
     state, _ = cup_state(t)
     if ball_pos is not None:
         ball(ctx, *ball_pos)
-    order = sorted(range(3), key=lambda i: state[i][1])
+    order = sorted(range(N_CUPS), key=lambda i: state[i][1])
     if trails:
         for k in (3, 2, 1):
             st, _ = cup_state(t - k * 0.035)
-            for i in range(3):
+            for i in range(N_CUPS):
                 if state[i][3]:
                     col = BLUE if k % 2 else RED
                     cup(ctx, st[i][0], st[i][1], st[i][2], ghost=(*col, 0.10 * (4 - k)))
@@ -490,7 +552,8 @@ def hud(ctx, t, a, bar):
     ctx.set_source_rgba(0.02, 0.03, 0.08, 0.85); ctx.fill_preserve()
     glow_stroke(ctx, BLUE, 3, 0.9, 3)
     logo(ctx, 245, 262, 58)
-    manga_text(ctx, "NIVEAU 1", 700, 258, 54, fill=WHITE, shadow=BLUE)
+    lbl = CFG["label"] + (" · " + CFG["difficulty"] if CFG.get("difficulty") else "")
+    manga_text(ctx, lbl, 705, 258, fit_size(ctx, lbl, 54, 440), fill=WHITE, shadow=BLUE)
     ctx.rectangle(470, 298, 470, 14); ctx.set_source_rgba(1, 1, 1, 0.15); ctx.fill()
     ctx.rectangle(470, 298, 470 * clamp(bar), 14)
     g = cairo.LinearGradient(470, 0, 940, 0)
@@ -538,8 +601,8 @@ def render(t):
         hero_panel(ctx, 40, 560, 1000, 700, t, look=(0.05 * math.sin(t * 5), 0), mood="determined", blink=blink)
         ctx.restore()
         s = pop(t, 0.25)
-        manga_text(ctx, "TESTE TON CERVEAU !", W / 2, 400, 118, grad=(WHITE, CYAN), shadow=RED, scale=s, rot=-0.05)
-        speech_bubble(ctx, 520, 1420, 860, 250, ["TU PENSES AVOIR DE BONS", "RÉFLEXES ? PROUVE-LE !"], 58,
+        manga_text(ctx, CFG["hook"], W / 2, 400, fit_size(ctx, CFG["hook"], 118, 900), grad=(WHITE, CYAN), shadow=RED, scale=s, rot=-0.05)
+        speech_bubble(ctx, 520, 1420, 860, 250, CFG["bubble"], 58,
                       tail=(-0.1, -1), scale=back_out(prog(t, 0.95, 1.25)), alpha=1)
         flash(ctx, 1 - prog(t, 0, 0.2))
         flash(ctx, prog(t, 2.8, 3.0))
@@ -583,24 +646,22 @@ def render(t):
     lift = 0.0
     if t < 7.0:
         # arrivee des gobelets un par un
-        drops = [3.25, 3.4, 3.55]
-        for i in range(3):
-            pass
-        bx = 540 + (1 - ease_out(prog(t, 4.0, 4.6))) * -520
+        drops = [3.25 + 0.15 * i for i in range(N_CUPS)]
+        bx = BALL_X + (1 - ease_out(prog(t, 4.0, 4.6))) * -520
         if t >= 4.0:
             ball_pos = (bx, 1290 - abs(math.sin(prog(t, 4.0, 4.6) * math.pi * 2)) * 50 * (1 - prog(t, 4.0, 4.6)))
         # gobelets qui tombent
         if ball_pos:
             ball(ctx, *ball_pos)
-        for i in range(3):
+        for i in range(N_CUPS):
             p = prog(t, drops[i], drops[i] + 0.3)
             if p > 0:
                 yoff = -700 * (1 - ease_out(p) ) if p < 1 else 0
-                cup(ctx, SLOTS_X[i], TABLE_Y + yoff, 1.0)
+                cup(ctx, SLOTS_X[i], TABLE_Y + yoff, CUP_S)
         # fleche manga vers la balle
         if t > 4.8:
             a = 0.5 + 0.5 * math.sin(t * 10)
-            ax, ay = 540, 1290
+            ax, ay = BALL_X, 1290
             ctx.save(); ctx.translate(ax - 95 - 12 * a, ay);
             ctx.move_to(0, 0); ctx.line_to(-50, -32); ctx.line_to(-50, -12); ctx.line_to(-110, -12)
             ctx.line_to(-110, 12); ctx.line_to(-50, 12); ctx.line_to(-50, 32); ctx.close_path()
@@ -611,7 +672,7 @@ def render(t):
         lift = 200 * ease_out(prog(t, 7.0, 7.4)) * (1 - ease_io(prog(t, 8.0, 8.4)))
         by = 1290 + (TABLE_Y - 18 - 1290) * ease_io(prog(t, 7.4, 7.95))
         if t < 8.4:
-            ball_pos = (540, by)
+            ball_pos = (BALL_X, by)
         draw_cups(ctx, t, lift, ball_pos, trails=False)
     else:
         draw_cups(ctx, t, 0, None, trails=t < T_STOP)
@@ -674,19 +735,24 @@ def render(t):
         hero_panel(ctx, 70, 220, 940, 340, t, look=(0, 0.25), mood="determined", alpha=ease_out(prog(t, 24.0, 24.3)) * a)
         speech_bubble(ctx, 540, 690, 900, 210, ["DONNE TA RÉPONSE", "EN COMMENTAIRE !"], 62, tail=(0.2, -1),
                       scale=back_out(prog(t, 24.25, 24.55)), alpha=a)
-        for i, (num, lbl) in enumerate((("1", "GAUCHE"), ("2", "CENTRE"), ("3", "DROITE"))):
-            s = back_out(prog(t, 24.6 + i * 0.18, 24.9 + i * 0.18))
+        bw2 = min(100, (SLOTS_X[1] - SLOTS_X[0]) / 2 - 8)
+        for i in range(N_CUPS):
+            num, lbl = str(i + 1), (WORDS3[i] if N_CUPS == 3 else "")
+            s = back_out(prog(t, 24.6 + i * 0.15, 24.9 + i * 0.15))
             if s <= 0:
                 continue
             x = SLOTS_X[i]
-            ctx.save(); ctx.translate(x, TABLE_Y - 225 - 80); ctx.scale(s, s)
+            ctx.save(); ctx.translate(x, TABLE_Y - 225 * CUP_S - 80); ctx.scale(s, s)
             ctx.push_group()
-            ctx.move_to(-100, -70); ctx.line_to(100, -70); ctx.line_to(100, 40); ctx.line_to(14, 40); ctx.line_to(0, 62)
-            ctx.line_to(-14, 40); ctx.line_to(-100, 40); ctx.close_path()
+            ctx.move_to(-bw2, -70); ctx.line_to(bw2, -70); ctx.line_to(bw2, 40); ctx.line_to(14, 40); ctx.line_to(0, 62)
+            ctx.line_to(-14, 40); ctx.line_to(-bw2, 40); ctx.close_path()
             ctx.set_source_rgb(0.02, 0.03, 0.08); ctx.fill_preserve()
-            glow_stroke(ctx, [BLUE, RED, BLUE][i], 4, 1, 3)
-            manga_text(ctx, num, 0, -32, 58, fill=WHITE, shadow=RED)
-            manga_text(ctx, lbl, 0, 12, 40, fill=CYAN, shadow=BLACK)
+            glow_stroke(ctx, [BLUE, RED][i % 2], 4, 1, 3)
+            if lbl:
+                manga_text(ctx, num, 0, -32, 58, fill=WHITE, shadow=RED)
+                manga_text(ctx, lbl, 0, 12, 40, fill=CYAN, shadow=BLACK)
+            else:
+                manga_text(ctx, num, 0, -14, 80, fill=WHITE, shadow=RED)
             ctx.pop_group_to_source(); ctx.paint_with_alpha(a)
             ctx.restore()
         flash(ctx, 0.6 * (1 - prog(t, 24.0, 24.15)))
@@ -702,8 +768,8 @@ def render(t):
         ellipse(ctx, W / 2, 700, rr * 0.86, rr * 0.86); glow_stroke(ctx, RED, 4, a, 4)
         lightning(ctx, t, [(220, 420, 860, 980)], a * 0.8)
         logo(ctx, W / 2, 680, 190, 1.0, pop(t, 27.0) )
-        manga_text(ctx, "10 NIVEAUX. 1 CERVEAU.", W / 2, 1150, 92, grad=(WHITE, CYAN), shadow=BLUE, scale=pop(t, 27.6), rot=-0.03)
-        manga_text(ctx, "À TOI DE JOUER !", W / 2, 1290, 120, grad=((1, 0.6, 0.6), RED), shadow=BLUE, scale=pop(t, 28.0), rot=-0.03)
+        manga_text(ctx, CFG["end"][0], W / 2, 1150, fit_size(ctx, CFG["end"][0], 92, 940), grad=(WHITE, CYAN), shadow=BLUE, scale=pop(t, 27.6), rot=-0.03)
+        manga_text(ctx, CFG["end"][1], W / 2, 1290, fit_size(ctx, CFG["end"][1], 120, 940), grad=((1, 0.6, 0.6), RED), shadow=BLUE, scale=pop(t, 28.0), rot=-0.03)
         if t > 28.3:
             target_icon(ctx, W / 2, 1430, 55 * back_out(prog(t, 28.3, 28.6)))
         flash(ctx, 0.7 * (1 - prog(t, 27.0, 27.15)))
@@ -811,7 +877,7 @@ def synth_audio(path):
         add(noise(0.08, 2000, 8000) * env(0.08, 0.001, 0.02), 0.1 + k * 0.33 + rng.uniform(0, 0.1), 0.22, pan=rng.uniform(-0.8, 0.8))
     ding(0.95, 880, 0.25)
     riser(2.0, 1.0, 0.35); impact(3.0, 1.0)
-    for d in (3.25, 3.4, 3.55):
+    for d in [3.25 + 0.15 * i for i in range(N_CUPS)]:
         add(K, d + 0.28, 0.6)
         add(noise(0.12, 1500, 5000) * env(0.12, 0.001, 0.03), d + 0.28, 0.3)
     for k in range(4):
@@ -830,7 +896,7 @@ def synth_audio(path):
         impact(tc, 1.1); ding(tc, 1760 if tc < 23 else 2093, 0.2)
     riser(23.2, 0.8, 0.3)
     impact(24.0, 1.1); ding(24.3, 990, 0.25)
-    for i in range(3):
+    for i in range(N_CUPS):
         add(noise(0.1, 1500, 6000) * env(0.1, 0.001, 0.03), 24.6 + i * 0.18, 0.35)
     riser(26.0, 1.0, 0.35); impact(27.0, 1.4); impact(27.6, 0.8); impact(28.0, 1.0); ding(28.3, 1320, 0.3)
     mix = np.stack([L, R], 1)
@@ -842,27 +908,33 @@ def synth_audio(path):
         w.writeframes((mix * 32767).astype("<i2").tobytes())
 
 # ---------------------------------------------------------------- main
+def encode(out, render_fn, audio_fn, nframes, init, cfg, crf=19):
+    wav = os.path.join(tempfile.mkdtemp(), "audio.wav")
+    audio_fn(wav)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}",
+           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-shortest", out]
+    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    with Pool(os.cpu_count(), initializer=init, initargs=(cfg,)) as pool:
+        for b in pool.imap(render_fn, range(nframes), chunksize=4):
+            ff.stdin.write(b)
+    ff.stdin.close(); ff.wait()
+    os.remove(wav)
+
+def make_video(out, cfg=None, crf=19):
+    configure(cfg)
+    encode(out, frame_bytes, synth_audio, NFRAMES, configure, cfg, crf)
+    return ANSWER_TXT
+
 def main():
     args = sys.argv[1:]
+    configure()
     if args and args[0] == "--preview":
         for tt in args[1].split(","):
             render(float(tt)).write_to_png(f"preview_{float(tt):05.2f}.png")
         return
     out = args[0] if args else "spotiq_anime_challenge.mp4"
-    tmp = tempfile.mkdtemp()
-    wav = os.path.join(tmp, "audio.wav")
-    synth_audio(wav)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}",
-           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out]
-    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    with Pool(os.cpu_count()) as pool:
-        for i, b in enumerate(pool.imap(frame_bytes, range(NFRAMES), chunksize=4)):
-            ff.stdin.write(b)
-            if i % 150 == 0:
-                print(f"image {i}/{NFRAMES}", flush=True)
-    ff.stdin.close(); ff.wait()
-    print("OK ->", out, "| bonne reponse :", ANSWER)
+    print("OK ->", out, "| bonne reponse :", make_video(out))
 
 if __name__ == "__main__":
     main()

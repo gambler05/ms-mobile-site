@@ -11,30 +11,39 @@ import numpy as np
 import cairo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spotiq_reel import (W, H, FPS, SR, BLUE, CYAN, RED, WHITE, BLACK, clamp, prog, ease_out,
+from spotiq_reel import (fit_size, W, H, FPS, SR, BLUE, CYAN, RED, WHITE, BLACK, clamp, prog, ease_out,
                          ease_io, back_out, pop, ellipse, glow_stroke, radial_glow, manga_text,
                          background, speed_lines, lightning, flash, hero_panel, speech_bubble,
-                         table, cup, ball, cup_state, logo, burst, target_icon, SWAPS, T_SWAP0,
-                         T_STOP, BALL_CUP, SLOTS_X, TABLE_Y, ANSWER)
+                         table, cup, ball, cup_state, logo, burst, target_icon, T_SWAP0, TABLE_Y,
+                         encode)
+import spotiq_reel as S
 
 DUR = 16.0
 NFRAMES = int(DUR * FPS)
 YELLOW = (1.0, 0.82, 0.12)
-NUM = {"GAUCHE": "1", "CENTRE": "2", "DROITE": "3"}[ANSWER]
-ANS_X = SLOTS_X[{"GAUCHE": 0, "CENTRE": 1, "DROITE": 2}[ANSWER]]
-
-# ---------------------------------------------------------------- remappage du temps
 R0 = 2.6                                   # debut du replay
-T_FAST = next(s[0] for s in SWAPS if s[3] == "RAPIDE") - 0.1
-SPEED_A, SPEED_B = 2.0, 0.75               # acceleration puis ralenti
-R1 = R0 + (T_FAST - T_SWAP0) / SPEED_A     # debut du ralenti
-R2 = R1 + (T_STOP - T_FAST) / SPEED_B      # fin du replay
-T_REVEAL = R2 + 0.5
+SPEED_A = 2.5                              # acceleration du debut du replay
+R2_TARGET = 10.2                           # fin du replay
+
+def configure(cfg=None):
+    """Prepare l'episode (melange identique au defi) et le remappage du temps."""
+    global SOL, ANS_X, T_FAST, SPEED_B, R1, R2, T_REVEAL
+    S.configure(cfg)
+    c = S.CFG
+    SOL = dict(title="DU NIVEAU 1 !", next=["NIVEAU 2", "ENCORE PLUS RAPIDE !"])
+    if c.get("difficulty"):
+        SOL = dict(title=f"DU {c['label']} !", next=c.get("next", ["DEMAIN", "NOUVEAU DÉFI !"]))
+    ANS_X = S.SLOTS_X[S.ANSWER_IDX]
+    T_FAST = next(sw[0] for sw in S.SWAPS if sw[3] == "RAPIDE") - 0.1
+    R1 = R0 + (T_FAST - T_SWAP0) / SPEED_A
+    SPEED_B = min(0.8, (S.T_STOP - T_FAST) / (R2_TARGET - R1))   # ralenti
+    R2 = R1 + (S.T_STOP - T_FAST) / SPEED_B
+    T_REVEAL = R2 + 0.5
 
 def orig_time(t):
     if t < R1:
         return T_SWAP0 + (t - R0) * SPEED_A
-    return min(T_STOP, T_FAST + (t - R1) * SPEED_B)
+    return min(S.T_STOP, T_FAST + (t - R1) * SPEED_B)
 
 # ---------------------------------------------------------------- confettis
 def confetti(ctx, t, t0):
@@ -88,7 +97,7 @@ def render(t):
         hero_panel(ctx, 40, 640, 1000, 560, t, look=(0, 0.1))
         ctx.restore()
         manga_text(ctx, "SOLUTION", W / 2, 360, 170, grad=((1, 0.6, 0.6), RED), shadow=BLUE, scale=pop(t, 0.15), rot=-0.05)
-        manga_text(ctx, "DU NIVEAU 1 !", W / 2, 520, 100, grad=(WHITE, CYAN), shadow=RED, scale=pop(t, 0.45), rot=-0.05)
+        manga_text(ctx, SOL["title"], W / 2, 520, fit_size(ctx, SOL["title"], 100, 940), grad=(WHITE, CYAN), shadow=RED, scale=pop(t, 0.45), rot=-0.05)
         speech_bubble(ctx, 540, 1370, 860, 220, ["TU AVAIS TROUVÉ ?", "ON REGARDE ENSEMBLE !"], 60,
                       tail=(-0.1, -1), scale=back_out(prog(t, 0.9, 1.2)))
         flash(ctx, 1 - prog(t, 0, 0.2))
@@ -97,7 +106,7 @@ def render(t):
 
     background(ctx, t, 0.0)
     replay = t < R2 + 0.05
-    tt = orig_time(t) if replay else T_STOP
+    tt = orig_time(t) if replay else S.T_STOP
     slow = R1 <= t < R2
     shake = 0.0
     if T_REVEAL <= t < T_REVEAL + 0.3:
@@ -105,39 +114,39 @@ def render(t):
     zoom = 1.0 + 0.25 * (1 - ease_out(prog(t, R0, R0 + 0.5)))
     ctx.save()
     ctx.translate(540 + rnd.uniform(-shake, shake), 1150 + rnd.uniform(-shake, shake)); ctx.scale(zoom, zoom); ctx.translate(-540, -1150)
-    if replay and tt < T_STOP:
+    if replay and tt < S.T_STOP:
         _, ph = cup_state(tt)
         speed_lines(ctx, 540, 1150, t, {"LENT": 0.2, "MOYEN": 0.4, "RAPIDE": 0.6}.get(ph, 0), WHITE, 50, 1)
     table(ctx)
 
     state, _ = cup_state(tt)
-    bx, by = state[BALL_CUP][0], state[BALL_CUP][1] - 22 * state[BALL_CUP][2]
+    bx, by = state[S.BALL_CUP][0], state[S.BALL_CUP][1] - 22 * state[S.BALL_CUP][2]
     xray = replay or t < T_REVEAL
-    lift = 140 * ease_out(prog(t, T_REVEAL, T_REVEAL + 0.35))
+    lift = 140 * S.CUP_S * ease_out(prog(t, T_REVEAL, T_REVEAL + 0.35))
     # balle (dessinee avant les gobelets pour l'effet transparent)
-    ball(ctx, bx, by, 27 * state[BALL_CUP][2], 1.3 if xray else 1.0)
-    order = sorted(range(3), key=lambda i: state[i][1])
+    ball(ctx, bx, by, 27 * state[S.BALL_CUP][2], 1.3 if xray else 1.0)
+    order = sorted(range(S.N_CUPS), key=lambda i: state[i][1])
     if xray:
         # trainees
         for k in (3, 2, 1):
             st, _ = cup_state(tt - k * 0.035 * (SPEED_B if slow else 1))
-            for i in range(3):
+            for i in range(S.N_CUPS):
                 if state[i][3]:
-                    cup(ctx, st[i][0], st[i][1], st[i][2], ghost=(*(RED if i == BALL_CUP else BLUE), 0.08 * (4 - k)))
+                    cup(ctx, st[i][0], st[i][1], st[i][2], ghost=(*(RED if i == S.BALL_CUP else BLUE), 0.08 * (4 - k)))
         ctx.push_group()
         for i in order:
             x, y, s, _ = state[i]
             cup(ctx, x, y, s)
         ctx.pop_group_to_source(); ctx.paint_with_alpha(0.5)
         # contour rouge du bon gobelet
-        x, y, s, _ = state[BALL_CUP]
+        x, y, s, _ = state[S.BALL_CUP]
         bw, tw, h = 100 * s, 66 * s, 225 * s
         ctx.move_to(x - bw, y); ctx.line_to(x - tw, y - h); ctx.line_to(x + tw, y - h); ctx.line_to(x + bw, y)
         glow_stroke(ctx, RED, 4, 0.8 + 0.2 * math.sin(t * 12), 3)
     else:
         for i in order:
             x, y, s, _ = state[i]
-            cup(ctx, x, y, s, lift if i == BALL_CUP else 0.0)
+            cup(ctx, x, y, s, lift if i == S.BALL_CUP else 0.0)
         if t >= T_REVEAL + 0.2:
             k = prog(t, T_REVEAL + 0.2, T_REVEAL + 0.8)
             ellipse(ctx, ANS_X, TABLE_Y - 20, 90 + 200 * k, 40 + 90 * k)
@@ -149,7 +158,7 @@ def render(t):
         a = ease_out(prog(t, R0, R0 + 0.3)) * (1 - prog(t, R2, R2 + 0.3))
         chip(ctx, "REPLAY · VISION X", W / 2, 300, BLUE, a, back_out(prog(t, R0, R0 + 0.3)))
         st, _ = cup_state(tt)
-        look_x = (st[BALL_CUP][0] - 540) / 240
+        look_x = (st[S.BALL_CUP][0] - 540) / 240
         hero_panel(ctx, 70, 400, 940, 340, t, look=(look_x, 0.6), alpha=a)
         if slow:
             blink = 0.5 + 0.5 * math.sin(t * 9)
@@ -163,7 +172,7 @@ def render(t):
         manga_text(ctx, "ELLE EST SOUS…", W / 2, 640, 120, grad=(WHITE, CYAN), shadow=BLUE, scale=pop(t, R2 + 0.1), rot=-0.04)
     if t >= T_REVEAL:
         burst(ctx, W / 2, 560, 330 * back_out(prog(t, T_REVEAL, T_REVEAL + 0.25)), 1.0, YELLOW, 0.9 * (1 - 0.4 * prog(t, 14.0, 14.4)), 18)
-        manga_text(ctx, f"{NUM} — {ANSWER} !", W / 2, 520, 150, grad=((1, 0.6, 0.6), RED), shadow=BLUE,
+        manga_text(ctx, S.ANSWER_TXT + " !", W / 2, 520, fit_size(ctx, S.ANSWER_TXT + " !", 150, 960), grad=((1, 0.6, 0.6), RED), shadow=BLUE,
                    scale=pop(t, T_REVEAL + 0.05) * (1 + 0.03 * math.sin(t * 8)), rot=-0.05)
         manga_text(ctx, "BONNE RÉPONSE", W / 2, 680, 80, fill=WHITE, shadow=BLACK, scale=pop(t, T_REVEAL + 0.3))
         confetti(ctx, t, T_REVEAL + 0.05)
@@ -181,8 +190,8 @@ def render(t):
         ellipse(ctx, W / 2, 700, rr * 0.86, rr * 0.86); glow_stroke(ctx, RED, 4, a, 4)
         logo(ctx, W / 2, 680, 190, 1.0, pop(t, T_END + 0.1))
         manga_text(ctx, "BRAVO AUX GAGNANTS !", W / 2, 290, 80, fill=YELLOW, shadow=RED, scale=pop(t, T_END + 0.3), rot=-0.03)
-        manga_text(ctx, "NIVEAU 2", W / 2, 1140, 140, grad=((1, 0.6, 0.6), RED), shadow=BLUE, scale=pop(t, T_END + 0.6), rot=-0.04)
-        manga_text(ctx, "ENCORE PLUS RAPIDE !", W / 2, 1280, 84, grad=(WHITE, CYAN), shadow=RED, scale=pop(t, T_END + 0.9), rot=-0.03)
+        manga_text(ctx, SOL["next"][0], W / 2, 1140, fit_size(ctx, SOL["next"][0], 140, 940), grad=((1, 0.6, 0.6), RED), shadow=BLUE, scale=pop(t, T_END + 0.6), rot=-0.04)
+        manga_text(ctx, SOL["next"][1], W / 2, 1280, fit_size(ctx, SOL["next"][1], 84, 940), grad=(WHITE, CYAN), shadow=RED, scale=pop(t, T_END + 0.9), rot=-0.03)
         manga_text(ctx, "ABONNE-TOI POUR JOUER", W / 2, 1410, 62, fill=WHITE, shadow=BLUE, scale=pop(t, T_END + 1.3))
         flash(ctx, 0.7 * (1 - prog(t, T_END, T_END + 0.15)))
 
@@ -257,7 +266,7 @@ def synth_audio(path):
         t += s16; step += 1
     impact(0.0, 1.2); impact(0.15, 0.9); impact(0.45, 0.8); ding(0.9, 880, 0.25)
     riser(1.6, 1.0, 0.35); impact(R0, 1.0)
-    for (t0, t1, (a, b), name) in SWAPS:
+    for (t0, t1, (a, b), name) in S.SWAPS:
         r0 = R0 + (t0 - T_SWAP0) / SPEED_A if t0 < T_FAST else R1 + (t0 - T_FAST) / SPEED_B
         r1 = R0 + (t1 - T_SWAP0) / SPEED_A if t1 <= T_FAST else R1 + (t1 - T_FAST) / SPEED_B
         whoosh(r0, max(0.1, r1 - r0), 0.35, pan=-0.4 if a == 0 else 0.4)
@@ -276,24 +285,20 @@ def synth_audio(path):
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((mix * 32767).astype("<i2").tobytes())
 
+def make_video(out, cfg=None, crf=19):
+    configure(cfg)
+    encode(out, frame_bytes, synth_audio, NFRAMES, configure, cfg, crf)
+    return S.ANSWER_TXT
+
 def main():
     args = sys.argv[1:]
+    configure()
     if args and args[0] == "--preview":
         for tt in args[1].split(","):
             render(float(tt)).write_to_png(f"sol_{float(tt):05.2f}.png")
         return
     out = args[0] if args else "spotiq_solution_niveau1.mp4"
-    wav = os.path.join(tempfile.mkdtemp(), "audio.wav")
-    synth_audio(wav)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr0", "-s", f"{W}x{H}",
-           "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "19",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out]
-    ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    with Pool(os.cpu_count()) as pool:
-        for b in pool.imap(frame_bytes, range(NFRAMES), chunksize=4):
-            ff.stdin.write(b)
-    ff.stdin.close(); ff.wait()
-    print("OK ->", out, "| reponse :", NUM, ANSWER)
+    print("OK ->", out, "| reponse :", make_video(out))
 
 if __name__ == "__main__":
     main()
