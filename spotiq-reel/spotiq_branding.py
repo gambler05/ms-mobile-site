@@ -7,7 +7,9 @@ import math, os, random, sys
 import cairo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from spotiq_reel import (BLUE, CYAN, RED, WHITE, BLACK, ellipse, glow_stroke, radial_glow,
+import spotiq_games as GM
+from spotiq_games import rounded, color_ball
+from spotiq_reel import (text_path, BLUE, CYAN, RED, WHITE, BLACK, ellipse, glow_stroke, radial_glow,
                          manga_text, fit_size, hero_panel, cup, ball, speed_lines, bolt_points)
 
 YELLOW = (1.0, 0.82, 0.12)
@@ -88,8 +90,51 @@ def profil(out, size=1080):
     # logo empile : SPOT au-dessus, IQ geant en dessous
     manga_text(ctx, "SPOT", c, c - size * 0.13, size * 0.17, fill=WHITE, shadow=BLUE, font="Anton")
     manga_text(ctx, "IQ", c, c + size * 0.09, size * 0.30, grad=((1, 0.55, 0.55), RED), shadow=BLUE, font="Anton")
-    ball(ctx, c, c + size * 0.295, size * 0.035, 1.2)
+    # 4 points de couleur = plusieurs jeux
+    for i, col in enumerate([BLUE, RED, (0.2, 0.85, 0.35), YELLOW]):
+        x = c + (i - 1.5) * size * 0.075
+        radial_glow(ctx, x, c + size * 0.295, size * 0.05, col, 0.6)
+        ctx.arc(x, c + size * 0.295, size * 0.024, 0, 6.29); ctx.set_source_rgb(*col); ctx.fill()
     s.write_to_png(out)
+
+# ---------------------------------------------------------------- icones des 5 jeux
+GREEN = (0.2, 0.85, 0.35)
+
+def game_tile(ctx, x, y, z, kind):
+    """tuile neon de cote z (centree en x, y) avec l'icone du jeu et son nom."""
+    rounded(ctx, x - z / 2, y - z / 2, z, z, z * 0.16)
+    ctx.set_source_rgba(0.03, 0.04, 0.11, 0.95); ctx.fill_preserve()
+    glow_stroke(ctx, {"GOBELETS": BLUE, "INTRUS": YELLOW, "COMPTE": RED, "CÂBLE": CYAN, "MÉMOIRE": GREEN}[kind], z * 0.025, 1, 3)
+    u = z / 100
+    if kind == "GOBELETS":
+        ball(ctx, x + 24 * u, y + 22 * u, 7 * u, 0.8)
+        for dx in (-26, 0, 26):
+            cup(ctx, x + dx * u, y + 18 * u, 0.13 * u)
+    elif kind == "INTRUS":
+        for r in range(3):
+            for col in range(3):
+                txt = "Q" if (r, col) == (1, 2) else "O"
+                text_path(ctx, txt, x + (col - 1) * 24 * u, y - 8 * u + (r - 1) * 22 * u, 22 * u, font="Anton")
+                ctx.set_source_rgb(*(YELLOW if txt == "Q" else WHITE)); ctx.fill()
+    elif kind == "COMPTE":
+        for i, (dx, dy, col) in enumerate([(-22, -14, RED), (14, -4, BLUE), (-6, 16, RED)]):
+            for k in (3, 2, 1):
+                ctx.set_source_rgba(*col, 0.15 * (4 - k)); ctx.arc(x + (dx - k * 7) * u, y + (dy - 6) * u, 8 * u, 0, 6.29); ctx.fill()
+            color_ball(ctx, x + dx * u, y + (dy - 6) * u, 9 * u, col, 0.6)
+    elif kind == "CÂBLE":
+        ctx.move_to(x - 30 * u, y - 30 * u); ctx.curve_to(x + 40 * u, y - 20 * u, x - 40 * u, y + 5 * u, x + 20 * u, y + 12 * u)
+        ctx.set_source_rgb(*CYAN); ctx.set_line_width(5 * u); ctx.stroke()
+        ctx.save(); ctx.translate(x + 20 * u, y + 20 * u); ctx.scale(0.22 * u, 0.22 * u)
+        GM.Chemin.chest(None, ctx, 0, 0, 0.0, 0.0); ctx.restore()
+    else:
+        for i, col in enumerate([BLUE, RED, GREEN, YELLOW]):
+            xx = x + (-16 if i % 2 == 0 else 16) * u; yy = y - 8 * u + (-15 if i < 2 else 15) * u
+            rounded(ctx, xx - 13 * u, yy - 13 * u, 26 * u, 26 * u, 5 * u)
+            k = 1.0 if i == 1 else 0.45
+            ctx.set_source_rgb(col[0] * k, col[1] * k, col[2] * k); ctx.fill()
+    manga_text(ctx, kind, x, y + 38 * u, 15 * u, fill=WHITE, shadow=BLACK)
+
+GAMES5 = ["GOBELETS", "INTRUS", "COMPTE", "CÂBLE", "MÉMOIRE"]
 
 # ---------------------------------------------------------------- couverture
 def couverture(out, w, h, safe_w, canvas_h=None):
@@ -101,27 +146,29 @@ def couverture(out, w, h, safe_w, canvas_h=None):
     ctx.translate(0, (H_ - h) / 2)
     cx, cy = w / 2, h / 2
     speed_lines(ctx, cx, cy, 0.3, 0.35, WHITE, 70, 7)
-    # heros a gauche (decor, peut etre rogne sur mobile)
-    ph = h * 0.5; pw = ph * 1.55
-    hero_panel(ctx, cx - safe_w * 0.40 - pw / 2, cy - ph / 2, pw, ph, 0.0, look=(0.5, 0.2))
-    # gobelets a droite
-    sc = h / 900
-    ctx.save(); ctx.translate(cx + safe_w * 0.40, cy + h * 0.12); ctx.scale(sc, sc)
-    ellipse(ctx, 0, 30, 380, 120)
-    ctx.set_source_rgba(0.04, 0.05, 0.12, 0.95); ctx.fill_preserve(); glow_stroke(ctx, BLUE, 4, 1, 3)
-    ball(ctx, -80, 110, 26)
-    for x in (-240, 0, 240):
-        cup(ctx, x, 20, 1.0)
-        manga_text(ctx, "?", x, -290, 110, fill=YELLOW, shadow=RED)
+    # heros a gauche, gros point d'interrogation a droite (decor)
+    ph = h * 0.36; pw = ph * 1.55
+    hero_panel(ctx, cx - safe_w * 0.40 - pw / 2, cy - h * 0.40, pw, ph, 0.0, look=(0.6, 0.1))
+    qx = cx + safe_w * 0.42
+    bolts(ctx, [(qx - h * 0.3, cy - h * 0.35, qx + h * 0.3, cy + h * 0.3)], 4, max(3, h / 200))
+    ctx.save(); ctx.translate(qx, cy - h * 0.2)
+    n = 18; r = h * 0.19
+    ctx.move_to(r, 0)
+    for k in range(1, 2 * n + 1):
+        a = k * math.pi / n; rr = r if k % 2 == 0 else r * 0.68
+        ctx.line_to(math.cos(a) * rr, math.sin(a) * rr)
+    ctx.close_path(); ctx.set_source_rgb(*YELLOW); ctx.fill_preserve()
+    ctx.set_source_rgb(*BLACK); ctx.set_line_width(h * 0.01); ctx.stroke()
     ctx.restore()
-    # bloc central
-    bolts(ctx, [(cx - safe_w * 0.4, cy - h * 0.4, cx + safe_w * 0.4, cy - h * 0.25)], 9, max(3, h / 200))
-    wordmark(ctx, cx, cy - h * 0.12, h * 0.30)
-    manga_text(ctx, "SUIS LA BALLE ROUGE.", cx, cy + h * 0.18, fit_size(ctx, "SUIS LA BALLE ROUGE.", h * 0.11, safe_w * 0.85),
-               grad=(WHITE, CYAN), shadow=BLUE, rot=-0.02)
-    manga_text(ctx, "UN NOUVEAU DÉFI CHAQUE JOUR !", cx, cy + h * 0.32,
-               fit_size(ctx, "UN NOUVEAU DÉFI CHAQUE JOUR !", h * 0.085, safe_w * 0.85),
-               grad=((1, 0.6, 0.6), RED), shadow=BLACK, rot=-0.02)
+    manga_text(ctx, "?", qx, cy - h * 0.21, h * 0.22, fill=WHITE, shadow=RED, rot=0.08)
+    # bloc central : logo, slogan, 5 jeux
+    wordmark(ctx, cx, cy - h * 0.30, h * 0.22)
+    sl = "5 JEUX. 1 CERVEAU. UN DÉFI PAR JOUR !"
+    manga_text(ctx, sl, cx, cy - h * 0.04, fit_size(ctx, sl, h * 0.085, safe_w * 0.62),
+               grad=(WHITE, CYAN), shadow=RED, rot=-0.02)
+    z = h * 0.27; gap = z * 1.12
+    for i, kind in enumerate(GAMES5):
+        game_tile(ctx, cx + (i - 2) * gap, cy + h * 0.27, z, kind)
     s.write_to_png(out)
 
 # ---------------------------------------------------------------- miniature du 1er reel
