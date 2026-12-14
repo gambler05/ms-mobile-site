@@ -206,6 +206,44 @@ def miniature(out, num=1, diff="FACILE"):
     wordmark(ctx, 540, 200, 90)
     s.write_to_png(out)
 
+def miniature_solution(out, num=1, slot=2, label="3 — DROITE"):
+    """Miniature de la video solution d'un episode gobelets : le bon gobelet est souleve."""
+    w, h = 1080, 1920
+    s, ctx = new(w, h)
+    bg(ctx, w, h, 13)
+    speed_lines(ctx, w / 2, 960, 0.7, 0.75, WHITE, 90, 3)
+    wordmark(ctx, 540, 200, 90)
+    manga_text(ctx, "SOLUTION", w / 2, 400, 170, grad=((1, 0.6, 0.6), RED), shadow=BLUE, rot=-0.05)
+    manga_text(ctx, f"DU DÉFI #{num}", w / 2, 560, 110, grad=(WHITE, CYAN), shadow=RED, rot=-0.05)
+    manga_text(ctx, "TU AVAIS TROUVÉ ?", w / 2, 690, 80, fill=YELLOW, shadow=BLACK, rot=-0.03)
+    # gobelets : le bon est souleve, la balle apparait
+    ellipse(ctx, 540, 1400, 520, 170)
+    ctx.set_source_rgba(0.04, 0.05, 0.12, 0.95); ctx.fill_preserve(); glow_stroke(ctx, BLUE, 4, 1, 3)
+    xs = (300, 540, 780)
+    radial_glow(ctx, xs[slot], 1370, 260, YELLOW, 0.45)
+    ball(ctx, xs[slot], 1382, 30, 1.6)
+    for i, x in enumerate(xs):
+        cup(ctx, x, 1400, 1.0, 150 if i == slot else 0.0)
+    # eclat + reponse
+    x = xs[slot]
+    ctx.save(); ctx.translate(540, 860)
+    n, r = 18, 290
+    ctx.move_to(r, 0)
+    for k in range(1, 2 * n + 1):
+        a = k * math.pi / n; rr = r if k % 2 == 0 else r * 0.7
+        ctx.line_to(math.cos(a) * rr * 1.15, math.sin(a) * rr * 0.5)
+    ctx.close_path(); ctx.set_source_rgb(*YELLOW); ctx.fill_preserve()
+    ctx.set_source_rgb(*BLACK); ctx.set_line_width(8); ctx.stroke()
+    ctx.restore()
+    manga_text(ctx, label + " !", 540, 860, fit_size(ctx, label + " !", 120, 640), grad=((1, 0.6, 0.6), RED), shadow=BLUE, rot=-0.05)
+    # fleche vers la balle
+    ctx.save(); ctx.translate(x - 48, 1382)
+    ctx.move_to(0, 0); ctx.line_to(-50, -32); ctx.line_to(-50, -12); ctx.line_to(-110, -12)
+    ctx.line_to(-110, 12); ctx.line_to(-50, 12); ctx.line_to(-50, 32); ctx.close_path()
+    ctx.set_source_rgb(1, 1, 1); ctx.fill_preserve(); ctx.set_source_rgb(0, 0, 0); ctx.set_line_width(6); ctx.stroke()
+    ctx.restore()
+    s.write_to_png(out)
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "branding")
     os.makedirs(out, exist_ok=True)
@@ -213,4 +251,5 @@ if __name__ == "__main__":
     couverture(os.path.join(out, "couverture_facebook_1640x624.png"), 1640, 624, 1230)
     couverture(os.path.join(out, "banniere_youtube_2560x1440.png"), 2560, 423, 1546, canvas_h=1440)
     miniature(os.path.join(out, "miniature_defi_01.png"))
+    miniature_solution(os.path.join(out, "miniature_solution_01.png"))
     print("OK ->", out)
