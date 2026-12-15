@@ -1959,16 +1959,20 @@ Object.assign(SCENES, {
 
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
+  // Zones sûres Reels (Instagram / Facebook / TikTok) : textes entre 14 % et 68 % de la hauteur,
+  // marge de 9 % à gauche et 13 % à droite (colonne des boutons).
   return {
     bug:   {x:W/2, y:H*0.068, h:H*0.078},
-    label: {y:H*0.142},
-    scene: {x:W/2, y:H*0.36, r:W*0.29},
-    title: {x:W*0.06, y:H*0.53, w:W*0.88, h:H*0.125, maxSize:W*0.1},
-    sub:   {x:W*0.07, y:H*0.648, w:W*0.86, h:H*0.135, maxSize:W*0.056},
-    hook:  {x:W*0.08, y:H*0.3, w:W*0.84, h:H*0.34, maxSize:W*0.15},
-    outLogo: {x:W/2, y:H*0.33, h:H*0.34},
-    outText: {x:W*0.07, y:H*0.535, w:W*0.86, h:H*0.15, maxSize:W*0.085},
-    outSub:  {x:W*0.07, y:H*0.68, w:W*0.86, h:H*0.08, maxSize:W*0.058},
+    label: {y:H*0.148},
+    scene: {x:W/2, y:H*0.315, r:W*0.25},
+    title: {x:W*0.09, y:H*0.462, w:W*0.78, h:H*0.11, maxSize:W*0.088},
+    sub:   {x:W*0.09, y:H*0.566, w:W*0.78, h:H*0.095, maxSize:W*0.048},
+    hook:  {x:W*0.09, y:H*0.26, w:W*0.78, h:H*0.34, maxSize:W*0.13},
+    hookS: {x:W*0.09, y:H*0.455, w:W*0.78, h:H*0.19, maxSize:W*0.1},
+    dots:  {y:H*0.668}, arrow: {y:H*0.665},
+    outLogo: {x:W/2, y:H*0.29, h:H*0.29},
+    outText: {x:W*0.09, y:H*0.455, w:W*0.78, h:H*0.13, maxSize:W*0.078},
+    outSub:  {x:W*0.09, y:H*0.59, w:W*0.78, h:H*0.065, maxSize:W*0.05},
   };
 }
 
@@ -2008,13 +2012,13 @@ function render(t){
     const hs = CFG.accrocheScene && SCENES[CFG.accrocheScene];
     if (hs){ const S = Lo.scene, va = eOut(lin(t, 0, 0.3)) * (1 - eIn(lin(t, HOOK - 0.4, HOOK)));
       ctx.save(); ctx.globalAlpha = va; ctx.translate(S.x, S.y - H*0.03); ctx.scale(S.r/100, S.r/100); hs(t, HOOK); ctx.restore(); }
-    const X = hs ? {x:W*0.07, y:H*0.52, w:W*0.86, h:H*0.22, maxSize:W*0.12} : Lo.hook;
+    const X = hs ? Lo.hookS : Lo.hook;
     kinetic({text:CFG.accroche, x:X.x, y:X.y, w:X.w, h:X.h, align:'center', lt:t, d:HOOK, delay:0.35,
       style:'mots', accent:CFG.accrocheAccent, maxSize:X.maxSize, maxLines:4});
     if (!hs) shockwave(t, 0.5, W/2, H*0.47, 0.25);
     // flèche « à suivre » qui rebondit
     const ka = lin(t, 1.6, 2.0) * (1 - lin(t, HOOK - 0.5, HOOK));
-    if (ka > 0){ ctx.save(); ctx.globalAlpha = ka; ctx.translate(W/2, H*(hs ? 0.775 : 0.72) + Math.abs(Math.sin(t*5))*12*U);
+    if (ka > 0){ ctx.save(); ctx.globalAlpha = ka; ctx.translate(W/2, Lo.arrow.y + Math.abs(Math.sin(t*5))*12*U);
       ctx.strokeStyle = BLEU2; ctx.lineWidth = 8*U; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(-26*U,-12*U); ctx.lineTo(0,12*U); ctx.lineTo(26*U,-12*U); ctx.stroke(); ctx.restore(); }
   }
@@ -2052,7 +2056,7 @@ function render(t){
       style:'reveal', maxSize:Su.maxSize, weight:500, maxLines:3, bar:false, color:'#dfe6f3'});
     // points de progression
     ctx.save(); ctx.globalAlpha = eOut(lin(lt,0.2,0.6)) * (1 - kout);
-    const n = cards.length, gap = 30*U, x0 = W/2 - (n-1)*gap/2, py = H*0.8;
+    const n = cards.length, gap = 30*U, x0 = W/2 - (n-1)*gap/2, py = Lo.dots.y;
     for (let j=0;j<n;j++){ ctx.fillStyle = j === i ? BLEU2 : 'rgba(255,255,255,0.25)';
       ctx.beginPath(); ctx.roundRect(x0 + j*gap - (j===i?16:5)*U, py - 5*U, (j===i?32:10)*U, 10*U, 5*U); ctx.fill(); }
     ctx.restore();
