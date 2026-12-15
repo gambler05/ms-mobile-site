@@ -2022,6 +2022,123 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « photos floues » ───────────────────────────────────────────────
+function photoScene(x, y, w, h, o){ // o: {blur, dx, dy, fog, dark, streak, lt}
+  ctx.save(); ctx.translate(x, y);
+  ctx.beginPath(); ctx.roundRect(-w/2, -h/2, w, h, 12); ctx.save(); ctx.clip();
+  const draw = (ox, oy, al) => { ctx.save(); ctx.globalAlpha *= al; ctx.translate(ox, oy);
+    const g = ctx.createLinearGradient(0, -h/2, 0, h/2); g.addColorStop(0, '#6fa3ff'); g.addColorStop(1, '#1d3c80'); ctx.fillStyle = g; ctx.fillRect(-w/2 - 10, -h/2 - 10, w + 20, h + 20);
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(w*0.22, -h*0.2, h*0.13, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0d1f45'; ctx.beginPath(); ctx.moveTo(-w/2 - 10, h/2 + 10); ctx.lineTo(-w*0.18, -h*0.05); ctx.lineTo(w*0.05, h*0.2); ctx.lineTo(w*0.25, h*0.02); ctx.lineTo(w/2 + 10, h/2 + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e8f0ff'; ctx.beginPath(); ctx.moveTo(-w*0.18, -h*0.05); ctx.lineTo(-w*0.24, h*0.04); ctx.lineTo(-w*0.12, h*0.03); ctx.closePath(); ctx.fill();
+    ctx.restore(); };
+  const b = o.blur || 0; if (b > 0.2) ctx.filter = `blur(${(b*U*ctx.getTransform().a/U).toFixed(2)}px)`;
+  draw(0, 0, 1); if (o.dx || o.dy){ draw(o.dx || 0, o.dy || 0, 0.5); }
+  ctx.filter = 'none';
+  if (o.fog){ ctx.fillStyle = `rgba(225,235,250,${0.55*o.fog})`; ctx.fillRect(-w/2, -h/2, w, h);
+    const R = rng(31); for (let i=0;i<14;i++){ ctx.fillStyle = `rgba(255,255,255,${0.6*o.fog})`; ctx.beginPath(); ctx.arc(-w/2 + R()*w, -h/2 + R()*h, 2 + R()*5, 0, TAU); ctx.fill(); } }
+  if (o.dark){ ctx.fillStyle = '#05070d'; ctx.beginPath(); ctx.ellipse(-w/2 - 10 + o.dark*0, h/2 + 10, w*0.55*o.dark, h*0.6*o.dark, 0, 0, TAU); ctx.fill(); }
+  if (o.streak){ ctx.strokeStyle = `rgba(255,255,255,${0.7*o.streak})`; ctx.lineWidth = 2; for (let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(-w/2, -h/2 + i*h/4 + 6); ctx.lineTo(w/2, -h/2 + i*h/4 - 10); ctx.stroke(); } }
+  ctx.restore();
+  // coins de visée
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 3; ctx.lineCap = 'round'; const c = 14, fw = w/2 - 8, fh = h/2 - 8;
+  for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){ ctx.beginPath(); ctx.moveTo(sx*fw, sy*(fh - c)); ctx.lineTo(sx*fw, sy*fh); ctx.lineTo(sx*(fw - c), sy*fh); ctx.stroke(); }
+  ctx.restore(); }
+function lens(x, y, r, shine){ ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#1b2336'; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill(); ctx.strokeStyle = '#c9d4ea'; ctx.lineWidth = r*0.12; ctx.stroke();
+  const g = ctx.createRadialGradient(-r*0.2,-r*0.2,1,0,0,r*0.75); g.addColorStop(0, '#3a5ea8'); g.addColorStop(1, '#04060c');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,r*0.72,0,TAU); ctx.fill();
+  ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.4*(shine||0)})`; ctx.beginPath(); ctx.ellipse(-r*0.25,-r*0.28,r*0.16,r*0.09,-0.6,0,TAU); ctx.fill();
+  ctx.restore(); }
+function camModule(x, y, s){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.fillStyle = '#0e1424'; ctx.strokeStyle = 'rgba(200,215,240,0.7)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-70,-70,140,140,32); ctx.fill(); ctx.stroke();
+  ctx.restore(); }
+
+Object.assign(SCENES, {
+  // Accroche : la photo n'arrive pas à faire la mise au point
+  flou(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); ctx.restore();
+    const b = 6 + 3*Math.sin(lt*3);
+    ctx.save(); ctx.scale(0.9, 0.9); photoScene(0, 0, 88, 176, {blur: b}); ctx.restore();
+    // carré de mise au point qui cherche
+    const fx = Math.sin(lt*2.3)*18, fy = Math.cos(lt*1.7)*30, fs = 1 + 0.15*Math.sin(lt*9);
+    ctx.save(); ctx.translate(fx, fy); ctx.scale(fs, fs); ctx.strokeStyle = '#ffd84a'; ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5; ctx.strokeRect(-16,-16,32,32); ctx.restore();
+    const q = eBack(lin(lt, 1.0, 1.4)); if (q > 0){ ctx.save(); ctx.translate(-82, -50); ctx.scale(q, q); ctx.font = `900 64px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; ctx.fillText('?', 0, 0); ctx.restore(); }
+    warn(76, 60, 0.7, eBack(lin(lt, 1.5, 1.9)));
+  },
+  // 1. Objectif sale : trace de doigt, chiffon, objectif qui brille
+  objectif_sale(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    camModule(0, -4, 1); lens(-26, -30, 26, 0); lens(28, 22, 26, lin(lt, 2.2, 2.5));
+    const clean = lin(lt, 0.8, 2.2);
+    // trace de doigt sur l'objectif
+    ctx.save(); ctx.translate(28, 22); ctx.globalAlpha *= 1 - clean; ctx.strokeStyle = 'rgba(210,220,240,0.8)'; ctx.lineWidth = 1.6;
+    for (let i=0;i<7;i++){ ctx.beginPath(); ctx.ellipse(2, 2, 4 + i*3, 3 + i*2.6, 0.4, 0.3, TAU - 0.6); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(200,210,230,0.35)'; ctx.beginPath(); ctx.arc(0,0,22,0,TAU); ctx.fill(); ctx.restore();
+    // chiffon qui frotte en cercles
+    if (lt > 0.6 && lt < 2.5){ const a = Math.min(1, (lt - 0.6)*4) * (1 - lin(lt, 2.2, 2.5)), an = lt*9;
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(28 + Math.cos(an)*10 + 26, 22 + Math.sin(an)*10 + 26); ctx.rotate(0.3);
+      ctx.fillStyle = 'rgba(160,195,255,0.95)'; ctx.beginPath(); ctx.roundRect(-30,-30,60,60,10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1; for (let k=-24;k<=24;k+=6){ ctx.beginPath(); ctx.moveTo(k,-28); ctx.lineTo(k,28); ctx.stroke(); } ctx.restore(); }
+    for (let i=0;i<3;i++) sparkle([46, 10, 56][i], [4, 40, 40][i], 0.8, lt > 2.3 ? (0.5 + 0.5*Math.sin(lt*5 + i*2))*lin(lt, 2.3, 2.6) : 0);
+    okBadge(86, -70, 0.75, eBack(lin(lt, 2.5, 2.9)));
+  },
+  // 2. La coque cache l'objectif : coin noir sur la photo, la coque est remise en place
+  coque(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = eIO(lin(lt, 1.8, 2.4));
+    ctx.save(); ctx.scale(0.9, 0.9); phoneBody(); photoScene(0, 0, 88, 176, {dark: 1 - fix}); ctx.restore();
+    // bord de coque mal placé
+    ctx.save(); ctx.translate(-46 - 30*fix, 70 + 30*fix); ctx.globalAlpha *= 1 - fix; ctx.fillStyle = 'rgba(111,163,255,0.9)'; ctx.beginPath(); ctx.roundRect(-22,-22,44,44,12); ctx.fill(); ctx.restore();
+    if (lt > 0.6 && fix < 1){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.6, 0.9)*(1 - fix); ctx.strokeStyle = BLEU2; ctx.lineWidth = 3; ctx.setLineDash([5,5]); ctx.lineDashOffset = -lt*20;
+      ctx.beginPath(); ctx.arc(-34, 64, 36 + 4*Math.sin(lt*5), 0, TAU); ctx.stroke(); ctx.restore(); }
+    okBadge(80, -66, 0.75, eBack(lin(lt, 2.4, 2.8)));
+  },
+  // 3. Vitre de l'objectif fissurée → remplacée en boutique
+  lentille(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.2, 2.6);
+    camModule(-36, -6, 0.9);
+    ctx.save(); ctx.translate(-36, -6); lens(0, 0, 44, fix);
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= 1 - fix; ctx.beginPath(); ctx.arc(0,0,40,0,TAU); ctx.clip(); ctx.scale(0.55, 0.55); crack(eOut(lin(lt, 0.2, 1.0)), 10, -8, 2.4); ctx.restore(); }
+    ctx.restore();
+    ctx.save(); ctx.translate(66, 6); ctx.scale(0.62, 0.62); phoneBody(); photoScene(0, 0, 88, 176, {streak: 1 - fix, blur: 4*(1 - fix)}); ctx.restore();
+    if (fix > 0) ring(30 + 70*lin(lt, 2.2, 2.9), lin(lt, 2.2, 2.9), 5, 'rgba(160,195,255,A)');
+    okBadge(-80, 66, 0.75, eBack(lin(lt, 2.5, 2.9)));
+  },
+  // 4. Stabilisateur abîmé : l'image tremble et se dédouble
+  stabilisateur(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.4, 2.8), j = (1 - fix);
+    const jx = j*(Math.sin(lt*47)*5 + Math.sin(lt*23)*3), jy = j*Math.cos(lt*39)*4;
+    ctx.save(); ctx.translate(-20, 4); ctx.scale(0.9, 0.9); phoneBody(); photoScene(jx, jy, 88, 176, {dx: 6*j, dy: -4*j}); ctx.restore();
+    // ondes de vibration
+    if (j > 0) for (let i=0;i<3;i++){ const q = ((lt*1.6 + i/3) % 1); ctx.save(); ctx.globalAlpha *= (1 - q)*j; ctx.strokeStyle = WHITE; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(-20, 4, 100 + q*30, -0.5, 0.5); ctx.stroke(); ctx.beginPath(); ctx.arc(-20, 4, 100 + q*30, Math.PI - 0.5, Math.PI + 0.5); ctx.stroke(); ctx.restore(); }
+    // « clic clic »
+    if (j > 0 && lt > 0.5){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.5, 0.8)*j; ctx.font = `900 18px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = BLEU2;
+      ctx.fillText('clic', 78 + Math.sin(lt*20)*2, -40); ctx.fillText('clic', 92 + Math.sin(lt*22)*2, -14); ctx.restore(); }
+    warn(84, 50, 0.65, eBack(lin(lt, 1.0, 1.4)) * (1 - fix));
+    okBadge(84, 50, 0.75, eBack(lin(lt, 2.6, 3.0)));
+  },
+  // 5. Buée dans l'objectif : loupe de diagnostic puis image nette
+  buee(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.3, 2.9);
+    ctx.save(); ctx.translate(-20, 4); ctx.scale(0.9, 0.9); phoneBody(); photoScene(0, 0, 88, 176, {fog: 1 - fix, blur: 3*(1 - fix)}); ctx.restore();
+    // gouttes qui coulent
+    if (fix < 1) for (let i=0;i<4;i++){ const q = ((lt*0.35 + i/4) % 1); drop(-50 + i*20, -60 + q*120, 0.25, (1 - fix)*Math.sin(q*Math.PI)); }
+    // loupe de diagnostic
+    const mv = eIO(lin(lt, 0.8, 2.2)); if (lt > 0.6 && fix < 1){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.6, 0.9)*(1 - fix);
+      ctx.translate(mix(90, -10, mv), mix(-60, -10, mv)); ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0,0,26,0,TAU); ctx.stroke();
+      ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(19,19); ctx.lineTo(38,38); ctx.stroke(); ctx.restore(); }
+    for (let i=0;i<3;i++) sparkle([70, -80, 80][i], [-60, -60, 40][i], 0.9, lt > 2.9 ? (0.5 + 0.5*Math.sin(lt*4 + i*2))*lin(lt, 2.9, 3.3) : 0);
+    okBadge(80, 56, 0.75, eBack(lin(lt, 2.9, 3.3)));
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   // Zones sûres Reels (Instagram / Facebook / TikTok) : textes entre 14 % et 68 % de la hauteur,

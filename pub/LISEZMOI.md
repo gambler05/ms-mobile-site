@@ -51,3 +51,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | Votre téléphone ne charge plus ? 5 causes | `charge-textes.js` | `videos/ms-mobile-charge-reel.mp4` |
 | Téléphone d’occasion ? 5 pièges à éviter | `occasion-textes.js` | `videos/ms-mobile-occasion-reel.mp4` |
 | Un téléphone à offrir pour Noël ? 5 conseils | `noel-textes.js` | `videos/ms-mobile-noel-reel.mp4` |
+| Vos photos sont floues ? 5 causes | `photo-textes.js` | `videos/ms-mobile-photo-reel.mp4` |
