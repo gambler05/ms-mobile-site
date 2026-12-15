@@ -2139,6 +2139,120 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « problème de son » ─────────────────────────────────────────────
+function waves(x, y, s, amp, lt, dist, dir){ // ondes sonores vers la droite (dir=1) ou la gauche (-1)
+  ctx.save(); ctx.translate(x, y); ctx.scale(s*(dir||1), s); ctx.lineCap = 'round';
+  for (let i=0;i<3;i++){ const q = ((lt*1.3 + i/3) % 1), r = 18 + q*46, a = (1 - q)*amp;
+    if (a <= 0.02) continue; ctx.strokeStyle = `rgba(160,195,255,${a})`; ctx.lineWidth = 5;
+    ctx.beginPath(); for (let k=0;k<=20;k++){ const an = -0.7 + 1.4*k/20, rr = r + (dist ? Math.sin(k*2.7 + lt*30)*dist*6 : 0);
+      const px = Math.cos(an)*rr, py = Math.sin(an)*rr; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); }
+  ctx.restore(); }
+function speakerIcon(x, y, s, muted){ ctx.save(); ctx.translate(x,y); ctx.scale(s,s); ctx.fillStyle = WHITE;
+  ctx.beginPath(); ctx.moveTo(-22,-10); ctx.lineTo(-10,-10); ctx.lineTo(6,-24); ctx.lineTo(6,24); ctx.lineTo(-10,10); ctx.lineTo(-22,10); ctx.closePath(); ctx.fill();
+  if (muted){ ctx.strokeStyle = WHITE; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(16,-12); ctx.lineTo(36,12); ctx.moveTo(36,-12); ctx.lineTo(16,12); ctx.stroke(); }
+  ctx.restore(); }
+function bell(x, y, s, swing){ ctx.save(); ctx.translate(x,y); ctx.rotate(swing||0); ctx.scale(s,s); ctx.fillStyle = WHITE;
+  ctx.beginPath(); ctx.moveTo(-22,14); ctx.quadraticCurveTo(-20,-22,0,-24); ctx.quadraticCurveTo(20,-22,22,14); ctx.lineTo(28,20); ctx.lineTo(-28,20); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(0,26,6,0,TAU); ctx.fill(); ctx.beginPath(); ctx.arc(0,-26,4,0,TAU); ctx.fill(); ctx.restore(); }
+
+Object.assign(SCENES, {
+  // Accroche : téléphone muet, haut-parleur barré
+  muet(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.translate(-30, 6); ctx.scale(0.8, 0.8); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    const m = lt > 0.9; speakerIcon(-4, -10, 1.2, m); ctx.restore();
+    waves(14, -2, 1, m ? Math.max(0, 1 - (lt - 0.9)*2) : 1, lt, 0, 1);
+    const q = eBack(lin(lt, 1.2, 1.6)); if (q > 0){ ctx.save(); ctx.translate(78, -50); ctx.scale(q, q); ctx.font = `900 64px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; ctx.fillText('?', 0, 0); ctx.restore(); }
+  },
+  // 1. Mode silencieux : le bouton latéral bascule, la cloche sonne
+  silencieux(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const on = eIO(lin(lt, 1.0, 1.3));
+    ctx.save(); ctx.translate(-20, 4); ctx.scale(0.88, 0.88);
+    // bouton latéral
+    ctx.fillStyle = '#d8e2f5'; ctx.beginPath(); ctx.roundRect(-58, -70, 10, 26, 3); ctx.fill();
+    ctx.fillStyle = on > 0.5 ? BLEU2 : '#ff9a3c'; ctx.fillStyle = on > 0.5 ? BLEU2 : WHITE; ctx.beginPath(); ctx.roundRect(-62, mix(-52, -68, on), 6, 10, 2); ctx.fill();
+    phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    const sw = on > 0 ? Math.sin(lt*18)*0.35*on*Math.max(0.3, 1 - (lt - 1.3)*0.3) : 0;
+    bell(0, -6, 1.1, sw);
+    if (on < 1){ ctx.save(); ctx.globalAlpha *= 1 - on; ctx.strokeStyle = WHITE; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-30,-36); ctx.lineTo(30,28); ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+    if (on > 0){ waves(30, -10, 0.9, on, lt, 0, 1); waves(-70, -10, 0.9, on, lt + 0.3, 0, -1); }
+    // doigt qui bascule le bouton
+    if (lt < 1.5){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.3, 0.6)*(1 - lin(lt, 1.3, 1.5)); ctx.translate(-92, mix(-26, -40, on)); ctx.rotate(1.3);
+      ctx.fillStyle = 'rgba(230,236,248,0.95)'; ctx.beginPath(); ctx.roundRect(-11, 0, 22, 70, 11); ctx.fill(); ctx.restore(); }
+    okBadge(84, -66, 0.75, eBack(lin(lt, 1.8, 2.2)));
+  },
+  // 2. Grille encrassée : poussière dans les trous, son étouffé → nettoyage pro
+  grille(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const clean = lin(lt, 1.4, 2.4);
+    ctx.save(); ctx.translate(0, -20);
+    ctx.fillStyle = '#c9d4ea'; ctx.beginPath(); ctx.roundRect(-110,-36,220,72,34); ctx.fill();
+    ctx.fillStyle = '#05070d'; ctx.beginPath(); ctx.roundRect(-30,-10,60,20,10); ctx.fill();
+    for (let side of [-1, 1]) for (let i=0;i<6;i++){ const hx = side*(48 + i*10); ctx.fillStyle = '#05070d'; ctx.beginPath(); ctx.arc(hx, 0, 3.6, 0, TAU); ctx.fill();
+      const R = rng(i*7 + (side > 0 ? 3 : 0)), e = clamp(clean*1.5 - R()*0.5);
+      if (e < 1){ ctx.fillStyle = `rgba(150,160,180,${1 - e})`; ctx.beginPath(); ctx.arc(hx + e*20*side, -e*30, 3.4 + R()*2, 0, TAU); ctx.fill(); } }
+    ctx.restore();
+    // ondes étouffées puis fortes
+    waves(0, 30, 1, mix(0.25, 1, clean), lt, 0, 1); ctx.save(); ctx.translate(0, 30); ctx.rotate(Math.PI/2); waves(0, 0, 1, mix(0.25, 1, clean), lt, 0, 1); ctx.restore();
+    if (clean > 0 && clean < 1){ ctx.save(); ctx.translate(mix(-90, 90, clean), -50 + Math.sin(lt*20)*4); ctx.rotate(0.3);
+      ctx.fillStyle = BLEU2; ctx.beginPath(); ctx.roundRect(-6,-70,12,56,5); ctx.fill(); ctx.fillStyle = WHITE; for (let k=-3;k<=3;k++) ctx.fillRect(k*3 - 1, -14, 2, 22); ctx.restore(); }
+    okBadge(92, 60, 0.75, eBack(lin(lt, 2.5, 2.9)));
+  },
+  // 3. Haut-parleur abîmé : membrane fendue, son qui grésille → remplacé
+  hp_abime(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.1, 2.5), pul = 1 + 0.04*Math.sin(lt*24);
+    ctx.save(); ctx.translate(-34, 0); ctx.scale(pul, pul);
+    ctx.fillStyle = '#1b2336'; ctx.beginPath(); ctx.arc(0,0,62,0,TAU); ctx.fill(); ctx.strokeStyle = '#c9d4ea'; ctx.lineWidth = 6; ctx.stroke();
+    for (let i=1;i<=3;i++){ ctx.strokeStyle = `rgba(160,195,255,${0.25 + i*0.12})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0,0,i*15,0,TAU); ctx.stroke(); }
+    ctx.fillStyle = fix > 0.5 ? BLEU2 : '#59627a'; ctx.beginPath(); ctx.arc(0,0,12,0,TAU); ctx.fill();
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= 1 - fix; ctx.beginPath(); ctx.arc(0,0,58,0,TAU); ctx.clip(); ctx.scale(0.8, 0.8); crack(1, 14, -10, 2.4); ctx.restore(); }
+    ctx.restore();
+    waves(36, 0, 1.1, 1, lt, 1 - fix, 1);
+    if (fix > 0) ring(40 + 80*lin(lt, 2.1, 2.8), lin(lt, 2.1, 2.8), 5, 'rgba(160,195,255,A)');
+    warn(70, -62, 0.6, eBack(lin(lt, 0.6, 1.0))*(1 - fix));
+    okBadge(70, -62, 0.75, eBack(lin(lt, 2.4, 2.8)));
+  },
+  // 4. Micro : on ne vous entend pas → micro réparé
+  micro(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.0, 2.4);
+    ctx.save(); ctx.translate(-40, 8); ctx.scale(0.78, 0.78); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(0,-30,22,0,TAU); ctx.fill(); ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0,-35,7,0,TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(0,-17,11,6,0,Math.PI,TAU); ctx.fill();
+    ctx.font = `700 11px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.fillText('00:0' + (Math.floor(lt) % 10), 0, 6);
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-8, 60, 16, 26, 8); ctx.fill(); // micro
+    ctx.restore();
+    // la voix part du micro… bloquée puis passe
+    const pts = [[-40, 70], [10, 70], [60, 30]];
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= 1 - fix; waves(-34, 66, 0.6, 0.8, lt, 0.4, 1); forbid(10, 66, 18, eBack(lin(lt, 0.6, 1.0))); ctx.restore(); }
+    else waves(-34, 66, 0.8, 1, lt, 0, 1);
+    // bulle de l'interlocuteur
+    const b = eBack(lin(lt, 0.9, 1.3)); if (b > 0){ ctx.save(); ctx.translate(66, -48); ctx.scale(b, b);
+      ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-46,-24,92,48,14); ctx.fill(); ctx.beginPath(); ctx.moveTo(-20,22); ctx.lineTo(-32,38); ctx.lineTo(-6,22); ctx.closePath(); ctx.fill();
+      ctx.font = `900 ${fix > 0.5 ? 26 : 22}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = BLEU; ctx.fillText(fix > 0.5 ? 'OK ✓' : 'Allô ?', 0, 1); ctx.restore(); }
+    for (let i=0;i<pts.length && false;i++);
+  },
+  // 5. Écouteur interne : on entend mal pendant les appels → remplacé
+  ecouteur(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.0, 2.4);
+    ctx.save(); ctx.translate(14, 18); ctx.rotate(-0.25); ctx.scale(0.8, 0.8); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.fillStyle = fix > 0.5 ? BLEU2 : '#59627a'; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20*fix; ctx.beginPath(); ctx.roundRect(-18, -96, 36, 6, 3); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.restore();
+    // oreille stylisée
+    ctx.save(); ctx.translate(-86, -48); ctx.strokeStyle = WHITE; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, 0, 22, -2.6, 1.8); ctx.stroke(); ctx.beginPath(); ctx.arc(2, 2, 10, -2.4, 1.2); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(-26, -58); ctx.rotate(Math.PI); waves(0, 0, 0.6, mix(0.2, 1, fix), lt, 0, 1); ctx.restore();
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= 1 - fix; ctx.font = `800 14px ${FONT}`; ctx.fillStyle = BLEU2; ctx.textAlign = 'center';
+      ctx.fillText('… ?', -84 + Math.sin(lt*3)*3, -4); ctx.restore(); }
+    if (fix > 0) ring(30 + 70*lin(lt, 2.0, 2.7), lin(lt, 2.0, 2.7), 5, 'rgba(160,195,255,A)');
+    okBadge(80, 58, 0.75, eBack(lin(lt, 2.3, 2.7)));
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   // Zones sûres Reels (Instagram / Facebook / TikTok) : textes entre 14 % et 68 % de la hauteur,

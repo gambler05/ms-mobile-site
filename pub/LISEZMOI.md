@@ -52,3 +52,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | Téléphone d’occasion ? 5 pièges à éviter | `occasion-textes.js` | `videos/ms-mobile-occasion-reel.mp4` |
 | Un téléphone à offrir pour Noël ? 5 conseils | `noel-textes.js` | `videos/ms-mobile-noel-reel.mp4` |
 | Vos photos sont floues ? 5 causes | `photo-textes.js` | `videos/ms-mobile-photo-reel.mp4` |
+| Plus de son sur votre téléphone ? 5 causes | `son-textes.js` | `videos/ms-mobile-son-reel.mp4` |
