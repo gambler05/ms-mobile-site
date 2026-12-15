@@ -1687,7 +1687,7 @@ Object.assign(SCENES, {
   verre(lt){
     glowDisc(170, 0.45); orbit(lt, 0.7);
     ctx.save(); ctx.translate(-16, 8); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#4a82ea', '#122a63');
-    const d = eOut(lin(lt, 0.4, 1.4)), sx = mix(60, 0, d), sy = mix(-170, 0, d), sc = mix(1.25, 1, d);
+    const d = eOut(lin(lt, 0.4, 1.4)), sx = mix(130, 0, d), sy = mix(-40, 0, d), sc = mix(1.15, 1, d);
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(mix(0.3, 0, d)); ctx.scale(sc, sc); ctx.globalAlpha *= lin(lt, 0.3, 0.6);
     ctx.fillStyle = 'rgba(200,220,255,0.18)'; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.roundRect(-46,-90,92,180,13); ctx.fill(); ctx.stroke();
