@@ -1,0 +1,532 @@
+{
+  "version": 1,
+  "note": "Toutes ces histoires sont des fictions originales. Lieux, personnes et événements sont inventés ; ne jamais les présenter comme des faits réels.",
+  "format": { "parties": 2, "dureeCible": "45 à 65 s par partie", "rythme": "partie 1 le jour J, partie 2 le jour J+1, 18 h 30" },
+  "histoires": [
+    {
+      "id": "s01", "ordre": 1, "titre": "Le Phare éteint", "genre": "Survie / mystère", "decor": "Côte bretonne, tempête de nuit",
+      "personnages": [
+        { "nom": "Nora", "age": 12, "role": "héroïne, voit la lumière la première" },
+        { "nom": "Malo", "age": 44, "role": "son père, pêcheur" },
+        { "nom": "Jeanne", "age": 81, "role": "veuve du dernier gardien du phare" }
+      ],
+      "accroche": "Cette nuit-là, une lumière a sauvé deux vies. Le problème ? Elle venait d'un phare éteint depuis vingt ans.",
+      "partie1": "Sortie de pêche par mer calme, puis tempête soudaine : moteur noyé, radio et GPS morts, le courant pousse le bateau vers les rochers. Malo envoie un S.O.S. à la lampe. Personne ne répond… puis le phare de Kerlann s'allume.",
+      "cliffhanger": "Ce phare est éteint depuis vingt ans.",
+      "partie2": "Le faisceau leur montre la passe entre les rochers ; ils s'échouent sur le sable. Au matin, Nora monte au phare : la porte est ouverte, une vieille lampe-tempête est encore chaude, et un foulard rouge est accroché à la rambarde.",
+      "revelation": "Jeanne, 81 ans, veuve du dernier gardien disparu en mer, monte chaque nuit de tempête depuis vingt ans avec sa lampe, « au cas où ». Cette nuit-là, elle a vu le S.O.S. et a fait tourner sa lampe devant la vieille lentille.",
+      "chute": "Pendant vingt ans, elle avait allumé sa lampe pour un bateau qui n'est jamais revenu. Cette nuit-là, un bateau lui a répondu.",
+      "question": "Toi, tu aurais cru à quoi en voyant ce phare s'allumer ?",
+      "motion": ["mer à couches en parallaxe", "jauges météo", "tableau de bord qui s'éteint", "morse lumineux", "faisceau tournant", "tampon HORS SERVICE"],
+      "sons": ["pluie", "vent", "mer en tempête", "tonnerre", "morse", "allumage"],
+      "complexite": 3
+    },
+    {
+      "id": "s02", "ordre": 2, "titre": "Le SMS de 3 h 12", "genre": "Famille / mystère", "decor": "Appartement en ville, la nuit",
+      "personnages": [
+        { "nom": "Inès", "age": 24, "role": "héroïne, petite-fille" },
+        { "nom": "Mamie Rose", "age": 79, "role": "sa grand-mère" },
+        { "nom": "Papi Jo", "age": null, "role": "grand-père, mort il y a un an" }
+      ],
+      "accroche": "Chaque nuit, à 3 h 12 pile, Inès reçoit le même SMS. Il vient du téléphone de son grand-père… mort il y a un an.",
+      "partie1": "Le message dit seulement « Tu dors ? ». Elle n'ose pas répondre. Les nuits passent : toujours 3 h 12, toujours les mêmes mots. Au bout d'une semaine, elle écrit enfin : « Qui es-tu ? »",
+      "cliffhanger": "Réponse : « Je suis en bas. » Et à 3 h 13, l'interphone sonne.",
+      "partie2": "En bas, en robe de chambre sous la pluie, il y a Mamie Rose, le vieux téléphone de Papi Jo à la main. Elle a gardé sa ligne pour entendre son répondeur.",
+      "revelation": "3 h 12, c'était l'heure où Papi Jo partait ouvrir sa boulangerie. Depuis un an, Mamie se réveille à la même minute et, avec son téléphone, écrit à la seule personne qu'il appelait à cette heure-là : sa petite-fille insomniaque.",
+      "chute": "Depuis, à 3 h 12, Inès répond : « Je ne dors pas, Mamie. Viens, je fais du café. »",
+      "question": "Il y a une heure qui te fait penser à quelqu'un ?",
+      "motion": ["écran de téléphone animé", "horloge qui saute à 3:12", "bulles de messages", "interphone qui vibre", "pluie sur vitre"],
+      "sons": ["vibreur", "horloge", "pluie", "interphone", "musique calme"],
+      "complexite": 1
+    },
+    {
+      "id": "s03", "ordre": 3, "titre": "Kilomètre 41", "genre": "Survie / science", "decor": "Désert de dunes, tempête de sable",
+      "personnages": [
+        { "nom": "Sofiane", "age": 31, "role": "coureur d'ultra-trail" },
+        { "nom": "Aïcha", "age": 50, "role": "médecin du poste de contrôle" }
+      ],
+      "accroche": "Perdu dans le désert, Sofiane a suivi des traces de pas pendant deux heures. Puis il a compris à qui elles appartenaient.",
+      "partie1": "Course de 80 km. Au kilomètre 41, une tempête de sable efface les balises. Il trouve des empreintes fraîches et les suit, soulagé : quelqu'un est devant. Les heures passent, l'eau baisse.",
+      "cliffhanger": "Au pied d'une dune, il trouve une gourde vide. Dessus, un numéro de dossard : le sien.",
+      "partie2": "Il marchait en rond depuis le début. Sans repère, notre corps dévie toujours d'un côté. Il se rappelle la consigne d'Aïcha : garder le vent et son ombre au même angle.",
+      "revelation": "Les traces étaient les siennes : sans horizon visible, on tourne en cercles de quelques centaines de mètres. En gardant son ombre à gauche et le vent dans la nuque, il marche enfin droit et atteint le poste de contrôle au crépuscule.",
+      "chute": "Ce jour-là, Sofiane a perdu la course. Mais il a appris qu'on peut se suivre soi-même… et se perdre quand même.",
+      "question": "Tu savais que sans repère, on marche en rond ?",
+      "motion": ["carte vue du ciel avec trajectoire en spirale", "jauge d'eau", "boussole affolée", "ombre portée qui tourne", "sable en particules"],
+      "sons": ["vent fort", "souffle", "pas dans le sable", "battements de cœur"],
+      "complexite": 2
+    },
+    {
+      "id": "s04", "ordre": 4, "titre": "La Pièce manquante", "genre": "Enquête / amour", "decor": "Brocante, puis petit appartement",
+      "personnages": [
+        { "nom": "Léa", "age": 27, "role": "héroïne, passionnée de puzzles" },
+        { "nom": "Henri", "age": 84, "role": "vieux monsieur du quartier" },
+        { "nom": "Louise", "age": 82, "role": "sa femme" }
+      ],
+      "accroche": "Léa a acheté un puzzle de mille pièces à deux euros. Il lui en manquait une. Et cette pièce cachait un secret de trente-huit ans.",
+      "partie1": "Le puzzle montre un lac. En le retournant pour le déplacer, Léa découvre une écriture au dos : une lettre entière, écrite à la main sur les mille pièces. Elle commence par « Ma Louise » et date de 1988.",
+      "cliffhanger": "La dernière phrase s'arrête net, juste avant la pièce manquante : « Alors, Louise, est-ce que tu veux… »",
+      "partie2": "Léa retrouve le vendeur de la brocante, qui la mène à un couple du quartier, Henri et Louise. Henri ouvre son portefeuille : la pièce manquante y est glissée depuis 1988.",
+      "revelation": "Henri avait fait sa demande en mariage au dos d'un puzzle. Louise a dit oui avant de le finir, alors il a gardé la dernière pièce, « pour qu'on ait toujours quelque chose à terminer ensemble ». Leurs enfants ont donné le puzzle par erreur.",
+      "chute": "Le lendemain, Louise a posé la dernière pièce. Il y avait écrit : « …m'épouser ? » Elle a répondu une deuxième fois.",
+      "question": "Tu aurais rendu le puzzle, toi ?",
+      "motion": ["puzzle qui se retourne pièce par pièce", "écriture manuscrite animée", "loupe", "portefeuille qui s'ouvre", "pièce qui s'emboîte"],
+      "sons": ["clics de pièces", "papier", "brocante ambiance", "musique tendre"],
+      "complexite": 2
+    },
+    {
+      "id": "s05", "ordre": 5, "titre": "Les Traces qui s'arrêtent", "genre": "Sauvetage", "decor": "Forêt de montagne enneigée",
+      "personnages": [
+        { "nom": "Basile", "age": 38, "role": "garde forestier" },
+        { "nom": "Théo", "age": 8, "role": "enfant disparu" },
+        { "nom": "Pistache", "age": null, "role": "chien de Basile" }
+      ],
+      "accroche": "Des traces de pas d'enfant dans la neige. Elles traversent un champ… et s'arrêtent net. Pas d'arbre. Pas de retour. Rien.",
+      "partie1": "Théo a disparu en suivant un renard près du chalet. Basile retrouve ses traces, les suit sur 300 mètres, puis plus rien. La nuit tombe, la température aussi : moins douze.",
+      "cliffhanger": "Pistache se met à gratter la neige à l'endroit exact où les traces s'arrêtent… et la neige s'effondre sous ses pattes.",
+      "partie2": "Sous la neige, un ruisseau a creusé une galerie invisible : un pont de neige. Théo est tombé dedans, deux mètres plus bas, sec et à l'abri du vent.",
+      "revelation": "Les traces ne s'arrêtaient pas : le sol s'était ouvert. Théo a fait exactement ce qu'on lui avait appris : ne pas bouger, se blottir, garder son bonnet. La cavité l'a protégé du froid.",
+      "chute": "Théo voulait suivre un renard. C'est un chien qui l'a retrouvé.",
+      "question": "Tu connaissais les ponts de neige ?",
+      "motion": ["traces qui s'impriment une à une", "thermomètre qui chute", "coupe en profil du sol", "lampe frontale", "flocons en couches"],
+      "sons": ["pas dans la neige", "vent", "craquement", "aboiements", "écho"],
+      "complexite": 2
+    },
+    {
+      "id": "s06", "ordre": 6, "titre": "Le Copilote", "genre": "Sang-froid / aviation", "decor": "Petit avion de tourisme au-dessus des nuages",
+      "personnages": [
+        { "nom": "Lina", "age": 14, "role": "héroïne, jamais pilotée" },
+        { "nom": "Marc", "age": 52, "role": "son père, pilote amateur" },
+        { "nom": "Odile", "age": 73, "role": "ancienne instructrice, à la radio" }
+      ],
+      "accroche": "À 2 000 mètres d'altitude, le pilote s'est évanoui. La seule autre personne à bord avait 14 ans… et n'avait jamais touché un avion.",
+      "partie1": "Vol de baptême entre la Normandie et l'île d'Yeu. Marc fait un malaise. Lina tient le manche, appelle à la radio. Une voix calme répond et la guide : « Respire. Regarde le petit avion blanc sur le cadran. »",
+      "cliffhanger": "Puis la voix dit : « Lina, je dois te dire quelque chose. Aucune tour de contrôle ne te voit sur son radar. »",
+      "partie2": "Le transpondeur était éteint. La voix n'est pas celle d'un contrôleur : c'est Odile, ancienne instructrice, seule ce jour-là dans le petit aéroclub fermé de son village, qui écoute la fréquence par habitude. Elle guide Lina jusqu'à la piste en herbe et prévient les secours avec son téléphone.",
+      "revelation": "Odile a enseigné le pilotage pendant quarante ans. Son dernier élève, en 1998, c'était… Marc. Elle a reconnu l'immatriculation de son avion.",
+      "chute": "Marc avait appris à voler avec Odile. Ce jour-là, sa fille aussi.",
+      "question": "Tu aurais gardé ton calme ?",
+      "motion": ["horizon artificiel animé", "altimètre", "carte côtière", "ondes radio", "atterrissage en vue latérale"],
+      "sons": ["moteur d'avion", "radio grésillante", "alarme de décrochage", "vent"],
+      "complexite": 3
+    },
+    {
+      "id": "s07", "ordre": 7, "titre": "Le Village englouti", "genre": "Histoire / héritage", "decor": "Lac de barrage asséché, ruines",
+      "personnages": [
+        { "nom": "Ilyes", "age": 11, "role": "héros" },
+        { "nom": "Arsène", "age": null, "role": "son arrière-grand-père, enfant en 1962" }
+      ],
+      "accroche": "Après l'été le plus sec depuis soixante ans, l'eau du lac a baissé. Et un village entier est réapparu.",
+      "partie1": "Le village de Saint-Aubin a été noyé en 1962 pour construire un barrage. Ilyes marche dans les rues de boue avec sa classe. Dans le clocher, derrière une pierre descellée, il trouve une boîte en fer.",
+      "cliffhanger": "Sur le couvercle, gravé au clou : « Pour Ilyes ».",
+      "partie2": "Dans la boîte : une bille, une photo de classe de 1962 et une lettre. « Ilyes, c'est Arsène. On doit partir, et toi aussi. Si un jour tu lis ça, c'est que le village est revenu. Dis-lui bonjour pour moi. »",
+      "revelation": "En 1962, Arsène, l'arrière-grand-père d'Ilyes, avait caché la boîte pour son meilleur ami, Ilyes, le fils de l'épicier. Les deux familles ont été relogées loin l'une de l'autre ; ils ne se sont jamais revus. Plus tard, Arsène a donné ce prénom à son petit-fils, puis la famille l'a gardé. La boîte n'était pas adressée à lui… mais elle a quand même trouvé un Ilyes.",
+      "chute": "L'eau est revenue en novembre. Mais cette fois, quelqu'un avait dit bonjour.",
+      "question": "Qu'est-ce que tu mettrais dans une boîte pour dans soixante ans ?",
+      "motion": ["niveau d'eau qui descend en accéléré", "maquette du village en vue isométrique", "photo ancienne sépia", "lettre manuscrite", "avant / après"],
+      "sons": ["eau qui se retire", "cloche lointaine", "vent sec", "musique nostalgique"],
+      "complexite": 2
+    },
+    {
+      "id": "s08", "ordre": 8, "titre": "Le Train de minuit", "genre": "Mystère / tendresse", "decor": "Dernier train de banlieue",
+      "personnages": [
+        { "nom": "Karim", "age": 29, "role": "infirmier de nuit, narrateur" },
+        { "nom": "Madame Blanche", "age": 86, "role": "passagère mystérieuse" },
+        { "nom": "Paul", "age": 58, "role": "conducteur du train" }
+      ],
+      "accroche": "Tous les soirs, dans le dernier train, une vieille dame descend à une gare fermée depuis 1990.",
+      "partie1": "Karim la remarque chaque nuit : même manteau, même place. Le train ralentit, s'arrête trente secondes devant un quai sans lumière, et elle descend. Il demande au contrôleur : « Cette gare n'existe plus. »",
+      "cliffhanger": "Un soir, Karim descend derrière elle. Le quai est vide. Mais une lumière brille à la fenêtre de l'ancienne gare.",
+      "partie2": "Madame Blanche était la cheffe de gare jusqu'à la fermeture. Elle a racheté le bâtiment et y vit toujours. Paul, le conducteur, s'arrête pour elle chaque nuit, en dehors de tout règlement.",
+      "revelation": "Paul est son fils. Il a demandé la ligne de nuit exprès pour ramener sa mère chez elle, après ses visites quotidiennes à l'hôpital où son mari est soigné.",
+      "chute": "Officiellement, la gare est fermée depuis 1990. Officieusement, elle a encore une passagère.",
+      "question": "Tu serais descendu derrière elle ?",
+      "motion": ["train en vue latérale avec fenêtres défilantes", "plan de ligne animé", "quai abandonné", "lumière à la fenêtre"],
+      "sons": ["roulement de train", "freins", "annonce", "silence de quai"],
+      "complexite": 2
+    },
+    {
+      "id": "s09", "ordre": 9, "titre": "Le Taxi de 4 h", "genre": "Émotion", "decor": "Ville endormie, bord de mer à l'aube",
+      "personnages": [
+        { "nom": "Moussa", "age": 46, "role": "chauffeur de taxi" },
+        { "nom": "Monsieur André", "age": 90, "role": "client fidèle" },
+        { "nom": "Claire", "age": 35, "role": "infirmière de nuit" }
+      ],
+      "accroche": "Chaque matin à 4 h, Moussa conduit le même client de l'hôpital à la plage. Ils y restent dix minutes, puis il le ramène. Un jour, la réservation arrive… alors que le client est mort la veille.",
+      "partie1": "Monsieur André ne dit presque rien. Il regarde la mer, pose sa main sur la vitre, et dit « Merci, on rentre ». Un matin, l'accueil annonce son décès. Le soir même, l'application sonne : réservation à 4 h, même chambre.",
+      "cliffhanger": "Moussa arrive à l'hôpital. Devant la porte, quelqu'un l'attend avec un fauteuil roulant.",
+      "partie2": "C'est Claire, l'infirmière de nuit, qui pousse Madame Simone, la femme d'André, hospitalisée deux étages plus haut. Elle ne pouvait plus marcher pour l'accompagner.",
+      "revelation": "André allait chaque matin regarder le lever du soleil à l'endroit où il avait demandé Simone en mariage, puis il remontait lui raconter la couleur du ciel. Aujourd'hui, Simone voulait la voir elle-même.",
+      "chute": "Ce matin-là, le soleil s'est levé en rose. Pour la première fois, Simone n'a pas eu besoin qu'on le lui raconte.",
+      "question": "Tu as un endroit qui te rappelle quelqu'un ?",
+      "motion": ["ville en silhouettes", "compteur du taxi", "notification de réservation", "lever de soleil en dégradé", "vitre avec reflets"],
+      "sons": ["moteur au ralenti", "clignotant", "vagues calmes", "goélands", "musique douce"],
+      "complexite": 1
+    },
+    {
+      "id": "s10", "ordre": 10, "titre": "Le Gardien du musée", "genre": "Enquête", "decor": "Musée des beaux-arts, la nuit",
+      "personnages": [
+        { "nom": "Gaspard", "age": 33, "role": "nouveau gardien de nuit" },
+        { "nom": "Fatou", "age": 48, "role": "agente d'entretien" }
+      ],
+      "accroche": "Chaque matin, devant le même tableau, il y a une rose fraîche sur le banc. Le musée est fermé à clé toute la nuit.",
+      "partie1": "Gaspard vérifie les alarmes, les portes, les caméras. Rien. Il reste éveillé toute une nuit devant l'écran : à 2 h 00 pile, toutes les caméras de la salle 7 se figent pendant quatre minutes.",
+      "cliffhanger": "Quand l'image revient, la rose est là. Et le tableau représente une femme… qui tient la même rose.",
+      "partie2": "À 2 h 00, c'est le cycle de nettoyage : on coupe le courant de la salle pour cirer le sol. La seule personne présente, c'est Fatou.",
+      "revelation": "La femme du tableau, peint à Dakar en 1956, c'est la grand-mère de Fatou. Le musée l'a acheté sans connaître son nom. Fatou le lui « rend » chaque nuit, une rose à la fois.",
+      "chute": "Le lendemain, Gaspard a ajouté un cartel sous le tableau. Il y avait enfin un prénom : Awa.",
+      "question": "Tu as déjà vu un tableau qui te fixait ?",
+      "motion": ["plan de musée vu du dessus", "écrans de surveillance en grille", "horloge numérique", "tableau qui s'éclaire", "cartel qui s'écrit"],
+      "sons": ["pas qui résonnent", "bip d'alarme", "cireuse", "silence"],
+      "complexite": 2
+    },
+    {
+      "id": "s11", "ordre": 11, "titre": "Le Pont de glace", "genre": "Survie / science", "decor": "Lac gelé en montagne",
+      "personnages": [
+        { "nom": "Jade", "age": 15, "role": "héroïne" },
+        { "nom": "Oscar", "age": 9, "role": "son petit frère" }
+      ],
+      "accroche": "La glace craque une fois, c'est un avertissement. Deux fois, c'est trop tard.",
+      "partie1": "Raccourci par le lac gelé pour rentrer avant la nuit. Jade connaît la règle des 10 cm. Au milieu, la couleur de la glace change : grise. Premier craquement.",
+      "cliffhanger": "Deuxième craquement. Oscar passe à travers la glace.",
+      "partie2": "Jade s'allonge pour répartir son poids, lui tend son écharpe, lui dit de battre des jambes comme un nageur et de ressortir à plat, par le côté d'où il vient.",
+      "revelation": "La glace grise est plus fragile que la glace noire. Allongé, on pèse quatre fois moins sur chaque centimètre. Et dans l'eau glacée, on a une minute pour contrôler sa respiration, dix minutes pour sortir.",
+      "chute": "Oscar est sorti en rampant. Depuis, c'est lui qui explique la règle des 10 cm à toute sa classe.",
+      "question": "Tu connaissais la règle « 1 minute, 10 minutes, 1 heure » ?",
+      "motion": ["coupe de la glace avec épaisseur", "fissures qui se propagent", "schéma de répartition du poids", "chronomètre"],
+      "sons": ["craquements de glace", "eau", "vent", "souffle"],
+      "complexite": 2
+    },
+    {
+      "id": "s12", "ordre": 12, "titre": "Le Garçon des photos", "genre": "Secret de famille", "decor": "Albums photo, petite ville",
+      "personnages": [
+        { "nom": "Manon", "age": 32, "role": "héroïne" },
+        { "nom": "Gilles", "age": 64, "role": "son père" },
+        { "nom": "Adrien", "age": 33, "role": "l'inconnu" }
+      ],
+      "accroche": "En numérisant les photos de famille, Manon a remarqué un détail. Sur trente ans d'anniversaires, il y a toujours le même garçon au fond de l'image.",
+      "partie1": "Au fond d'un jardin, derrière une vitre, au bout d'une plage : un enfant, puis un ado, puis un homme. Personne ne le connaît. Manon agrandit la photo du mariage de sa sœur, l'an dernier.",
+      "cliffhanger": "Il est là. Et il regarde son père droit dans l'objectif.",
+      "partie2": "Manon retrouve Adrien grâce à un commentaire sous une photo publique. Il accepte un café et pose une vieille lettre sur la table.",
+      "revelation": "Adrien est son demi-frère, né un an avant elle. Sa mère avait choisi de l'élever seule et de ne rien dire. Lui savait. Il n'a jamais voulu briser leur famille : il venait seulement, de loin, voir grandir son père.",
+      "chute": "Sur la photo du dernier anniversaire de Gilles, il y a un nouveau visage. Cette fois, au premier rang.",
+      "question": "Tu as déjà regardé l'arrière-plan de tes photos de famille ?",
+      "motion": ["photos qui s'empilent", "zoom en loupe sur l'arrière-plan", "frise chronologique", "visages en cercles reliés par un fil rouge"],
+      "sons": ["obturateur", "papier photo", "musique intime"],
+      "complexite": 1
+    },
+    {
+      "id": "s13", "ordre": 13, "titre": "Le Chat millionnaire", "genre": "Comédie", "decor": "Village provençal",
+      "personnages": [
+        { "nom": "Raymond", "age": 77, "role": "retraité" },
+        { "nom": "Caramel", "age": null, "role": "son chat" },
+        { "nom": "Josiane", "age": 80, "role": "voisine méfiante des banques" }
+      ],
+      "accroche": "Chaque matin, le chat de Raymond rentre avec un billet de 50 € dans la gueule. En un mois : 1 450 €.",
+      "partie1": "Raymond pense d'abord à une blague. Puis il note tout dans un carnet. Les billets sont un peu humides, roulés, toujours de 50. Il installe une caméra sur le collier de Caramel.",
+      "cliffhanger": "Sur la vidéo, Caramel entre dans une maison par la chatière… et la gendarmerie sonne chez Raymond le soir même.",
+      "partie2": "La vidéo mène chez Josiane, qui ne fait pas confiance aux banques et cache ses économies dans une boîte à biscuits, sous l'évier. Caramel adore l'odeur des biscuits.",
+      "revelation": "Josiane avait porté plainte pour vol… contre son neveu. Raymond rend chaque billet, carnet à l'appui, au centime près. La gendarmerie classe l'affaire en riant.",
+      "chute": "Josiane a finalement ouvert un compte en banque. Et une boîte de biscuits… rien que pour Caramel.",
+      "question": "Ton animal a déjà ramené quelque chose de bizarre ?",
+      "motion": ["compteur de billets", "vue subjective du chat", "carte du village avec trajet en pointillés", "carnet manuscrit"],
+      "sons": ["cigales", "miaulements", "pas feutrés", "musique sautillante"],
+      "complexite": 1
+    },
+    {
+      "id": "s14", "ordre": 14, "titre": "La Voix du babyphone", "genre": "Mystère / tendresse", "decor": "Vieille maison rénovée",
+      "personnages": [
+        { "nom": "Sarah", "age": 34, "role": "jeune mère" },
+        { "nom": "Malik", "age": 36, "role": "son compagnon" },
+        { "nom": "Madame Lemoine", "age": 91, "role": "ancienne propriétaire" }
+      ],
+      "accroche": "Il est 2 heures du matin. Dans le babyphone, une voix de vieille dame chante une berceuse au bébé. Il n'y a personne dans la chambre.",
+      "partie1": "Depuis qu'ils ont emménagé, Jules dort mal. Sauf certaines nuits, où il s'endort d'un coup. Sarah écoute le récepteur : une voix fredonne, très doucement. Elle court dans la chambre : vide.",
+      "cliffhanger": "Le lendemain, la voix chuchote : « Dors, mon petit Jules. »",
+      "partie2": "Malik démonte la prise de la chambre : un vieil interphone est encore relié dans le mur. Le fil part sous le jardin… jusqu'à la maison de retraite d'à côté.",
+      "revelation": "Madame Lemoine a élevé cinq enfants dans cette chambre. Partie en maison de retraite, elle avait fait relier l'ancien interphone « pour écouter la maison ». Elle a entendu un bébé pleurer, et elle a chanté. Le prénom, elle l'a entendu dans la bouche des parents.",
+      "chute": "Maintenant, chaque mardi, Jules s'endort sur les genoux de Madame Lemoine. Et elle n'a plus besoin du fil.",
+      "question": "Tu aurais eu peur, ou tu aurais écouté ?",
+      "motion": ["ondes sonores du babyphone", "coupe de la maison en vue de côté", "fil qui traverse le jardin", "notes de musique flottantes"],
+      "sons": ["souffle du babyphone", "berceuse fredonnée", "craquements de maison", "pluie fine"],
+      "complexite": 2
+    },
+    {
+      "id": "s15", "ordre": 15, "titre": "Le Signal", "genre": "Radio / héritage", "decor": "Campagne, grenier, poste radio",
+      "personnages": [
+        { "nom": "Élise", "age": 16, "role": "héroïne, radioamatrice débutante" },
+        { "nom": "Papi Marcel", "age": null, "role": "grand-père radioamateur, disparu il y a deux ans" }
+      ],
+      "accroche": "Sur une fréquence que plus personne n'utilise, Élise capte un message en morse. Il est signé de l'indicatif radio de son grand-père. Mort il y a deux ans.",
+      "partie1": "En réparant la vieille radio de Papi Marcel, Élise entend un bip régulier, toujours à midi. Elle décode : des chiffres. Puis la signature : F6MAR, l'indicatif de son grand-père.",
+      "cliffhanger": "Les chiffres sont des coordonnées GPS. Elles pointent au milieu d'un champ, à trois kilomètres de la maison.",
+      "partie2": "Au milieu du champ : un piquet, un petit panneau solaire, une balise. En dessous, une boîte étanche avec une clé et une lettre : « Si tu es là, c'est que tu as appris le morse. Je suis fier de toi. »",
+      "revelation": "Marcel, malade, avait programmé une balise solaire pour émettre jusqu'à ce que quelqu'un vienne. Il savait qu'Élise ne s'intéressait pas à la radio… et qu'elle finirait par la réparer pour l'entendre encore. La clé ouvre son poste : il est désormais à elle.",
+      "chute": "Le lendemain, à midi, Élise a envoyé son premier message en morse. Trois lettres : M-E-R-C-I.",
+      "question": "Tu saurais écrire ton prénom en morse ?",
+      "motion": ["spectre radio animé", "points et traits qui deviennent des chiffres", "carte avec coordonnées", "balise solaire"],
+      "sons": ["grésillements", "bips morse", "vent dans les blés", "musique de découverte"],
+      "complexite": 2
+    },
+    {
+      "id": "s16", "ordre": 16, "titre": "Marée haute", "genre": "Survie / science", "decor": "Grande baie à marée basse",
+      "personnages": [
+        { "nom": "Thomas", "age": 41, "role": "père" },
+        { "nom": "Zoé", "age": 10, "role": "sa fille" },
+        { "nom": "Yvon", "age": 66, "role": "pêcheur à pied du coin" }
+      ],
+      "accroche": "Dans cette baie, la mer peut remonter de dix kilomètres en quelques heures. Thomas l'a appris à mi-chemin.",
+      "partie1": "Balade à pied vers un îlot, à marée basse. Ils traînent pour les coquillages. Le brouillard tombe ; on ne voit plus la côte. L'eau arrive par les chenaux, derrière eux. Thomas s'enfonce dans le sable jusqu'aux genoux.",
+      "cliffhanger": "Plus il tire sa jambe, plus il s'enfonce. Et l'eau monte autour de Zoé.",
+      "partie2": "Une voix crie dans le brouillard : Yvon, le pêcheur. « Ne tire pas ! Remue la jambe doucement, couche-toi en arrière ! »",
+      "revelation": "Le sable mouvant ne t'aspire pas : il se fige quand on tire d'un coup. En bougeant doucement, on laisse l'eau rentrer et le sable relâche. Yvon les guide à la voix vers un banc de sable plus haut, avant que les secours n'arrivent.",
+      "chute": "Zoé a ramené un seul coquillage ce jour-là. Elle l'a offert à Yvon.",
+      "question": "Tu savais quoi faire dans des sables mouvants ?",
+      "motion": ["vue aérienne de la baie avec marée qui monte en accéléré", "coupe du sable mouvant", "horloge des marées", "brouillard en couches"],
+      "sons": ["eau qui monte", "goélands", "succion du sable", "corne de brume"],
+      "complexite": 2
+    },
+    {
+      "id": "s17", "ordre": 17, "titre": "Le Billet de 50", "genre": "Destins croisés", "decor": "Ville, commerces, mains qui passent",
+      "personnages": [
+        { "nom": "Mila", "age": 30, "role": "héroïne" },
+        { "nom": "plusieurs inconnus", "age": null, "role": "les mains du billet" }
+      ],
+      "accroche": "Il y a huit ans, au pire jour de sa vie, Mila a écrit un message sur un billet de 50 €. Hier, à la boulangerie, on le lui a rendu.",
+      "partie1": "Elle reconnaît son écriture : « Si quelqu'un lit ça, dites-moi que ça va aller. » Elle avait 22 ans et venait de tout perdre. En retournant le billet, elle s'aperçoit qu'il y a d'autres phrases, d'autres écritures.",
+      "cliffhanger": "Au total, onze écritures différentes. Et la dernière dit : « Mila, retourne voir la boulangère. »",
+      "partie2": "Chaque inconnu a répondu sur le billet avant de le dépenser : « Ça va aller. » « Moi aussi j'y ai cru. » « Tiens bon. » La boulangère avait reconnu le prénom.",
+      "revelation": "La boulangère s'appelle Nadia : il y a huit ans, elle avait reçu ce billet dans sa caisse. Elle l'a gardé deux ans dans son tiroir, puis l'a remis en circulation. Quand Mila est entrée, elle a reconnu le prénom sur sa carte de fidélité.",
+      "chute": "Mila n'a jamais dépensé ce billet. Mais elle en a écrit un autre.",
+      "question": "Qu'est-ce que tu écrirais sur un billet ?",
+      "motion": ["billet qui passe de main en main", "carte de la ville avec trajet", "écritures qui apparaissent", "compteur d'années"],
+      "sons": ["caisse enregistreuse", "papier", "brouhaha de rue", "piano doux"],
+      "complexite": 1
+    },
+    {
+      "id": "s18", "ordre": 18, "titre": "La Nacelle", "genre": "Survie / courage", "decor": "Éolienne en mer, tempête",
+      "personnages": [
+        { "nom": "Nadir", "age": 37, "role": "technicien éolien" },
+        { "nom": "Bastien", "age": 25, "role": "son collègue, a le vertige" }
+      ],
+      "accroche": "À 110 mètres au-dessus de la mer, l'ascenseur de l'éolienne est tombé en panne. La tempête arrive dans quarante minutes.",
+      "partie1": "Maintenance de routine. Le vent forcit plus vite que prévu. Nadir doit redescendre par l'échelle intérieure, mais une fixation casse et il se blesse au poignet. Il ne peut plus descendre seul.",
+      "cliffhanger": "La seule personne qui peut monter le chercher, c'est Bastien. Celui qui n'a jamais dépassé le dixième barreau.",
+      "partie2": "Bastien monte, barreau après barreau, en comptant à voix haute à la radio avec Nadir. À mi-hauteur, il s'arrête.",
+      "revelation": "Nadir lui dit de ne pas regarder en bas, ni en haut : seulement le barreau devant ses yeux. 412 barreaux plus tard, Bastien attache Nadir à son harnais et ils redescendent ensemble, en comptant à l'envers.",
+      "chute": "Bastien a toujours le vertige. Mais maintenant, il sait jusqu'à combien il peut compter.",
+      "question": "Toi, tu aurais monté combien de barreaux ?",
+      "motion": ["éolienne en vue de profil avec jauge d'altitude", "compteur de barreaux", "anémomètre", "horizon qui tangue"],
+      "sons": ["vent violent", "métal qui grince", "radio", "battements de cœur"],
+      "complexite": 2
+    },
+    {
+      "id": "s19", "ordre": 19, "titre": "La Lettre de dans dix ans", "genre": "Émotion / faux suspense", "decor": "Bureau, aéroport, école",
+      "personnages": [
+        { "nom": "Julien", "age": 42, "role": "cadre toujours en voyage" },
+        { "nom": "Anna", "age": 9, "role": "sa fille" }
+      ],
+      "accroche": "Julien a reçu une lettre écrite de sa propre main, il y a dix ans. Elle disait : « Ne prends pas l'avion du 14. »",
+      "partie1": "À 32 ans, il avait écrit une lettre à son futur lui via un service postal. Il l'avait oubliée. Le 12, elle arrive. Il a justement un vol pour un rendez-vous décisif… le 14.",
+      "cliffhanger": "Le 14 au matin, il est devant la porte d'embarquement. Il relit la lettre une dernière fois.",
+      "partie2": "Il ne monte pas. Il rentre, tendu, et regarde les infos toute la matinée. Rien. Le vol atterrit sans problème.",
+      "revelation": "La suite de la lettre, qu'il n'avait pas lue jusqu'au bout : « Le 14, c'est le spectacle de fin d'année de ta fille. Je me connais : tu vas encore le rater pour un rendez-vous. Ne prends pas l'avion. »",
+      "chute": "Il n'y a pas eu de catastrophe le 14. Juste une petite fille qui a vu son père au premier rang.",
+      "question": "Qu'est-ce que tu écrirais à toi dans dix ans ?",
+      "motion": ["lettre qui se déplie", "calendrier qui défile", "tableau des départs", "infos qui défilent", "projecteur de scène"],
+      "sons": ["annonce aéroport", "horloge", "applaudissements d'enfants", "musique tendre"],
+      "complexite": 1
+    },
+    {
+      "id": "s20", "ordre": 20, "titre": "Deux signaux", "genre": "Sauvetage", "decor": "Avalanche en haute montagne",
+      "personnages": [
+        { "nom": "Clémence", "age": 39, "role": "secouriste en montagne" },
+        { "nom": "Hugo", "age": 45, "role": "skieur emporté" },
+        { "nom": "Lou", "age": 16, "role": "sa fille" }
+      ],
+      "accroche": "Une avalanche. Un seul skieur porté disparu. Mais sous la neige, le détecteur de Clémence capte deux signaux.",
+      "partie1": "Hugo faisait du hors-piste seul, selon son groupe. Clémence est héliportée. Son appareil bipe : un signal à 12 mètres… et un deuxième, plus faible, à 30 mètres. Personne d'autre n'a été signalé.",
+      "cliffhanger": "Il reste quinze minutes avant que les chances de survie ne chutent. Elle ne peut creuser qu'un trou à la fois.",
+      "partie2": "Elle appelle des renforts et commence par le signal le plus proche : Hugo, conscient. Ses premiers mots : « Lou ? Où est Lou ? »",
+      "revelation": "Lou, sa fille, l'avait suivi en cachette pour lui prouver qu'elle savait skier. Hugo lui avait offert un détecteur d'avalanche à Noël ; elle le portait. Le chien de secours la localise ; elle est sortie à la 14e minute.",
+      "chute": "Hugo lui avait offert ce détecteur « au cas où ». C'est la seule fois qu'il a servi.",
+      "question": "Tu sais à quoi sert un DVA en montagne ?",
+      "motion": ["écran de détecteur avec flèches et distances", "coupe du manteau neigeux", "chronomètre des 15 minutes", "hélicoptère en silhouette"],
+      "sons": ["grondement d'avalanche", "bips de détecteur", "hélicoptère", "pelle dans la neige"],
+      "complexite": 3
+    },
+    {
+      "id": "s21", "ordre": 21, "titre": "Le Wi-Fi d'en face", "genre": "Comédie / tendresse", "decor": "Deux immeubles face à face",
+      "personnages": [
+        { "nom": "Yasmine", "age": 26, "role": "héroïne, chante sous la douche" },
+        { "nom": "Monsieur Fernand", "age": 79, "role": "voisin d'en face" }
+      ],
+      "accroche": "Un matin, dans la liste des réseaux Wi-Fi, Yasmine voit un nouveau nom : « TU CHANTES FAUX 4E GAUCHE ». Le 4e gauche, c'est elle.",
+      "partie1": "Vexée, elle renomme sa box : « ET TOI TU ÉCOUTES AUX PORTES ». Le lendemain : « PAS LES PORTES, LES FENÊTRES ». La conversation dure trois semaines, un nom de réseau par jour, de plus en plus drôle.",
+      "cliffhanger": "Le dernier réseau dit : « RDV DEMAIN 18 H, BANC DU SQUARE ». Yasmine y va, le cœur battant.",
+      "partie2": "Sur le banc, un vieux monsieur en costume, avec une fleur. Elle croit à une erreur. Il sort son téléphone et lui montre un réseau : « C'EST MOI ».",
+      "revelation": "Fernand est veuf. Sa femme chantait les mêmes chansons, tout aussi faux, à la même heure. Son petit-fils lui a montré comment renommer sa box ; c'était sa façon de lui dire merci sans oser frapper à sa porte.",
+      "chute": "Aujourd'hui, le réseau du 4e gauche s'appelle « CHORALE DU SQUARE ». Ils sont onze.",
+      "question": "Quel nom tu donnerais à ton Wi-Fi pour parler à tes voisins ?",
+      "motion": ["liste Wi-Fi qui s'actualise", "deux façades en vis-à-vis", "notes de musique fausses", "calendrier", "banc au coucher du soleil"],
+      "sons": ["chant faux sous la douche", "notification", "rires", "oiseaux du square"],
+      "complexite": 1
+    },
+    {
+      "id": "s22", "ordre": 22, "titre": "La Mélodie inachevée", "genre": "Musique / héritage", "decor": "Atelier d'accordeur, piano de gare",
+      "personnages": [
+        { "nom": "Victor", "age": 58, "role": "accordeur de pianos" },
+        { "nom": "Esther", "age": 23, "role": "étudiante" }
+      ],
+      "accroche": "Dans un vieux piano, Victor a trouvé une partition de 1944. La mélodie s'arrête au milieu d'une mesure.",
+      "partie1": "Une feuille glissée sous le clavier, signée « S. », avec une note : « Je la finirai quand tu reviendras. » Victor la joue sur le piano en libre-service d'une grande gare pour voir si quelqu'un la reconnaît. Il la filme et la publie.",
+      "cliffhanger": "Le lendemain, une jeune femme s'assoit à côté de lui… et joue la fin. Note pour note.",
+      "partie2": "Esther a appris cette fin de sa grand-mère, Suzanne, qui la fredonnait tous les soirs sans jamais dire d'où elle venait.",
+      "revelation": "En 1944, Suzanne avait commencé la mélodie pour son fiancé parti au front. Il est revenu ; ils ont vécu soixante ans ensemble, mais le piano avait été vendu entre-temps. Elle avait composé la fin de mémoire, le jour de son retour.",
+      "chute": "La partition a été complétée quatre-vingts ans après avoir été commencée. Par une main qui n'était pas née.",
+      "question": "Tu joues d'un instrument ?",
+      "motion": ["partition qui s'écrit", "touches de piano animées", "gare en arrière-plan", "notes reliées par un fil rouge à travers les années"],
+      "sons": ["mélodie au piano (composée pour l'épisode)", "brouhaha de gare", "applaudissements"],
+      "complexite": 2
+    },
+    {
+      "id": "s23", "ordre": 23, "titre": "L'Œil du cyclone", "genre": "Survie / science", "decor": "Île tropicale pendant un cyclone",
+      "personnages": [
+        { "nom": "Kenzo", "age": 13, "role": "héros" },
+        { "nom": "Monsieur Payet", "age": 60, "role": "voisin" }
+      ],
+      "accroche": "Après six heures de vent à 200 km/h, tout s'est arrêté. Ciel bleu, silence, des oiseaux. Les voisins sont sortis. C'était la pire chose à faire.",
+      "partie1": "Alerte rouge sur l'île. Kenzo et sa mère sont barricadés. Toits arrachés, arbres couchés. Puis, d'un coup, le calme et le soleil. Monsieur Payet sort constater les dégâts au bout de la rue.",
+      "cliffhanger": "Kenzo regarde sa carte satellite sur son téléphone. Il pâlit : « Maman, ce n'est pas fini. On est au milieu. »",
+      "partie2": "Il crie à Monsieur Payet de rentrer. Le vieil homme hésite, puis court se mettre à l'abri chez eux. Dix minutes plus tard, le vent revient, en sens inverse.",
+      "revelation": "Le calme, c'était l'œil du cyclone : une zone de quelques dizaines de kilomètres au centre, où il ne se passe rien. Derrière arrive l'autre moitié du mur de vent, souvent plus violente. Kenzo l'avait appris en cours de SVT.",
+      "chute": "Le lendemain, Monsieur Payet a dit au maire : « Ce petit, il faut le mettre à la radio. »",
+      "question": "Tu savais que l'œil d'un cyclone est calme ?",
+      "motion": ["vue satellite en spirale", "anémomètre", "coupe du cyclone avec l'œil", "vent en particules qui s'inverse"],
+      "sons": ["vent très violent", "tôles", "silence soudain", "oiseaux", "retour du vent"],
+      "complexite": 3
+    },
+    {
+      "id": "s24", "ordre": 24, "titre": "Le Mur qui respire", "genre": "Nature / comédie", "decor": "Vieille maison de campagne",
+      "personnages": [
+        { "nom": "Chloé", "age": 31, "role": "nouvelle propriétaire" },
+        { "nom": "Amine", "age": 33, "role": "son compagnon" },
+        { "nom": "Gérald", "age": 64, "role": "apiculteur" }
+      ],
+      "accroche": "Dans leur nouvelle maison, le mur de la chambre est tiède. Et la nuit, il bourdonne… comme s'il respirait.",
+      "partie1": "Un ronronnement grave, régulier. Une tache sombre et sucrée coule sous le papier peint. Le plombier ne trouve aucun tuyau. Amine colle l'oreille au mur : le son change quand il parle.",
+      "cliffhanger": "Ils ouvrent une petite trappe dans le plâtre. Quelque chose de vivant bouge derrière. Par milliers.",
+      "partie2": "Gérald, l'apiculteur du village, arrive en combinaison. Derrière le mur : une colonie de 60 000 abeilles installée depuis des années, et 40 kilos de miel.",
+      "revelation": "Les abeilles chauffent le cœur de leur ruche autour de 35 °C en faisant frissonner leurs muscles de vol : d'où le mur tiède et le bourdonnement. Gérald les déplace délicatement dans une ruche, au fond du jardin.",
+      "chute": "Ils ont gardé les abeilles. Et le miel du mur s'appelle désormais « Cuvée Chambre à coucher ».",
+      "question": "Tu aurais gardé les abeilles ?",
+      "motion": ["coupe du mur avec rayons de miel", "ondes sonores", "thermomètre", "abeilles en particules", "pot de miel étiqueté"],
+      "sons": ["bourdonnement grave", "grattements", "miel qui coule", "musique légère"],
+      "complexite": 2
+    },
+    {
+      "id": "s25", "ordre": 25, "titre": "Le Nageur de 2006", "genre": "Destin / boucle", "decor": "Plage de l'Atlantique",
+      "personnages": [
+        { "nom": "Maëlle", "age": 28, "role": "sauveteuse en mer" },
+        { "nom": "Jean-Pierre", "age": 67, "role": "baigneur" }
+      ],
+      "accroche": "En 2006, un inconnu a sauvé Maëlle de la noyade, puis il est reparti sans dire son nom. Vingt ans plus tard, c'est elle qui l'a sorti de l'eau.",
+      "partie1": "Maëlle avait 8 ans, emportée par un courant de baïne. Un homme l'a ramenée sur le sable, lui a dit « Tu nages bien, tu sais », et a disparu. Elle est devenue sauveteuse pour ça. Cet été, sur la même plage, un baigneur âgé lève le bras.",
+      "cliffhanger": "Elle le ramène inconscient. En lui faisant le massage cardiaque, elle remarque un tatouage sur son avant-bras : une ancre et une date, 2006.",
+      "partie2": "À l'hôpital, il se réveille. Elle lui demande d'où vient le tatouage.",
+      "revelation": "« Cette année-là, j'ai sorti une petite fille de l'eau. Je ne savais pas nager le crawl, j'ai eu la peur de ma vie. Je me suis fait tatouer pour me rappeler que j'avais été courageux une fois. » Il ne l'a pas reconnue.",
+      "chute": "Alors elle lui a dit : « Vous nagez bien, vous savez. »",
+      "question": "Tu crois aux boucles comme celle-là ?",
+      "motion": ["plage en deux époques côte à côte", "courant de baïne en flèches", "électrocardiogramme", "tatouage qui se dessine"],
+      "sons": ["vagues", "sifflet", "moniteur cardiaque", "musique émouvante"],
+      "complexite": 2
+    },
+    {
+      "id": "s26", "ordre": 26, "titre": "Le 41e étage", "genre": "Huis clos / mystère", "decor": "Tour de bureaux, panne de courant",
+      "personnages": [
+        { "nom": "Sonia", "age": 35, "role": "ingénieure" },
+        { "nom": "Monsieur Weber", "age": 83, "role": "inconnu de l'ascenseur" }
+      ],
+      "accroche": "La tour compte 40 étages. Pendant la panne, le vieil homme coincé avec Sonia dans l'ascenseur lui a dit : « Je descends au 41e. »",
+      "partie1": "Panne générale un soir d'orage. Dans le noir, l'homme reste calme, parle de la tour comme s'il la connaissait par cœur. Quand le courant revient, un bouton qui n'existait pas s'allume sur le panneau : 41.",
+      "cliffhanger": "Il appuie. L'ascenseur monte. Les portes s'ouvrent sur un appartement éclairé à la bougie.",
+      "partie2": "Monsieur Weber est l'architecte de la tour. En 1978, il s'était réservé un petit étage technique au sommet, accessible avec une clé.",
+      "revelation": "Le bouton 41 ne s'allume qu'avec sa clé, glissée dans le panneau. Il y vit depuis la mort de sa femme, « pour voir la ville comme on l'avait dessinée ensemble ». Pendant la panne, il était descendu acheter des bougies.",
+      "chute": "Ce soir-là, Sonia a vu la ville d'en haut, dans le noir. Il paraît que c'était exactement comme sur les plans.",
+      "question": "Tu vivrais en haut d'une tour ?",
+      "motion": ["coupe de la tour avec étages", "afficheur d'étage", "bouton qui s'allume", "ville en silhouette sans lumière"],
+      "sons": ["orage", "ascenseur qui s'arrête", "silence", "ding", "musique feutrée"],
+      "complexite": 2
+    },
+    {
+      "id": "s27", "ordre": 27, "titre": "Ce que le glacier a rendu", "genre": "Histoire / amour", "decor": "Glacier alpin en recul",
+      "personnages": [
+        { "nom": "Romane", "age": 29, "role": "glaciologue" },
+        { "nom": "Papi Félix", "age": 92, "role": "son grand-père" }
+      ],
+      "accroche": "En mesurant la fonte d'un glacier, Romane a trouvé un sac à dos de 1968. Dedans, un appareil photo. Et la pellicule n'avait jamais été développée.",
+      "partie1": "Le sac est gelé mais intact. Elle fait développer la pellicule dans un labo spécialisé. Trente-six photos : la montagne, un refuge, une jeune femme qui rit.",
+      "cliffhanger": "Sur la dernière photo, la jeune femme tient une pancarte : « Félix, si tu retrouves cet appareil, dis oui. » Félix, c'est le prénom de son grand-père.",
+      "partie2": "Romane apporte les tirages à la maison de retraite. Papi Félix reste longtemps silencieux devant la photo.",
+      "revelation": "En 1968, Félix et Marthe avaient perdu ce sac dans une crevasse. Marthe y avait caché sa demande en mariage, pour rire, en inversant les rôles. Il ne l'a jamais vue. Ils se sont mariés quand même, deux ans plus tard ; Marthe est morte l'an dernier.",
+      "chute": "Le glacier a gardé la question pendant cinquante-huit ans. Félix a répondu à voix haute : « Oui. »",
+      "question": "Que voudrais-tu retrouver dans un vieux sac ?",
+      "motion": ["glacier qui recule sur une frise", "pellicule qui se déroule", "photos qui se révèlent dans le bain", "sac en coupe dans la glace"],
+      "sons": ["glace qui craque", "vent d'altitude", "déclencheur d'appareil", "musique émouvante"],
+      "complexite": 2
+    },
+    {
+      "id": "s28", "ordre": 28, "titre": "Vu du ciel", "genre": "Comédie / famille", "decor": "Carte satellite, maison familiale",
+      "personnages": [
+        { "nom": "Kevin", "age": 34, "role": "fils expatrié" },
+        { "nom": "Martine", "age": 66, "role": "sa mère" },
+        { "nom": "Gérard", "age": 69, "role": "son père" }
+      ],
+      "accroche": "Kevin a regardé sa maison d'enfance sur une carte satellite. Sur le toit, en lettres de trois mètres, quelqu'un avait peint un message pour lui.",
+      "partie1": "Il vit à Montréal, n'a pas appelé ses parents depuis des mois. Un soir de nostalgie, il zoome sur le village, sur la rue, sur le toit. Des lettres blanches, immenses.",
+      "cliffhanger": "Il zoome encore. Le message dit : « KEVIN ».",
+      "partie2": "Il zoome au maximum. La suite apparaît, sur l'autre pan du toit : « APPELLE TA MÈRE ».",
+      "revelation": "Gérard, couvreur à la retraite, avait repeint le toit l'été dernier en sachant que les images satellites étaient mises à jour au printemps. Martine, elle, avait parié qu'il ne le verrait jamais.",
+      "chute": "Kevin a appelé le soir même. Sa mère a décroché en disant : « Ton père a gagné cinquante euros. »",
+      "question": "Tu as appelé ta mère cette semaine ?",
+      "motion": ["zoom satellite continu de l'espace au toit", "pixels qui se précisent", "lettres peintes", "téléphone qui sonne"],
+      "sons": ["zoom numérique", "clics", "sonnerie", "rire"],
+      "complexite": 1
+    },
+    {
+      "id": "s29", "ordre": 29, "titre": "Le Mot de passe", "genre": "Énigme / émotion", "decor": "Salon familial, souvenirs",
+      "personnages": [
+        { "nom": "Samia", "age": 40, "role": "héroïne" },
+        { "nom": "Mamie Lucie", "age": null, "role": "sa grand-mère, disparue" },
+        { "nom": "Papi Jean", "age": 88, "role": "son grand-père" }
+      ],
+      "accroche": "Après la mort de Mamie Lucie, toutes les photos de famille sont restées bloquées dans sa tablette. L'indice du mot de passe : « Là où tout a commencé ».",
+      "partie1": "La famille essaie tout : la date du mariage, les prénoms des enfants, la ville natale. Après dix essais, la tablette bloque une heure, puis une journée. Il ne reste plus qu'une seule tentative.",
+      "cliffhanger": "Papi Jean prend la tablette, hésite, et tape une date que personne ne connaît.",
+      "partie2": "La tablette s'ouvre. La date, c'est le 3 juin 1955 : pas leur mariage, mais le jour où ils se sont rencontrés, dans un bal, quand Lucie lui a marché sur le pied.",
+      "revelation": "Personne d'autre ne connaissait cette date, parce que Lucie avait toujours raconté une autre version, plus romantique. Dans la tablette, un dossier s'appelle « Pour Jean » : soixante-huit ans de photos de lui, prises en douce.",
+      "chute": "Elle avait choisi un mot de passe que seul lui pouvait trouver. C'était sa dernière façon de lui dire : tu étais le seul.",
+      "question": "Et toi, tu te souviens du jour où tout a commencé ?",
+      "motion": ["écran de verrouillage avec compteur d'essais", "calendrier de dates barrées", "bal en silhouettes dansantes", "galerie de photos qui se déploie"],
+      "sons": ["clavier tactile", "erreur", "déverrouillage", "valse lointaine"],
+      "complexite": 1
+    },
+    {
+      "id": "s30", "ordre": 30, "titre": "La Montgolfière", "genre": "Survie / science", "decor": "Ciel au-dessus des côtes, montgolfière",
+      "personnages": [
+        { "nom": "Agathe", "age": 45, "role": "pilote de montgolfière" },
+        { "nom": "Simon et Nour", "age": null, "role": "jeunes mariés passagers" }
+      ],
+      "accroche": "Une montgolfière n'a pas de volant. Alors quand le vent l'a poussée vers la mer, la pilote n'avait qu'une seule chance.",
+      "partie1": "Vol de mariage au lever du jour. Le vent tourne d'un coup et pousse le ballon vers le large. Il reste du gaz pour vingt minutes. La côte s'éloigne. Les jeunes mariés ne rient plus.",
+      "cliffhanger": "Agathe coupe le brûleur. Le ballon se met à tomber vers les vagues.",
+      "partie2": "Elle ne tombe pas par panique : elle cherche une autre couche d'air. Près de la surface, le vent est freiné et dévié : il ne souffle pas dans la même direction.",
+      "revelation": "Le vent ne souffle pas dans la même direction à toutes les altitudes. À 80 mètres au-dessus des vagues, un courant d'air longe la côte : Agathe s'y maintient au brûleur, par petites touches, jusqu'à une plage où le ballon se pose avec quatre minutes de gaz restantes.",
+      "chute": "Simon et Nour avaient prévu un mariage inoubliable. Ils n'avaient pas prévu à quel point.",
+      "question": "Tu montes en montgolfière, après ça ?",
+      "motion": ["couches de vent en flèches de couleurs", "jauge de gaz", "altimètre", "trajectoire en pointillés au-dessus de la mer"],
+      "sons": ["brûleur", "vent", "mer", "silence en altitude"],
+      "complexite": 2
+    }
+  ]
+}

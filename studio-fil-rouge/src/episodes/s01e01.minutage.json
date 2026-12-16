@@ -1,0 +1,2371 @@
+{
+  "id": "s01e01",
+  "duree": 69.744,
+  "audio": "audio/s01e01/narration.wav",
+  "beats": {
+    "hook1": {
+      "debut": 0.25,
+      "fin": 3.083
+    },
+    "hook2": {
+      "debut": 3.333,
+      "fin": 7.28
+    },
+    "intro": {
+      "debut": 7.78,
+      "fin": 13.957
+    },
+    "meteo": {
+      "debut": 14.207,
+      "fin": 16.9
+    },
+    "ciel": {
+      "debut": 17.25,
+      "fin": 20.455
+    },
+    "tempete": {
+      "debut": 20.705,
+      "fin": 25.813
+    },
+    "demitour": {
+      "debut": 26.063,
+      "fin": 28.849
+    },
+    "vague": {
+      "debut": 29.099,
+      "fin": 32.164
+    },
+    "panne": {
+      "debut": 32.414,
+      "fin": 36.966
+    },
+    "noir": {
+      "debut": 37.316,
+      "fin": 40.334
+    },
+    "derive": {
+      "debut": 40.584,
+      "fin": 43.092
+    },
+    "lampe": {
+      "debut": 43.442,
+      "fin": 50.083
+    },
+    "sos": {
+      "debut": 50.333,
+      "fin": 51.401
+    },
+    "silence": {
+      "debut": 51.801,
+      "fin": 53.194
+    },
+    "cri": {
+      "debut": 53.994,
+      "fin": 56.734
+    },
+    "allume": {
+      "debut": 57.034,
+      "fin": 61.632
+    },
+    "twist": {
+      "debut": 62.032,
+      "fin": 66.676
+    },
+    "suite": {
+      "debut": 67.176,
+      "fin": 69.544
+    }
+  },
+  "mots": [
+    {
+      "t": "Cette",
+      "emph": false,
+      "beat": "hook1",
+      "debut": 0.25,
+      "fin": 0.54
+    },
+    {
+      "t": "nuit-là,",
+      "emph": false,
+      "beat": "hook1",
+      "debut": 0.575,
+      "fin": 1.051
+    },
+    {
+      "t": "une",
+      "emph": false,
+      "beat": "hook1",
+      "debut": 1.167,
+      "fin": 1.318
+    },
+    {
+      "t": "lumière",
+      "emph": true,
+      "beat": "hook1",
+      "debut": 1.365,
+      "fin": 1.748
+    },
+    {
+      "t": "a",
+      "emph": false,
+      "beat": "hook1",
+      "debut": 1.806,
+      "fin": 1.887
+    },
+    {
+      "t": "sauvé",
+      "emph": false,
+      "beat": "hook1",
+      "debut": 1.968,
+      "fin": 2.235
+    },
+    {
+      "t": "deux",
+      "emph": true,
+      "beat": "hook1",
+      "debut": 2.293,
+      "fin": 2.444
+    },
+    {
+      "t": "vies.",
+      "emph": true,
+      "beat": "hook1",
+      "debut": 2.468,
+      "fin": 3.083
+    },
+    {
+      "t": "Le",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 3.333,
+      "fin": 3.496
+    },
+    {
+      "t": "problème ?",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 3.542,
+      "fin": 4.006
+    },
+    {
+      "t": "Elle",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 4.552,
+      "fin": 4.738
+    },
+    {
+      "t": "venait",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 4.761,
+      "fin": 5.005
+    },
+    {
+      "t": "d'un",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 5.028,
+      "fin": 5.214
+    },
+    {
+      "t": "phare",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 5.237,
+      "fin": 5.539
+    },
+    {
+      "t": "éteint",
+      "emph": true,
+      "beat": "hook2",
+      "debut": 5.597,
+      "fin": 5.945
+    },
+    {
+      "t": "depuis",
+      "emph": false,
+      "beat": "hook2",
+      "debut": 5.968,
+      "fin": 6.235
+    },
+    {
+      "t": "vingt",
+      "emph": true,
+      "beat": "hook2",
+      "debut": 6.282,
+      "fin": 6.537
+    },
+    {
+      "t": "ans.",
+      "emph": true,
+      "beat": "hook2",
+      "debut": 6.595,
+      "fin": 7.28
+    },
+    {
+      "t": "Nora,",
+      "emph": true,
+      "beat": "intro",
+      "debut": 7.78,
+      "fin": 8.302
+    },
+    {
+      "t": "douze",
+      "emph": false,
+      "beat": "intro",
+      "debut": 8.407,
+      "fin": 8.755
+    },
+    {
+      "t": "ans,",
+      "emph": false,
+      "beat": "intro",
+      "debut": 8.778,
+      "fin": 8.987
+    },
+    {
+      "t": "part",
+      "emph": false,
+      "beat": "intro",
+      "debut": 9.394,
+      "fin": 9.672
+    },
+    {
+      "t": "pêcher",
+      "emph": false,
+      "beat": "intro",
+      "debut": 9.696,
+      "fin": 10.044
+    },
+    {
+      "t": "avec",
+      "emph": false,
+      "beat": "intro",
+      "debut": 10.067,
+      "fin": 10.253
+    },
+    {
+      "t": "son",
+      "emph": false,
+      "beat": "intro",
+      "debut": 10.311,
+      "fin": 10.45
+    },
+    {
+      "t": "père,",
+      "emph": false,
+      "beat": "intro",
+      "debut": 10.508,
+      "fin": 10.938
+    },
+    {
+      "t": "Malo,",
+      "emph": true,
+      "beat": "intro",
+      "debut": 11.228,
+      "fin": 11.809
+    },
+    {
+      "t": "au",
+      "emph": false,
+      "beat": "intro",
+      "debut": 11.855,
+      "fin": 12.041
+    },
+    {
+      "t": "large",
+      "emph": false,
+      "beat": "intro",
+      "debut": 12.099,
+      "fin": 12.447
+    },
+    {
+      "t": "de",
+      "emph": false,
+      "beat": "intro",
+      "debut": 12.505,
+      "fin": 12.575
+    },
+    {
+      "t": "la",
+      "emph": false,
+      "beat": "intro",
+      "debut": 12.621,
+      "fin": 12.691
+    },
+    {
+      "t": "Bretagne.",
+      "emph": false,
+      "beat": "intro",
+      "debut": 12.749,
+      "fin": 13.957
+    },
+    {
+      "t": "La",
+      "emph": false,
+      "beat": "meteo",
+      "debut": 14.207,
+      "fin": 14.358
+    },
+    {
+      "t": "météo",
+      "emph": false,
+      "beat": "meteo",
+      "debut": 14.416,
+      "fin": 14.822
+    },
+    {
+      "t": "annonçait",
+      "emph": false,
+      "beat": "meteo",
+      "debut": 14.927,
+      "fin": 15.438
+    },
+    {
+      "t": "une",
+      "emph": false,
+      "beat": "meteo",
+      "debut": 15.507,
+      "fin": 15.589
+    },
+    {
+      "t": "mer",
+      "emph": false,
+      "beat": "meteo",
+      "debut": 15.612,
+      "fin": 15.798
+    },
+    {
+      "t": "calme.",
+      "emph": true,
+      "beat": "meteo",
+      "debut": 15.902,
+      "fin": 16.901
+    },
+    {
+      "t": "Mais",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 17.25,
+      "fin": 17.424
+    },
+    {
+      "t": "vers",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 17.459,
+      "fin": 17.633
+    },
+    {
+      "t": "dix-huit",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 17.656,
+      "fin": 18.016
+    },
+    {
+      "t": "heures,",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 18.039,
+      "fin": 18.388
+    },
+    {
+      "t": "le",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 18.574,
+      "fin": 18.666
+    },
+    {
+      "t": "ciel",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 18.713,
+      "fin": 18.991
+    },
+    {
+      "t": "devient",
+      "emph": false,
+      "beat": "ciel",
+      "debut": 19.061,
+      "fin": 19.398
+    },
+    {
+      "t": "noir.",
+      "emph": true,
+      "beat": "ciel",
+      "debut": 19.433,
+      "fin": 20.454
+    },
+    {
+      "t": "Rafales",
+      "emph": false,
+      "beat": "tempete",
+      "debut": 20.705,
+      "fin": 21.32
+    },
+    {
+      "t": "à",
+      "emph": false,
+      "beat": "tempete",
+      "debut": 21.425,
+      "fin": 21.483
+    },
+    {
+      "t": "quatre-vingt-dix",
+      "emph": true,
+      "beat": "tempete",
+      "debut": 21.587,
+      "fin": 22.238
+    },
+    {
+      "t": "kilomètres-heure.",
+      "emph": false,
+      "beat": "tempete",
+      "debut": 22.261,
+      "fin": 23.317
+    },
+    {
+      "t": "Vagues",
+      "emph": false,
+      "beat": "tempete",
+      "debut": 23.863,
+      "fin": 24.281
+    },
+    {
+      "t": "de",
+      "emph": false,
+      "beat": "tempete",
+      "debut": 24.304,
+      "fin": 24.374
+    },
+    {
+      "t": "quatre",
+      "emph": true,
+      "beat": "tempete",
+      "debut": 24.432,
+      "fin": 24.734
+    },
+    {
+      "t": "mètres.",
+      "emph": true,
+      "beat": "tempete",
+      "debut": 24.792,
+      "fin": 25.813
+    },
+    {
+      "t": "Malo",
+      "emph": false,
+      "beat": "demitour",
+      "debut": 26.063,
+      "fin": 26.33
+    },
+    {
+      "t": "fait",
+      "emph": false,
+      "beat": "demitour",
+      "debut": 26.388,
+      "fin": 26.516
+    },
+    {
+      "t": "demi-tour.",
+      "emph": false,
+      "beat": "demitour",
+      "debut": 26.551,
+      "fin": 27.294
+    },
+    {
+      "t": "Trop",
+      "emph": true,
+      "beat": "demitour",
+      "debut": 27.7,
+      "fin": 27.99
+    },
+    {
+      "t": "tard.",
+      "emph": true,
+      "beat": "demitour",
+      "debut": 28.025,
+      "fin": 28.849
+    },
+    {
+      "t": "Une",
+      "emph": false,
+      "beat": "vague",
+      "debut": 29.099,
+      "fin": 29.308
+    },
+    {
+      "t": "vague",
+      "emph": false,
+      "beat": "vague",
+      "debut": 29.343,
+      "fin": 29.598
+    },
+    {
+      "t": "frappe",
+      "emph": false,
+      "beat": "vague",
+      "debut": 29.633,
+      "fin": 29.9
+    },
+    {
+      "t": "le",
+      "emph": false,
+      "beat": "vague",
+      "debut": 29.923,
+      "fin": 29.981
+    },
+    {
+      "t": "bateau,",
+      "emph": false,
+      "beat": "vague",
+      "debut": 30.028,
+      "fin": 30.55
+    },
+    {
+      "t": "et",
+      "emph": false,
+      "beat": "vague",
+      "debut": 30.736,
+      "fin": 30.84
+    },
+    {
+      "t": "le",
+      "emph": false,
+      "beat": "vague",
+      "debut": 30.864,
+      "fin": 30.922
+    },
+    {
+      "t": "moteur",
+      "emph": true,
+      "beat": "vague",
+      "debut": 30.968,
+      "fin": 31.27
+    },
+    {
+      "t": "s'arrête.",
+      "emph": false,
+      "beat": "vague",
+      "debut": 31.375,
+      "fin": 32.164
+    },
+    {
+      "t": "La",
+      "emph": false,
+      "beat": "panne",
+      "debut": 32.414,
+      "fin": 32.577
+    },
+    {
+      "t": "radio",
+      "emph": true,
+      "beat": "panne",
+      "debut": 32.623,
+      "fin": 32.913
+    },
+    {
+      "t": "grésille,",
+      "emph": false,
+      "beat": "panne",
+      "debut": 32.971,
+      "fin": 33.703
+    },
+    {
+      "t": "puis",
+      "emph": false,
+      "beat": "panne",
+      "debut": 33.958,
+      "fin": 34.167
+    },
+    {
+      "t": "se",
+      "emph": false,
+      "beat": "panne",
+      "debut": 34.19,
+      "fin": 34.295
+    },
+    {
+      "t": "tait.",
+      "emph": false,
+      "beat": "panne",
+      "debut": 34.376,
+      "fin": 34.817
+    },
+    {
+      "t": "Le",
+      "emph": false,
+      "beat": "panne",
+      "debut": 35.108,
+      "fin": 35.212
+    },
+    {
+      "t": "GPS",
+      "emph": true,
+      "beat": "panne",
+      "debut": 35.27,
+      "fin": 35.804
+    },
+    {
+      "t": "s'éteint.",
+      "emph": false,
+      "beat": "panne",
+      "debut": 35.967,
+      "fin": 36.965
+    },
+    {
+      "t": "Nuit",
+      "emph": false,
+      "beat": "noir",
+      "debut": 37.316,
+      "fin": 37.606
+    },
+    {
+      "t": "noire.",
+      "emph": true,
+      "beat": "noir",
+      "debut": 37.629,
+      "fin": 38.222
+    },
+    {
+      "t": "Plus",
+      "emph": false,
+      "beat": "noir",
+      "debut": 38.57,
+      "fin": 38.849
+    },
+    {
+      "t": "aucune",
+      "emph": false,
+      "beat": "noir",
+      "debut": 38.907,
+      "fin": 39.255
+    },
+    {
+      "t": "côte",
+      "emph": false,
+      "beat": "noir",
+      "debut": 39.301,
+      "fin": 39.557
+    },
+    {
+      "t": "en",
+      "emph": false,
+      "beat": "noir",
+      "debut": 39.592,
+      "fin": 39.638
+    },
+    {
+      "t": "vue.",
+      "emph": false,
+      "beat": "noir",
+      "debut": 39.708,
+      "fin": 40.335
+    },
+    {
+      "t": "Et",
+      "emph": false,
+      "beat": "derive",
+      "debut": 40.584,
+      "fin": 40.723
+    },
+    {
+      "t": "le",
+      "emph": false,
+      "beat": "derive",
+      "debut": 40.781,
+      "fin": 40.874
+    },
+    {
+      "t": "courant",
+      "emph": false,
+      "beat": "derive",
+      "debut": 40.932,
+      "fin": 41.304
+    },
+    {
+      "t": "les",
+      "emph": false,
+      "beat": "derive",
+      "debut": 41.362,
+      "fin": 41.466
+    },
+    {
+      "t": "pousse",
+      "emph": false,
+      "beat": "derive",
+      "debut": 41.513,
+      "fin": 41.768
+    },
+    {
+      "t": "vers",
+      "emph": false,
+      "beat": "derive",
+      "debut": 41.803,
+      "fin": 41.966
+    },
+    {
+      "t": "les",
+      "emph": false,
+      "beat": "derive",
+      "debut": 41.989,
+      "fin": 42.07
+    },
+    {
+      "t": "rochers.",
+      "emph": true,
+      "beat": "derive",
+      "debut": 42.117,
+      "fin": 43.092
+    },
+    {
+      "t": "Malo",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 43.442,
+      "fin": 43.697
+    },
+    {
+      "t": "attrape",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 43.755,
+      "fin": 44.092
+    },
+    {
+      "t": "sa",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 44.115,
+      "fin": 44.22
+    },
+    {
+      "t": "lampe,",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 44.278,
+      "fin": 44.684
+    },
+    {
+      "t": "et",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 44.905,
+      "fin": 45.021
+    },
+    {
+      "t": "envoie",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 45.079,
+      "fin": 45.346
+    },
+    {
+      "t": "le",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 45.369,
+      "fin": 45.439
+    },
+    {
+      "t": "seul",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 45.497,
+      "fin": 45.683
+    },
+    {
+      "t": "message",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 45.741,
+      "fin": 46.205
+    },
+    {
+      "t": "qu'il",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 46.263,
+      "fin": 46.414
+    },
+    {
+      "t": "connaît :",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 46.484,
+      "fin": 46.832
+    },
+    {
+      "t": "trois",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 47.169,
+      "fin": 47.447
+    },
+    {
+      "t": "courts,",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 47.482,
+      "fin": 47.9
+    },
+    {
+      "t": "trois",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 48.063,
+      "fin": 48.353
+    },
+    {
+      "t": "longs,",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 48.388,
+      "fin": 48.713
+    },
+    {
+      "t": "trois",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 48.875,
+      "fin": 49.201
+    },
+    {
+      "t": "courts.",
+      "emph": false,
+      "beat": "lampe",
+      "debut": 49.247,
+      "fin": 50.083
+    },
+    {
+      "t": "S.O.S.",
+      "emph": true,
+      "beat": "sos",
+      "debut": 50.333,
+      "fin": 51.401
+    },
+    {
+      "t": "Personne",
+      "emph": false,
+      "beat": "silence",
+      "debut": 51.801,
+      "fin": 52.289
+    },
+    {
+      "t": "ne",
+      "emph": false,
+      "beat": "silence",
+      "debut": 52.323,
+      "fin": 52.393
+    },
+    {
+      "t": "répond.",
+      "emph": false,
+      "beat": "silence",
+      "debut": 52.451,
+      "fin": 53.194
+    },
+    {
+      "t": "Puis",
+      "emph": false,
+      "beat": "cri",
+      "debut": 53.994,
+      "fin": 54.191
+    },
+    {
+      "t": "Nora",
+      "emph": false,
+      "beat": "cri",
+      "debut": 54.215,
+      "fin": 54.458
+    },
+    {
+      "t": "crie :",
+      "emph": false,
+      "beat": "cri",
+      "debut": 54.516,
+      "fin": 54.795
+    },
+    {
+      "t": "« Papa !",
+      "emph": false,
+      "beat": "cri",
+      "debut": 55.016,
+      "fin": 55.55
+    },
+    {
+      "t": "Là-haut ! »",
+      "emph": true,
+      "beat": "cri",
+      "debut": 55.666,
+      "fin": 56.153
+    },
+    {
+      "t": "Sur",
+      "emph": false,
+      "beat": "allume",
+      "debut": 57.034,
+      "fin": 57.243
+    },
+    {
+      "t": "la",
+      "emph": false,
+      "beat": "allume",
+      "debut": 57.266,
+      "fin": 57.336
+    },
+    {
+      "t": "falaise,",
+      "emph": false,
+      "beat": "allume",
+      "debut": 57.394,
+      "fin": 57.951
+    },
+    {
+      "t": "une",
+      "emph": false,
+      "beat": "allume",
+      "debut": 58.114,
+      "fin": 58.276
+    },
+    {
+      "t": "lumière",
+      "emph": false,
+      "beat": "allume",
+      "debut": 58.299,
+      "fin": 58.636
+    },
+    {
+      "t": "vient",
+      "emph": false,
+      "beat": "allume",
+      "debut": 58.683,
+      "fin": 58.892
+    },
+    {
+      "t": "de",
+      "emph": false,
+      "beat": "allume",
+      "debut": 58.915,
+      "fin": 58.973
+    },
+    {
+      "t": "s'allumer.",
+      "emph": false,
+      "beat": "allume",
+      "debut": 59.031,
+      "fin": 59.577
+    },
+    {
+      "t": "Le",
+      "emph": false,
+      "beat": "allume",
+      "debut": 59.925,
+      "fin": 60.041
+    },
+    {
+      "t": "phare",
+      "emph": true,
+      "beat": "allume",
+      "debut": 60.076,
+      "fin": 60.354
+    },
+    {
+      "t": "de",
+      "emph": false,
+      "beat": "allume",
+      "debut": 60.401,
+      "fin": 60.471
+    },
+    {
+      "t": "Kerlann.",
+      "emph": true,
+      "beat": "allume",
+      "debut": 60.529,
+      "fin": 61.632
+    },
+    {
+      "t": "Sauf",
+      "emph": false,
+      "beat": "twist",
+      "debut": 62.032,
+      "fin": 62.299
+    },
+    {
+      "t": "que",
+      "emph": false,
+      "beat": "twist",
+      "debut": 62.357,
+      "fin": 62.438
+    },
+    {
+      "t": "Malo",
+      "emph": false,
+      "beat": "twist",
+      "debut": 62.485,
+      "fin": 62.717
+    },
+    {
+      "t": "le",
+      "emph": false,
+      "beat": "twist",
+      "debut": 62.775,
+      "fin": 62.845
+    },
+    {
+      "t": "sait",
+      "emph": false,
+      "beat": "twist",
+      "debut": 62.914,
+      "fin": 63.054
+    },
+    {
+      "t": "mieux",
+      "emph": false,
+      "beat": "twist",
+      "debut": 63.089,
+      "fin": 63.251
+    },
+    {
+      "t": "que",
+      "emph": false,
+      "beat": "twist",
+      "debut": 63.297,
+      "fin": 63.379
+    },
+    {
+      "t": "personne :",
+      "emph": false,
+      "beat": "twist",
+      "debut": 63.425,
+      "fin": 64.017
+    },
+    {
+      "t": "ce",
+      "emph": false,
+      "beat": "twist",
+      "debut": 64.4,
+      "fin": 64.54
+    },
+    {
+      "t": "phare",
+      "emph": false,
+      "beat": "twist",
+      "debut": 64.563,
+      "fin": 65.004
+    },
+    {
+      "t": "est",
+      "emph": false,
+      "beat": "twist",
+      "debut": 65.051,
+      "fin": 65.178
+    },
+    {
+      "t": "éteint",
+      "emph": true,
+      "beat": "twist",
+      "debut": 65.26,
+      "fin": 65.48
+    },
+    {
+      "t": "depuis",
+      "emph": false,
+      "beat": "twist",
+      "debut": 65.503,
+      "fin": 65.759
+    },
+    {
+      "t": "vingt",
+      "emph": true,
+      "beat": "twist",
+      "debut": 65.794,
+      "fin": 66.026
+    },
+    {
+      "t": "ans.",
+      "emph": true,
+      "beat": "twist",
+      "debut": 66.084,
+      "fin": 66.676
+    },
+    {
+      "t": "La",
+      "emph": false,
+      "beat": "suite",
+      "debut": 67.176,
+      "fin": 67.339
+    },
+    {
+      "t": "suite,",
+      "emph": false,
+      "beat": "suite",
+      "debut": 67.408,
+      "fin": 67.907
+    },
+    {
+      "t": "dans",
+      "emph": false,
+      "beat": "suite",
+      "debut": 68.07,
+      "fin": 68.186
+    },
+    {
+      "t": "la",
+      "emph": false,
+      "beat": "suite",
+      "debut": 68.209,
+      "fin": 68.279
+    },
+    {
+      "t": "partie",
+      "emph": true,
+      "beat": "suite",
+      "debut": 68.337,
+      "fin": 68.685
+    },
+    {
+      "t": "deux.",
+      "emph": true,
+      "beat": "suite",
+      "debut": 68.743,
+      "fin": 69.544
+    }
+  ],
+  "sousTitres": [
+    {
+      "beat": "hook1",
+      "debut": 0.25,
+      "fin": 1.167,
+      "mots": [
+        {
+          "t": "Cette",
+          "emph": false,
+          "debut": 0.25
+        },
+        {
+          "t": "nuit-là",
+          "emph": false,
+          "debut": 0.575
+        }
+      ]
+    },
+    {
+      "beat": "hook1",
+      "debut": 1.167,
+      "fin": 1.806,
+      "mots": [
+        {
+          "t": "une",
+          "emph": false,
+          "debut": 1.167
+        },
+        {
+          "t": "lumière",
+          "emph": true,
+          "debut": 1.365
+        }
+      ]
+    },
+    {
+      "beat": "hook1",
+      "debut": 1.806,
+      "fin": 2.293,
+      "mots": [
+        {
+          "t": "a",
+          "emph": false,
+          "debut": 1.806
+        },
+        {
+          "t": "sauvé",
+          "emph": false,
+          "debut": 1.968
+        }
+      ]
+    },
+    {
+      "beat": "hook1",
+      "debut": 2.293,
+      "fin": 3.333,
+      "mots": [
+        {
+          "t": "deux",
+          "emph": true,
+          "debut": 2.293
+        },
+        {
+          "t": "vies",
+          "emph": true,
+          "debut": 2.468
+        }
+      ]
+    },
+    {
+      "beat": "hook2",
+      "debut": 3.333,
+      "fin": 4.552,
+      "mots": [
+        {
+          "t": "Le",
+          "emph": false,
+          "debut": 3.333
+        },
+        {
+          "t": "problème ?",
+          "emph": false,
+          "debut": 3.542
+        }
+      ]
+    },
+    {
+      "beat": "hook2",
+      "debut": 4.552,
+      "fin": 5.028,
+      "mots": [
+        {
+          "t": "Elle",
+          "emph": false,
+          "debut": 4.552
+        },
+        {
+          "t": "venait",
+          "emph": false,
+          "debut": 4.761
+        }
+      ]
+    },
+    {
+      "beat": "hook2",
+      "debut": 5.028,
+      "fin": 5.968,
+      "mots": [
+        {
+          "t": "d'un",
+          "emph": false,
+          "debut": 5.028
+        },
+        {
+          "t": "phare",
+          "emph": false,
+          "debut": 5.237
+        },
+        {
+          "t": "éteint",
+          "emph": true,
+          "debut": 5.597
+        }
+      ]
+    },
+    {
+      "beat": "hook2",
+      "debut": 5.968,
+      "fin": 7.78,
+      "mots": [
+        {
+          "t": "depuis",
+          "emph": false,
+          "debut": 5.968
+        },
+        {
+          "t": "vingt",
+          "emph": true,
+          "debut": 6.282
+        },
+        {
+          "t": "ans",
+          "emph": true,
+          "debut": 6.595
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 7.78,
+      "fin": 8.407,
+      "mots": [
+        {
+          "t": "Nora",
+          "emph": true,
+          "debut": 7.78
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 8.407,
+      "fin": 9.394,
+      "mots": [
+        {
+          "t": "douze",
+          "emph": false,
+          "debut": 8.407
+        },
+        {
+          "t": "ans",
+          "emph": false,
+          "debut": 8.778
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 9.394,
+      "fin": 10.067,
+      "mots": [
+        {
+          "t": "part",
+          "emph": false,
+          "debut": 9.394
+        },
+        {
+          "t": "pêcher",
+          "emph": false,
+          "debut": 9.696
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 10.067,
+      "fin": 11.228,
+      "mots": [
+        {
+          "t": "avec",
+          "emph": false,
+          "debut": 10.067
+        },
+        {
+          "t": "son",
+          "emph": false,
+          "debut": 10.311
+        },
+        {
+          "t": "père",
+          "emph": false,
+          "debut": 10.508
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 11.228,
+      "fin": 11.855,
+      "mots": [
+        {
+          "t": "Malo",
+          "emph": true,
+          "debut": 11.228
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 11.855,
+      "fin": 12.505,
+      "mots": [
+        {
+          "t": "au",
+          "emph": false,
+          "debut": 11.855
+        },
+        {
+          "t": "large",
+          "emph": false,
+          "debut": 12.099
+        }
+      ]
+    },
+    {
+      "beat": "intro",
+      "debut": 12.505,
+      "fin": 14.207,
+      "mots": [
+        {
+          "t": "de",
+          "emph": false,
+          "debut": 12.505
+        },
+        {
+          "t": "la",
+          "emph": false,
+          "debut": 12.621
+        },
+        {
+          "t": "Bretagne",
+          "emph": false,
+          "debut": 12.749
+        }
+      ]
+    },
+    {
+      "beat": "meteo",
+      "debut": 14.207,
+      "fin": 15.507,
+      "mots": [
+        {
+          "t": "La",
+          "emph": false,
+          "debut": 14.207
+        },
+        {
+          "t": "météo",
+          "emph": false,
+          "debut": 14.416
+        },
+        {
+          "t": "annonçait",
+          "emph": false,
+          "debut": 14.927
+        }
+      ]
+    },
+    {
+      "beat": "meteo",
+      "debut": 15.507,
+      "fin": 17.25,
+      "mots": [
+        {
+          "t": "une",
+          "emph": false,
+          "debut": 15.507
+        },
+        {
+          "t": "mer",
+          "emph": false,
+          "debut": 15.612
+        },
+        {
+          "t": "calme",
+          "emph": true,
+          "debut": 15.902
+        }
+      ]
+    },
+    {
+      "beat": "ciel",
+      "debut": 17.25,
+      "fin": 17.656,
+      "mots": [
+        {
+          "t": "Mais",
+          "emph": false,
+          "debut": 17.25
+        },
+        {
+          "t": "vers",
+          "emph": false,
+          "debut": 17.459
+        }
+      ]
+    },
+    {
+      "beat": "ciel",
+      "debut": 17.656,
+      "fin": 18.574,
+      "mots": [
+        {
+          "t": "dix-huit",
+          "emph": false,
+          "debut": 17.656
+        },
+        {
+          "t": "heures",
+          "emph": false,
+          "debut": 18.039
+        }
+      ]
+    },
+    {
+      "beat": "ciel",
+      "debut": 18.574,
+      "fin": 19.061,
+      "mots": [
+        {
+          "t": "le",
+          "emph": false,
+          "debut": 18.574
+        },
+        {
+          "t": "ciel",
+          "emph": false,
+          "debut": 18.713
+        }
+      ]
+    },
+    {
+      "beat": "ciel",
+      "debut": 19.061,
+      "fin": 20.705,
+      "mots": [
+        {
+          "t": "devient",
+          "emph": false,
+          "debut": 19.061
+        },
+        {
+          "t": "noir",
+          "emph": true,
+          "debut": 19.433
+        }
+      ]
+    },
+    {
+      "beat": "tempete",
+      "debut": 20.705,
+      "fin": 21.425,
+      "mots": [
+        {
+          "t": "Rafales",
+          "emph": false,
+          "debut": 20.705
+        }
+      ]
+    },
+    {
+      "beat": "tempete",
+      "debut": 21.425,
+      "fin": 22.261,
+      "mots": [
+        {
+          "t": "à",
+          "emph": false,
+          "debut": 21.425
+        },
+        {
+          "t": "quatre-vingt-dix",
+          "emph": true,
+          "debut": 21.587
+        }
+      ]
+    },
+    {
+      "beat": "tempete",
+      "debut": 22.261,
+      "fin": 23.863,
+      "mots": [
+        {
+          "t": "kilomètres-heure",
+          "emph": false,
+          "debut": 22.261
+        }
+      ]
+    },
+    {
+      "beat": "tempete",
+      "debut": 23.863,
+      "fin": 24.304,
+      "mots": [
+        {
+          "t": "Vagues",
+          "emph": false,
+          "debut": 23.863
+        }
+      ]
+    },
+    {
+      "beat": "tempete",
+      "debut": 24.304,
+      "fin": 26.063,
+      "mots": [
+        {
+          "t": "de",
+          "emph": false,
+          "debut": 24.304
+        },
+        {
+          "t": "quatre",
+          "emph": true,
+          "debut": 24.432
+        },
+        {
+          "t": "mètres",
+          "emph": true,
+          "debut": 24.792
+        }
+      ]
+    },
+    {
+      "beat": "demitour",
+      "debut": 26.063,
+      "fin": 27.7,
+      "mots": [
+        {
+          "t": "Malo",
+          "emph": false,
+          "debut": 26.063
+        },
+        {
+          "t": "fait",
+          "emph": false,
+          "debut": 26.388
+        },
+        {
+          "t": "demi-tour",
+          "emph": false,
+          "debut": 26.551
+        }
+      ]
+    },
+    {
+      "beat": "demitour",
+      "debut": 27.7,
+      "fin": 29.099,
+      "mots": [
+        {
+          "t": "Trop",
+          "emph": true,
+          "debut": 27.7
+        },
+        {
+          "t": "tard",
+          "emph": true,
+          "debut": 28.025
+        }
+      ]
+    },
+    {
+      "beat": "vague",
+      "debut": 29.099,
+      "fin": 29.633,
+      "mots": [
+        {
+          "t": "Une",
+          "emph": false,
+          "debut": 29.099
+        },
+        {
+          "t": "vague",
+          "emph": false,
+          "debut": 29.343
+        }
+      ]
+    },
+    {
+      "beat": "vague",
+      "debut": 29.633,
+      "fin": 30.736,
+      "mots": [
+        {
+          "t": "frappe",
+          "emph": false,
+          "debut": 29.633
+        },
+        {
+          "t": "le",
+          "emph": false,
+          "debut": 29.923
+        },
+        {
+          "t": "bateau",
+          "emph": false,
+          "debut": 30.028
+        }
+      ]
+    },
+    {
+      "beat": "vague",
+      "debut": 30.736,
+      "fin": 31.375,
+      "mots": [
+        {
+          "t": "et",
+          "emph": false,
+          "debut": 30.736
+        },
+        {
+          "t": "le",
+          "emph": false,
+          "debut": 30.864
+        },
+        {
+          "t": "moteur",
+          "emph": true,
+          "debut": 30.968
+        }
+      ]
+    },
+    {
+      "beat": "vague",
+      "debut": 31.375,
+      "fin": 32.414,
+      "mots": [
+        {
+          "t": "s'arrête",
+          "emph": false,
+          "debut": 31.375
+        }
+      ]
+    },
+    {
+      "beat": "panne",
+      "debut": 32.414,
+      "fin": 33.958,
+      "mots": [
+        {
+          "t": "La",
+          "emph": false,
+          "debut": 32.414
+        },
+        {
+          "t": "radio",
+          "emph": true,
+          "debut": 32.623
+        },
+        {
+          "t": "grésille",
+          "emph": false,
+          "debut": 32.971
+        }
+      ]
+    },
+    {
+      "beat": "panne",
+      "debut": 33.958,
+      "fin": 35.108,
+      "mots": [
+        {
+          "t": "puis",
+          "emph": false,
+          "debut": 33.958
+        },
+        {
+          "t": "se",
+          "emph": false,
+          "debut": 34.19
+        },
+        {
+          "t": "tait",
+          "emph": false,
+          "debut": 34.376
+        }
+      ]
+    },
+    {
+      "beat": "panne",
+      "debut": 35.108,
+      "fin": 35.967,
+      "mots": [
+        {
+          "t": "Le",
+          "emph": false,
+          "debut": 35.108
+        },
+        {
+          "t": "GPS",
+          "emph": true,
+          "debut": 35.27
+        }
+      ]
+    },
+    {
+      "beat": "panne",
+      "debut": 35.967,
+      "fin": 37.316,
+      "mots": [
+        {
+          "t": "s'éteint",
+          "emph": false,
+          "debut": 35.967
+        }
+      ]
+    },
+    {
+      "beat": "noir",
+      "debut": 37.316,
+      "fin": 38.57,
+      "mots": [
+        {
+          "t": "Nuit",
+          "emph": false,
+          "debut": 37.316
+        },
+        {
+          "t": "noire",
+          "emph": true,
+          "debut": 37.629
+        }
+      ]
+    },
+    {
+      "beat": "noir",
+      "debut": 38.57,
+      "fin": 39.301,
+      "mots": [
+        {
+          "t": "Plus",
+          "emph": false,
+          "debut": 38.57
+        },
+        {
+          "t": "aucune",
+          "emph": false,
+          "debut": 38.907
+        }
+      ]
+    },
+    {
+      "beat": "noir",
+      "debut": 39.301,
+      "fin": 40.584,
+      "mots": [
+        {
+          "t": "côte",
+          "emph": false,
+          "debut": 39.301
+        },
+        {
+          "t": "en",
+          "emph": false,
+          "debut": 39.592
+        },
+        {
+          "t": "vue",
+          "emph": false,
+          "debut": 39.708
+        }
+      ]
+    },
+    {
+      "beat": "derive",
+      "debut": 40.584,
+      "fin": 41.362,
+      "mots": [
+        {
+          "t": "Et",
+          "emph": false,
+          "debut": 40.584
+        },
+        {
+          "t": "le",
+          "emph": false,
+          "debut": 40.781
+        },
+        {
+          "t": "courant",
+          "emph": false,
+          "debut": 40.932
+        }
+      ]
+    },
+    {
+      "beat": "derive",
+      "debut": 41.362,
+      "fin": 41.803,
+      "mots": [
+        {
+          "t": "les",
+          "emph": false,
+          "debut": 41.362
+        },
+        {
+          "t": "pousse",
+          "emph": false,
+          "debut": 41.513
+        }
+      ]
+    },
+    {
+      "beat": "derive",
+      "debut": 41.803,
+      "fin": 43.442,
+      "mots": [
+        {
+          "t": "vers",
+          "emph": false,
+          "debut": 41.803
+        },
+        {
+          "t": "les",
+          "emph": false,
+          "debut": 41.989
+        },
+        {
+          "t": "rochers",
+          "emph": true,
+          "debut": 42.117
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 43.442,
+      "fin": 44.115,
+      "mots": [
+        {
+          "t": "Malo",
+          "emph": false,
+          "debut": 43.442
+        },
+        {
+          "t": "attrape",
+          "emph": false,
+          "debut": 43.755
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 44.115,
+      "fin": 44.905,
+      "mots": [
+        {
+          "t": "sa",
+          "emph": false,
+          "debut": 44.115
+        },
+        {
+          "t": "lampe",
+          "emph": false,
+          "debut": 44.278
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 44.905,
+      "fin": 45.369,
+      "mots": [
+        {
+          "t": "et",
+          "emph": false,
+          "debut": 44.905
+        },
+        {
+          "t": "envoie",
+          "emph": false,
+          "debut": 45.079
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 45.369,
+      "fin": 46.263,
+      "mots": [
+        {
+          "t": "le",
+          "emph": false,
+          "debut": 45.369
+        },
+        {
+          "t": "seul",
+          "emph": false,
+          "debut": 45.497
+        },
+        {
+          "t": "message",
+          "emph": false,
+          "debut": 45.741
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 46.263,
+      "fin": 47.169,
+      "mots": [
+        {
+          "t": "qu'il",
+          "emph": false,
+          "debut": 46.263
+        },
+        {
+          "t": "connaît :",
+          "emph": false,
+          "debut": 46.484
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 47.169,
+      "fin": 48.063,
+      "mots": [
+        {
+          "t": "trois",
+          "emph": false,
+          "debut": 47.169
+        },
+        {
+          "t": "courts",
+          "emph": false,
+          "debut": 47.482
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 48.063,
+      "fin": 48.875,
+      "mots": [
+        {
+          "t": "trois",
+          "emph": false,
+          "debut": 48.063
+        },
+        {
+          "t": "longs",
+          "emph": false,
+          "debut": 48.388
+        }
+      ]
+    },
+    {
+      "beat": "lampe",
+      "debut": 48.875,
+      "fin": 50.333,
+      "mots": [
+        {
+          "t": "trois",
+          "emph": false,
+          "debut": 48.875
+        },
+        {
+          "t": "courts",
+          "emph": false,
+          "debut": 49.247
+        }
+      ]
+    },
+    {
+      "beat": "sos",
+      "debut": 50.333,
+      "fin": 51.801,
+      "mots": [
+        {
+          "t": "S.O.S.",
+          "emph": true,
+          "debut": 50.333
+        }
+      ]
+    },
+    {
+      "beat": "silence",
+      "debut": 51.801,
+      "fin": 53.794,
+      "mots": [
+        {
+          "t": "Personne",
+          "emph": false,
+          "debut": 51.801
+        },
+        {
+          "t": "ne",
+          "emph": false,
+          "debut": 52.323
+        },
+        {
+          "t": "répond",
+          "emph": false,
+          "debut": 52.451
+        }
+      ]
+    },
+    {
+      "beat": "cri",
+      "debut": 53.994,
+      "fin": 55.016,
+      "mots": [
+        {
+          "t": "Puis",
+          "emph": false,
+          "debut": 53.994
+        },
+        {
+          "t": "Nora",
+          "emph": false,
+          "debut": 54.215
+        },
+        {
+          "t": "crie :",
+          "emph": false,
+          "debut": 54.516
+        }
+      ]
+    },
+    {
+      "beat": "cri",
+      "debut": 55.016,
+      "fin": 55.666,
+      "mots": [
+        {
+          "t": "« Papa !",
+          "emph": false,
+          "debut": 55.016
+        }
+      ]
+    },
+    {
+      "beat": "cri",
+      "debut": 55.666,
+      "fin": 56.753,
+      "mots": [
+        {
+          "t": "Là-haut ! »",
+          "emph": true,
+          "debut": 55.666
+        }
+      ]
+    },
+    {
+      "beat": "allume",
+      "debut": 57.034,
+      "fin": 58.114,
+      "mots": [
+        {
+          "t": "Sur",
+          "emph": false,
+          "debut": 57.034
+        },
+        {
+          "t": "la",
+          "emph": false,
+          "debut": 57.266
+        },
+        {
+          "t": "falaise",
+          "emph": false,
+          "debut": 57.394
+        }
+      ]
+    },
+    {
+      "beat": "allume",
+      "debut": 58.114,
+      "fin": 58.683,
+      "mots": [
+        {
+          "t": "une",
+          "emph": false,
+          "debut": 58.114
+        },
+        {
+          "t": "lumière",
+          "emph": false,
+          "debut": 58.299
+        }
+      ]
+    },
+    {
+      "beat": "allume",
+      "debut": 58.683,
+      "fin": 59.925,
+      "mots": [
+        {
+          "t": "vient",
+          "emph": false,
+          "debut": 58.683
+        },
+        {
+          "t": "de",
+          "emph": false,
+          "debut": 58.915
+        },
+        {
+          "t": "s'allumer",
+          "emph": false,
+          "debut": 59.031
+        }
+      ]
+    },
+    {
+      "beat": "allume",
+      "debut": 59.925,
+      "fin": 60.401,
+      "mots": [
+        {
+          "t": "Le",
+          "emph": false,
+          "debut": 59.925
+        },
+        {
+          "t": "phare",
+          "emph": true,
+          "debut": 60.076
+        }
+      ]
+    },
+    {
+      "beat": "allume",
+      "debut": 60.401,
+      "fin": 62.032,
+      "mots": [
+        {
+          "t": "de",
+          "emph": false,
+          "debut": 60.401
+        },
+        {
+          "t": "Kerlann",
+          "emph": true,
+          "debut": 60.529
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "debut": 62.032,
+      "fin": 62.775,
+      "mots": [
+        {
+          "t": "Sauf",
+          "emph": false,
+          "debut": 62.032
+        },
+        {
+          "t": "que",
+          "emph": false,
+          "debut": 62.357
+        },
+        {
+          "t": "Malo",
+          "emph": false,
+          "debut": 62.485
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "debut": 62.775,
+      "fin": 63.297,
+      "mots": [
+        {
+          "t": "le",
+          "emph": false,
+          "debut": 62.775
+        },
+        {
+          "t": "sait",
+          "emph": false,
+          "debut": 62.914
+        },
+        {
+          "t": "mieux",
+          "emph": false,
+          "debut": 63.089
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "debut": 63.297,
+      "fin": 64.4,
+      "mots": [
+        {
+          "t": "que",
+          "emph": false,
+          "debut": 63.297
+        },
+        {
+          "t": "personne :",
+          "emph": false,
+          "debut": 63.425
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "debut": 64.4,
+      "fin": 65.051,
+      "mots": [
+        {
+          "t": "ce",
+          "emph": false,
+          "debut": 64.4
+        },
+        {
+          "t": "phare",
+          "emph": false,
+          "debut": 64.563
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "debut": 65.051,
+      "fin": 65.794,
+      "mots": [
+        {
+          "t": "est",
+          "emph": false,
+          "debut": 65.051
+        },
+        {
+          "t": "éteint",
+          "emph": true,
+          "debut": 65.26
+        },
+        {
+          "t": "depuis",
+          "emph": false,
+          "debut": 65.503
+        }
+      ]
+    },
+    {
+      "beat": "twist",
+      "debut": 65.794,
+      "fin": 67.176,
+      "mots": [
+        {
+          "t": "vingt",
+          "emph": true,
+          "debut": 65.794
+        },
+        {
+          "t": "ans",
+          "emph": true,
+          "debut": 66.084
+        }
+      ]
+    },
+    {
+      "beat": "suite",
+      "debut": 67.176,
+      "fin": 68.07,
+      "mots": [
+        {
+          "t": "La",
+          "emph": false,
+          "debut": 67.176
+        },
+        {
+          "t": "suite",
+          "emph": false,
+          "debut": 67.408
+        }
+      ]
+    },
+    {
+      "beat": "suite",
+      "debut": 68.07,
+      "fin": 70.144,
+      "mots": [
+        {
+          "t": "dans",
+          "emph": false,
+          "debut": 68.07
+        },
+        {
+          "t": "la",
+          "emph": false,
+          "debut": 68.209
+        },
+        {
+          "t": "partie",
+          "emph": true,
+          "debut": 68.337
+        },
+        {
+          "t": "deux",
+          "emph": true,
+          "debut": 68.743
+        }
+      ]
+    }
+  ]
+}

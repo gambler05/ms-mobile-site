@@ -1,0 +1,30 @@
+{
+  "empreinte": "eb8d6ac964",
+  "texte": "S.O.S.",
+  "alignement": {
+    "characters": [
+      "S",
+      ".",
+      "O",
+      ".",
+      "S",
+      "."
+    ],
+    "character_start_times_seconds": [
+      0,
+      0.197,
+      0.36,
+      0.441,
+      0.546,
+      0.708
+    ],
+    "character_end_times_seconds": [
+      0.197,
+      0.36,
+      0.441,
+      0.546,
+      0.708,
+      1.068
+    ]
+  }
+}

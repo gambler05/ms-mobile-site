@@ -1,0 +1,35 @@
+{
+  "name": "studio-fil-rouge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fil Rouge — studio de motion design pour histoires courtes en français (Reels, TikTok, Shorts).",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "verifier": "node scripts/verifier.mjs",
+    "voix": "node scripts/voix.mjs",
+    "sons": "python3 scripts/sons.py",
+    "apercu": "node scripts/apercu.mjs",
+    "rendu": "node scripts/rendu.mjs",
+    "sous-titres": "node scripts/sous-titres.mjs",
+    "marque": "node scripts/marque.mjs",
+    "catalogue": "node scripts/catalogue.mjs",
+    "verifierTypes": "tsc -p ."
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "5.3.2",
+    "@fontsource/rubik": "5.3.1",
+    "@remotion/cli": "4.0.550",
+    "@remotion/noise": "4.0.550",
+    "@remotion/paths": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@remotion/bundler": "4.0.550",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.0",
+    "typescript": "5.9.3"
+  }
+}

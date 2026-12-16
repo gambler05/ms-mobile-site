@@ -1,0 +1,101 @@
+{
+  "id": "s01e01",
+  "histoire": "Le Phare éteint",
+  "partie": 1,
+  "parties": 2,
+  "genre": "Survie / mystère",
+  "fiction": true,
+  "beats": [
+    {
+      "id": "hook1",
+      "texte": "Cette nuit-là, une *lumière* a sauvé *deux vies*.",
+      "pause": 0.25
+    },
+    {
+      "id": "hook2",
+      "texte": "Le problème ? Elle venait d'un phare *éteint* depuis *vingt ans*.",
+      "pause": 0.5
+    },
+    {
+      "id": "intro",
+      "texte": "*Nora*, douze ans, part pêcher avec son père, *Malo*, au large de la Bretagne.",
+      "pause": 0.25
+    },
+    {
+      "id": "meteo",
+      "texte": "La météo annonçait une mer *calme*.",
+      "pause": 0.35
+    },
+    {
+      "id": "ciel",
+      "texte": "Mais vers dix-huit heures, le ciel devient *noir*.",
+      "pause": 0.25
+    },
+    {
+      "id": "tempete",
+      "texte": "Rafales à *quatre-vingt-dix* kilomètres-heure. Vagues de *quatre mètres*.",
+      "pause": 0.25
+    },
+    {
+      "id": "demitour",
+      "texte": "Malo fait demi-tour. *Trop tard*.",
+      "pause": 0.25
+    },
+    {
+      "id": "vague",
+      "texte": "Une vague frappe le bateau, et le *moteur* s'arrête.",
+      "pause": 0.25
+    },
+    {
+      "id": "panne",
+      "texte": "La *radio* grésille, puis se tait. Le *GPS* s'éteint.",
+      "pause": 0.35
+    },
+    {
+      "id": "noir",
+      "texte": "Nuit *noire*. Plus aucune côte en vue.",
+      "pause": 0.25
+    },
+    {
+      "id": "derive",
+      "texte": "Et le courant les pousse vers les *rochers*.",
+      "pause": 0.35
+    },
+    {
+      "id": "lampe",
+      "texte": "Malo attrape sa lampe, et envoie le seul message qu'il connaît : trois courts, trois longs, trois courts.",
+      "pause": 0.25
+    },
+    {
+      "id": "sos",
+      "texte": "*S.O.S.*",
+      "pause": 0.4
+    },
+    {
+      "id": "silence",
+      "texte": "Personne ne répond.",
+      "pause": 0.8
+    },
+    {
+      "id": "cri",
+      "texte": "Puis Nora crie : « Papa ! *Là-haut* ! »",
+      "pause": 0.3
+    },
+    {
+      "id": "allume",
+      "texte": "Sur la falaise, une lumière vient de s'allumer. Le *phare de Kerlann*.",
+      "pause": 0.4
+    },
+    {
+      "id": "twist",
+      "texte": "Sauf que Malo le sait mieux que personne : ce phare est *éteint* depuis *vingt ans*.",
+      "pause": 0.5
+    },
+    {
+      "id": "suite",
+      "texte": "La suite, dans la *partie deux*.",
+      "pause": 0.2
+    }
+  ],
+  "ambiance": "phare"
+}

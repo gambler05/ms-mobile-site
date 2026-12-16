@@ -1,0 +1,96 @@
+{
+  "id": "s01e02",
+  "histoire": "Le Phare éteint",
+  "partie": 2,
+  "parties": 2,
+  "genre": "Survie / mystère",
+  "fiction": true,
+  "beats": [
+    {
+      "id": "rappel",
+      "texte": "Résumé : perdus dans la tempête, Nora et son père ont vu s'allumer un phare éteint depuis *vingt ans*.",
+      "pause": 0.3,
+      "plan": "Montage express de la partie 1 (3 images figées qui glissent) puis le phare allumé."
+    },
+    {
+      "id": "passe",
+      "texte": "Son faisceau éclaire une *passe* entre deux récifs.",
+      "pause": 0.2,
+      "plan": "Vue de dessus : le faisceau balaie la carte, une trouée lumineuse entre deux rochers."
+    },
+    {
+      "id": "echoue",
+      "texte": "Le bateau frôle la roche et s'échoue sur le *sable*.",
+      "pause": 0.3,
+      "plan": "Profil : le bateau passe à quelques pixels d'un rocher, choc doux sur la plage."
+    },
+    {
+      "id": "vivants",
+      "texte": "Ils sont *vivants*.",
+      "pause": 0.7,
+      "plan": "Gros plan Nora et Malo enlacés, la pluie s'arrête, silence."
+    },
+    {
+      "id": "matin",
+      "texte": "Au matin, Nora monte au phare. Tout en haut : une *lampe-tempête*, encore *chaude*.",
+      "pause": 0.3,
+      "plan": "Aube rose ; escalier en colimaçon vu d'en bas ; lampe qui fume encore (volute)."
+    },
+    {
+      "id": "foulard",
+      "texte": "Et sur la rambarde, un *foulard rouge*.",
+      "pause": 0.5,
+      "plan": "Le foulard rouge flotte au vent : il prolonge le fil rouge de la marque."
+    },
+    {
+      "id": "jeanne",
+      "texte": "Celui de *Jeanne*, quatre-vingt-un ans, la veuve du dernier gardien.",
+      "pause": 0.3,
+      "plan": "Fiche personnage : portrait de Jeanne, étiquette JEANNE · 81 ANS."
+    },
+    {
+      "id": "yann",
+      "texte": "Il y a vingt ans, son mari est parti en mer. Il n'est *jamais* revenu.",
+      "pause": 0.4,
+      "plan": "Photo jaunie de Yann et Jeanne ; un bateau s'éloigne et disparaît dans la brume."
+    },
+    {
+      "id": "promesse",
+      "texte": "Depuis, chaque nuit de tempête, elle monte là-haut avec sa lampe.",
+      "pause": 0.15,
+      "plan": "Calendrier qui défile : nuits de tempête marquées d'une petite flamme, 20 ans."
+    },
+    {
+      "id": "jeanne_voix",
+      "role": "femme_agee",
+      "texte": "« Au cas où il rentrerait. »",
+      "pause": 0.4,
+      "plan": "Jeanne dans la lanterne, de dos, sa lampe à la main ; sous-titre en italique (voix du personnage)."
+    },
+    {
+      "id": "nuit",
+      "texte": "Cette nuit-là, elle a vu le *S.O.S.* Elle a posé sa lampe au cœur de la vieille *lentille*.",
+      "pause": 0.4,
+      "plan": "Schéma : la lentille concentre la petite flamme en un faisceau (rayons animés)."
+    },
+    {
+      "id": "chute1",
+      "texte": "Pendant vingt ans, elle a allumé sa lampe pour un bateau qui n'est jamais revenu.",
+      "pause": 0.4,
+      "plan": "Lent travelling arrière depuis la lanterne, la mer s'apaise."
+    },
+    {
+      "id": "chute2",
+      "texte": "Cette nuit-là, un bateau lui a *répondu*.",
+      "pause": 0.8,
+      "plan": "Au loin, la petite lampe de Malo clignote vers le phare ; Jeanne sourit. Signature sonore."
+    },
+    {
+      "id": "cta",
+      "texte": "Nouvelle histoire demain soir. Abonne-toi.",
+      "pause": 0.2,
+      "plan": "Écran de fin : logo FIL ROUGE, « HISTOIRE ORIGINALE · FICTION »."
+    }
+  ],
+  "ambiance": "phare"
+}

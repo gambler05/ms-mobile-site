@@ -1,0 +1,15 @@
+# Dépendances
+node_modules/
+
+# Secrets — ne jamais versionner
+.env
+.env.*
+!.env.example
+
+# Rendus et fichiers temporaires (lourds, régénérables)
+exports/videos/
+exports/apercus/
+exports/sous-titres/*.tmp
+*.brut.mp4
+.DS_Store
+out/

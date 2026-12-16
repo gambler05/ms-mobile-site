@@ -1,0 +1,47 @@
+{
+  "_note": "Distribution des voix ElevenLabs. Chaque rôle pointe vers un voice_id de ta bibliothèque. Remplace un id pour changer de voix partout.",
+  "modele": "eleven_multilingual_v2",
+  "format": "mp3_44100_128",
+  "roles": {
+    "narrateur": {
+      "id": "FL0d5832ACnJkBaedeKX",
+      "nom": "Florian — French Male Narrator",
+      "stabilite": 0.42,
+      "similarite": 0.8,
+      "style": 0.3,
+      "vitesse": 1.1
+    },
+    "femme_agee": {
+      "id": "zPy2sgLU4pZ7Xrjh87uz",
+      "nom": "Justine — Serene French Woman",
+      "stabilite": 0.5,
+      "similarite": 0.8,
+      "style": 0.2,
+      "vitesse": 0.95
+    },
+    "homme": {
+      "id": "Xgb3SR8idOHy8scGICeJ",
+      "nom": "Kevin — Young, Clear and Serious",
+      "stabilite": 0.45,
+      "similarite": 0.8,
+      "style": 0.3,
+      "vitesse": 1.0
+    },
+    "femme": {
+      "id": "iFBdB4I143qF5ByX6o5A",
+      "nom": "Nelly — French",
+      "stabilite": 0.45,
+      "similarite": 0.8,
+      "style": 0.25,
+      "vitesse": 1.0
+    },
+    "vieil_homme": {
+      "id": "GFj5Qf6cNQ3Lgp8VKBwc",
+      "nom": "Olivier — Eccentric and Aged",
+      "stabilite": 0.5,
+      "similarite": 0.8,
+      "style": 0.2,
+      "vitesse": 0.95
+    }
+  }
+}
