@@ -2434,21 +2434,31 @@ Object.assign(SCENES, {
   // Envoi par la poste ou Mondial Relay : le colis file vers le point relais
   envoi(lt){
     glowDisc(170, 0.4); orbit(lt, 0.7);
+    // 1) paiement par virement : pièce € qui file vers la boutique
+    const vk = eBack(lin(lt, 0.1, 0.45)), vOut = lin(lt, 1.15, 1.4);
+    if (vk > 0 && vOut < 1){ ctx.save(); ctx.globalAlpha *= 1 - vOut; ctx.translate(0, -52); ctx.scale(vk, vk);
+      ctx.font = `800 17px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = 170;
+      ctx.fillStyle = 'rgba(14,22,44,0.96)'; ctx.strokeStyle = BLEU2; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-w/2,-24,w,48,24); ctx.fill(); ctx.stroke();
+      const cx = mix(-58, 58, eIO(lin(lt, 0.4, 0.9)));
+      ctx.strokeStyle = 'rgba(160,195,255,0.5)'; ctx.lineWidth = 3; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(-58,0); ctx.lineTo(58,0); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(cx, 0, 15, 0, TAU); ctx.fill(); ctx.fillStyle = BLEU; ctx.fillText('€', cx, 1);
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha *= (1 - vOut) * lin(lt, 0.3, 0.6); ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = BLEU2; ctx.fillText('Virement', 0, -86); ctx.restore();
+      if (lt > 0.9){ ctx.save(); ctx.globalAlpha *= 1 - vOut; check(70, -52, 0.6, lin(lt, 0.9, 1.1)); ctx.restore(); } }
     // route
     ctx.strokeStyle = 'rgba(160,195,255,0.35)'; ctx.lineWidth = 4; ctx.setLineDash([14, 12]); ctx.lineDashOffset = lt*60;
     ctx.beginPath(); ctx.moveTo(-120, 40); ctx.lineTo(120, 40); ctx.stroke(); ctx.setLineDash([]);
-    // coque qui entre dans le colis, puis colis qui roule vers le repère
-    const into = eIO(lin(lt, 0.2, 0.9));
-    if (into < 1){ ctx.save(); ctx.beginPath(); ctx.rect(-130, -160, 260, 160); ctx.clip(); caseDesign(-60, mix(-70, 10, into), 0.32, 1); ctx.restore(); }
-    const go = eIO(lin(lt, 1.1, 2.3)), px = mix(-60, 46, go), bump = go > 0 && go < 1 ? Math.abs(Math.sin(lt*14))*4 : 0;
+    // 2) la coque entre dans le colis, 3) le colis roule vers le point de livraison
+    const into = eIO(lin(lt, 1.3, 1.9));
+    if (into < 1){ ctx.save(); ctx.beginPath(); ctx.rect(-130, -100, 260, 100); ctx.clip(); ctx.globalAlpha *= lin(lt, 1.2, 1.4); caseDesign(-60, mix(-40, 10, into), 0.3, 1); ctx.restore(); }
+    const go = eIO(lin(lt, 2.0, 3.2)), px = mix(-60, 46, go), bump = go > 0 && go < 1 ? Math.abs(Math.sin(lt*14))*4 : 0;
     parcel(px, 2 - bump, 0.8);
     if (go > 0 && go < 1) speedLines(lt, 1, px - 150, 2, 90);
-    // repère de livraison
-    const pin = eBack(lin(lt, 0.6, 1.0)); if (pin > 0){ ctx.save(); ctx.translate(96, -52); ctx.scale(pin, pin);
+    const pin = eBack(lin(lt, 1.6, 2.0)); if (pin > 0){ ctx.save(); ctx.translate(96, -40); ctx.scale(pin, pin);
       ctx.fillStyle = WHITE; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(0,-6,20,Math.PI,0); ctx.lineTo(0,26); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
       ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(0,-6,8,0,TAU); ctx.fill(); ctx.restore(); }
-    if (go >= 1) ring(30 + 80*lin(lt, 2.3, 3.0), lin(lt, 2.3, 3.0), 5, 'rgba(160,195,255,A)');
-    okBadge(-86, -70, 0.7, eBack(lin(lt, 2.4, 2.8)));
+    if (go >= 1) ring(30 + 80*lin(lt, 3.1, 3.8), lin(lt, 3.1, 3.8), 5, 'rgba(160,195,255,A)');
+    okBadge(-86, -60, 0.7, eBack(lin(lt, 3.2, 3.6)));
   },
   // Envoyez votre photo par e-mail : la photo entre dans l'enveloppe, l'adresse s'affiche
   email(lt){
