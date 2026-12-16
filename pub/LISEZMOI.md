@@ -54,3 +54,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | Vos photos sont floues ? 5 causes | `photo-textes.js` | `videos/ms-mobile-photo-reel.mp4` |
 | Plus de son sur votre téléphone ? 5 causes | `son-textes.js` | `videos/ms-mobile-son-reel.mp4` |
 | Votre téléphone et le froid : 5 conseils pour l’hiver | `hiver-textes.js` | `videos/ms-mobile-hiver-reel.mp4` |
+| Coque personnalisée : l’idée cadeau de Noël (publicité) | `coque-textes.js` | `videos/ms-mobile-coque-reel.mp4` |

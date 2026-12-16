@@ -2339,6 +2339,85 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « coque personnalisée » (photos fournies par la boutique) ──────
+const PHOTOS = {}; (CFG.photos || []).forEach(p => { const im = new Image(); im.src = p; PHOTOS[p] = im; });
+function drawCover(im, x, y, w, h, zoom, ox, oy){ if (!im || !im.naturalWidth) return; // image en mode « cover »
+  const s = Math.max(w/im.naturalWidth, h/im.naturalHeight)*(zoom||1), dw = im.naturalWidth*s, dh = im.naturalHeight*s;
+  ctx.drawImage(im, x + (w - dw)/2 + (ox||0), y + (h - dh)/2 + (oy||0), dw, dh); }
+function shineBand(x, y, w, h, p, a){ ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); const sx = x - w*0.6 + p*w*2.2;
+  const g = ctx.createLinearGradient(sx - 40, 0, sx + 40, 0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,`rgba(255,255,255,${a||0.4})`); g.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.transform(1,0,-0.4,1,0,0); ctx.fillRect(sx - 40 + y*0.4, y, 80, h); ctx.restore(); }
+function caseDesign(x, y, s, reveal, lt){ // la coque avec le design (photo recadrée), révélée de haut en bas
+  const im = PHOTOS['assets/coque-noel-design.jpg']; ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.shadowColor = BLEU2; ctx.shadowBlur = 40; ctx.fillStyle = '#0b0f1a'; ctx.beginPath(); ctx.roundRect(-52,-104,104,208,20); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-48,-100,96,200,17); ctx.clip();
+  ctx.fillStyle = '#dfe6f3'; ctx.fillRect(-48,-100,96,200);
+  if (reveal > 0){ ctx.save(); ctx.beginPath(); ctx.rect(-48, -100, 96, 200*reveal); ctx.clip(); drawCover(im, -48, -100, 96, 200, 1.0); ctx.restore(); }
+  if (lt !== undefined) shineBand(-48, -100, 96, 200, ((lt*0.5) % 1.4)/1.4, 0.35);
+  ctx.restore(); ctx.restore(); }
+
+Object.assign(SCENES, {
+  // Accroche : la vraie photo de la coque, zoom lent + reflet
+  coque_photo(lt){
+    glowDisc(190, 0.45);
+    const im = PHOTOS['assets/coque-noel.jpg'], k = eBack(lin(lt, 0.05, 0.6));
+    ctx.save(); ctx.scale(k, k); ctx.rotate(-0.04 + Math.sin(lt*1.2)*0.015);
+    ctx.shadowColor = BLEU2; ctx.shadowBlur = 40; ctx.fillStyle = WHITE; ctx.beginPath(); ctx.roundRect(-82,-112,164,220,16); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-76,-106,152,208,12); ctx.clip();
+    drawCover(im, -76, -106, 152, 208, 1.05 + lt*0.03, 0, -lt*1.5);
+    shineBand(-76, -106, 152, 208, ((lt*0.45) % 1.3)/1.3, 0.3); ctx.restore(); ctx.restore();
+    for (let i=0;i<5;i++) sparkle([-100, 100, -96, 96, 0][i], [-90, -70, 70, 90, -125][i], 1.1, lt > 0.6 ? 0.5 + 0.5*Math.sin(lt*4 + i*1.4) : 0);
+  },
+  // 1. Votre photo, votre design : la tête d'impression passe et révèle le visuel
+  impression(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const p = eIO(lin(lt, 0.4, 2.4));
+    // photo source qui « entre » dans la coque
+    const sa = 1 - lin(lt, 0.3, 0.8); if (sa > 0){ ctx.save(); ctx.globalAlpha *= sa; ctx.translate(-80, -60); ctx.rotate(-0.2);
+      ctx.fillStyle = WHITE; ctx.fillRect(-26,-30,52,60); ctx.fillStyle = BLEU2; ctx.fillRect(-22,-26,44,40); ctx.restore(); }
+    caseDesign(-6, 4, 0.9, p, lt > 2.4 ? lt : undefined);
+    // tête d'impression
+    if (p > 0 && p < 1){ const y = 4 + (-100 + 200*p)*0.9; ctx.save(); ctx.translate(-6, y);
+      ctx.fillStyle = '#c9d4ea'; ctx.beginPath(); ctx.roundRect(-64,-10,128,20,6); ctx.fill(); ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 16; ctx.fillRect(-56, 8, 112, 3); ctx.restore(); }
+    for (let i=0;i<4;i++) sparkle([-80, 70, 72, -76][i], [-80, -70, 80, 70][i], 0.9, lt > 2.4 ? (0.5 + 0.5*Math.sin(lt*4 + i*1.9))*lin(lt, 2.4, 2.8) : 0);
+    okBadge(76, 70, 0.75, eBack(lin(lt, 2.5, 2.9)));
+  },
+  // 2. 19 € tous modèles : étiquette prix + marques
+  prix(lt){
+    glowDisc(180, 0.45); orbit(lt, 0.7);
+    const k = eBack(lin(lt, 0.1, 0.5)); ctx.save(); ctx.translate(0, -42); ctx.scale(k*1.25, k*1.25); priceTag(0, 0, 1, -0.08 + Math.sin(lt*2.5)*0.04, '19 €'); ctx.restore();
+    const brands = ['iPhone', 'Samsung', 'Xiaomi', 'Oppo', 'Huawei'];
+    ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    brands.forEach((b, i) => { const q = eBack(lin(lt, 0.7 + i*0.2, 1.0 + i*0.2)); if (q <= 0) return;
+      const row = i < 3 ? 0 : 1, x = row === 0 ? (i - 1)*72 : (i - 3.5)*72, y = 38 + row*38;
+      ctx.save(); ctx.translate(x, y); ctx.scale(q, q); const w = ctx.measureText(b).width + 24;
+      ctx.fillStyle = 'rgba(14,22,44,0.95)'; ctx.strokeStyle = BLEU2; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-w/2,-15,w,30,15); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = WHITE; ctx.fillText(b, 0, 1); ctx.restore(); });
+    for (let i=0;i<3;i++) sparkle([-100, 100, 90][i], [-80, -90, -10][i], 1, lt > 0.6 ? 0.5 + 0.5*Math.sin(lt*4 + i*2) : 0);
+  },
+  // 3. Prête en quelques minutes : chrono qui tourne, coque qui apparaît
+  minutes(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.translate(-50, -6);
+    ctx.fillStyle = 'rgba(14,22,44,0.95)'; ctx.strokeStyle = WHITE; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(0,0,52,0,TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = WHITE; ctx.fillRect(-8,-70,16,12); ctx.beginPath(); ctx.roundRect(-14,-78,28,10,4); ctx.fill();
+    const p = eIO(lin(lt, 0.3, 2.2)); ctx.strokeStyle = BLEU2; ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0,0,40,-Math.PI/2,-Math.PI/2 + TAU*p*0.75); ctx.stroke();
+    ctx.save(); ctx.rotate(-Math.PI/2 + TAU*p*0.75 + Math.PI/2); ctx.strokeStyle = WHITE; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-32); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = WHITE; ctx.beginPath(); ctx.arc(0,0,5,0,TAU); ctx.fill(); ctx.restore();
+    const c = eBack(lin(lt, 2.0, 2.5)); if (c > 0) caseDesign(62, 4, 0.62*c, 1, lt);
+    okBadge(96, -76, 0.7, eBack(lin(lt, 2.5, 2.9)));
+  },
+  // 4. Emballage cadeau : la coque descend dans la boîte, le couvercle se ferme
+  emballage(lt){
+    glowDisc(180, 0.45); orbit(lt, 0.7);
+    const d = eIO(lin(lt, 0.3, 1.3)), lid = 1 - eOut(lin(lt, 1.4, 1.9));
+    if (d < 1){ ctx.save(); ctx.beginPath(); ctx.rect(-120, -160, 240, 190); ctx.clip(); caseDesign(0, mix(-40, 60, d), 0.5, 1, lt); ctx.restore(); }
+    giftBox(0, 30, 1.05, lid);
+    if (lid < 0.05) ring(40 + 110*lin(lt, 1.9, 2.6), lin(lt, 1.9, 2.6), 7, 'rgba(255,255,255,A)');
+    for (let i=0;i<6;i++) sparkle([-96, 96, -80, 84, -30, 40][i], [-60, -50, 70, 66, -100, -94][i], 1, lt > 1.9 ? (0.5 + 0.5*Math.sin(lt*4 + i*1.3))*lin(lt, 1.9, 2.3) : 0);
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   // Zones sûres Reels (Instagram / Facebook / TikTok) : textes entre 14 % et 68 % de la hauteur,
@@ -2461,6 +2540,7 @@ function render(t){
 // ── Démarrage ──────────────────────────────────────────────────────────────
 window.MS_READY = Promise.all([
   new Promise(r => logo.complete && logo.naturalWidth ? r() : (logo.onload = r)),
+  ...Object.values(PHOTOS).map(im => new Promise(r => im.complete && im.naturalWidth ? r() : (im.onload = r, im.onerror = r))),
   document.fonts.load(`800 40px "Inter Display"`), document.fonts.load(`700 40px "Inter Display"`), document.fonts.load(`500 40px "Inter Display"`),
 ]).then(prepLogo);
 window.MS_RENDER = t => render(t);
