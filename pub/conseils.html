@@ -2253,6 +2253,92 @@ Object.assign(SCENES, {
   },
 });
 
+// ── Scènes « hiver » ───────────────────────────────────────────────────────
+Object.assign(SCENES, {
+  // Accroche : téléphone gelé, thermomètre qui chute, batterie qui baisse
+  hiver(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.translate(-26, 6); ctx.scale(0.8, 0.8); phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    battV(0, 0, 0.5, mix(0.8, 0.18, eIO(lin(lt, 0.4, 2.2))), true);
+    // givre sur l'écran
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); const f = lin(lt, 0.3, 1.8);
+    const g = ctx.createRadialGradient(0,0,30,0,0,110); g.addColorStop(0,'rgba(220,235,255,0)'); g.addColorStop(1,`rgba(220,235,255,${0.6*f})`); ctx.fillStyle = g; ctx.fillRect(-44,-88,88,176); ctx.restore();
+    ctx.restore();
+    ctx.save(); ctx.translate(66, 10); ctx.scale(0.9, 0.9); thermo(0, 0, mix(0.7, 0.1, eIO(lin(lt, 0.4, 2.0)))); ctx.restore();
+    ctx.font = `800 18px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.globalAlpha *= lin(lt, 1.6, 2.0); ctx.fillText('-5 °C', 66, -62); ctx.globalAlpha = 1;
+    for (let i=0;i<4;i++) snowflake([-96, 90, -84, 20][i], [-60, 70, 70, -96][i], 1, 0.5 + 0.5*Math.sin(lt*2 + i));
+  },
+  // 1. Poche intérieure : le téléphone se glisse au chaud
+  poche(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    // manteau
+    ctx.save(); ctx.translate(0, 10);
+    ctx.fillStyle = '#1d3c80'; ctx.strokeStyle = 'rgba(200,220,255,0.8)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-90,-80); ctx.lineTo(-20,-90); ctx.lineTo(0,-40); ctx.lineTo(20,-90); ctx.lineTo(90,-80); ctx.lineTo(100,90); ctx.lineTo(-100,90); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2a4f9e'; ctx.beginPath(); ctx.moveTo(-20,-90); ctx.lineTo(0,-40); ctx.lineTo(-40,10); ctx.lineTo(-56,-80); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20,-90); ctx.lineTo(0,-40); ctx.lineTo(40,10); ctx.lineTo(56,-80); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // téléphone qui descend dans la poche intérieure
+    const d = eIO(lin(lt, 0.6, 1.6)), px = -46, py = mix(-56, 20, d);
+    ctx.save(); ctx.globalAlpha *= lin(lt, 0.2, 0.6); ctx.beginPath(); ctx.rect(-120, -100, 240, 120 + 12); ctx.clip();
+    ctx.save(); ctx.translate(px, py); ctx.scale(0.34, 0.34); phoneBody(2); phoneScreen('#4a82ea', '#122a63'); ctx.restore(); ctx.restore();
+    ctx.fillStyle = '#16326c'; ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(-74, 22, 56, 46, 6); ctx.fill(); ctx.stroke();
+    // chaleur
+    if (lt > 1.6){ ctx.save(); ctx.globalAlpha *= lin(lt, 1.6, 2.0); const g = ctx.createRadialGradient(-46,40,4,-46,40,60); g.addColorStop(0,'rgba(160,195,255,0.6)'); g.addColorStop(1,'rgba(160,195,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(-46,40,60,0,TAU); ctx.fill(); ctx.restore(); }
+    for (let i=0;i<3;i++) snowflake([86, 100, 70][i], [-50, 20, 74][i], 0.9, 0.5 + 0.5*Math.sin(lt*2 + i));
+    okBadge(70, -70, 0.75, eBack(lin(lt, 2.0, 2.4)));
+  },
+  // 2. Pas de radiateur : téléphone posé sur le radiateur → interdit
+  radiateur(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.translate(0, 40);
+    ctx.fillStyle = '#c9d4ea'; for (let i=0;i<7;i++){ ctx.beginPath(); ctx.roundRect(-98 + i*28, -34, 22, 90, 8); ctx.fill(); }
+    ctx.fillRect(-104, 40, 208, 8); ctx.fillRect(-104, -26, 208, 6);
+    ctx.restore();
+    const d = eOut(lin(lt, 0.3, 0.9));
+    ctx.save(); ctx.translate(0, mix(-130, -18, d)); ctx.rotate(Math.PI/2); ctx.scale(0.42, 0.42); phoneBody(2); phoneScreen('#2f62c4', '#0a1636'); ctx.restore();
+    if (lt > 0.9){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.9, 1.2); heatWaves(lt, -30, -40); heatWaves(lt + 0.3, 20, -40); ctx.restore(); }
+    forbid(84, -64, 28, eBack(lin(lt, 1.5, 1.9)));
+  },
+  // 3. Condensation : buée sur l'écran, on attend avant de charger
+  condensation(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fog = 1 - eIO(lin(lt, 1.4, 3.0));
+    ctx.save(); ctx.translate(-26, 6); ctx.scale(0.82, 0.82); phoneBody(); phoneScreen('#4a82ea', '#122a63');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip();
+    ctx.fillStyle = `rgba(225,235,250,${0.6*fog})`; ctx.fillRect(-44,-88,88,176);
+    const R = rng(52); for (let i=0;i<22;i++){ ctx.fillStyle = `rgba(255,255,255,${0.7*fog})`; ctx.beginPath(); ctx.arc(-40 + R()*80, -84 + R()*168, 2 + R()*4, 0, TAU); ctx.fill(); }
+    ctx.restore(); ctx.restore();
+    // horloge d'attente
+    ctx.save(); ctx.translate(66, -40); ctx.strokeStyle = WHITE; ctx.lineWidth = 4; ctx.fillStyle = 'rgba(14,22,44,0.9)'; ctx.beginPath(); ctx.arc(0,0,26,0,TAU); ctx.fill(); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.strokeStyle = BLEU2; ctx.save(); ctx.rotate(lt*3); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-18); ctx.stroke(); ctx.restore();
+    ctx.strokeStyle = WHITE; ctx.save(); ctx.rotate(lt*0.25); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-11); ctx.stroke(); ctx.restore(); ctx.restore();
+    // prise interdite tant qu'il y a de la buée
+    ctx.save(); ctx.translate(66, 46); ctx.globalAlpha *= lin(lt, 0.5, 0.8); plugC(0, 0, 0.7, 0); ctx.restore();
+    if (fog > 0.05) forbid(66, 52, 24, eBack(lin(lt, 0.8, 1.2)));
+    else okBadge(66, 52, 0.7, eBack(lin(lt, 3.0, 3.4)));
+  },
+  // 4. Verglas : le téléphone glisse et tombe → verre trempé « à vie »
+  verglas(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    // sol gelé
+    ctx.save(); ctx.translate(0, 70); const g = ctx.createLinearGradient(-120,0,120,0); g.addColorStop(0,'rgba(200,220,255,0.15)'); g.addColorStop(0.5,'rgba(220,235,255,0.5)'); g.addColorStop(1,'rgba(200,220,255,0.15)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 120, 16, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5;
+    for (let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(-80 + i*40, -4); ctx.lineTo(-60 + i*40, 4); ctx.stroke(); } ctx.restore();
+    const fall = eIn(lin(lt, 0.2, 0.8)), hit = lt > 0.8;
+    const sh = hit ? Math.sin(lt*50)*3*Math.exp(-(lt - 0.8)*8) : 0, prot = lin(lt, 1.8, 2.4);
+    ctx.save(); ctx.globalAlpha *= lin(lt, 0, 0.25); ctx.translate(-20 + sh, mix(-70, 10, fall)); ctx.rotate(mix(-1.2, -0.15, fall)); ctx.scale(0.62, 0.62);
+    phoneBody(); phoneScreen('#2f62c4', '#0a1636');
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); ctx.globalAlpha *= 1 - prot; crack(eOut(lin(lt, 0.8, 1.4)), 10, 30, 2.6); ctx.restore();
+    if (prot > 0){ ctx.globalAlpha = prot; ctx.fillStyle = 'rgba(200,220,255,0.2)'; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-46,-90,92,180,13); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
+    if (hit) ring(20 + 90*lin(lt, 0.8, 1.4), lin(lt, 0.8, 1.4), 6, 'rgba(255,255,255,A)');
+    shieldBadge(76, -40, 0.85, eBack(lin(lt, 2.2, 2.6)), lin(lt, 2.5, 2.9));
+    if (lt > 2.9){ ctx.save(); ctx.globalAlpha *= lin(lt, 2.9, 3.2); ctx.font = `800 15px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = WHITE; ctx.fillText('À VIE', 76, 20); ctx.restore(); }
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   // Zones sûres Reels (Instagram / Facebook / TikTok) : textes entre 14 % et 68 % de la hauteur,
