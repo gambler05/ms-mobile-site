@@ -5,26 +5,29 @@
 // ─────────────────────────────────────────────────────────────────────────────
 window.MS_CONFIG = {
   photos: ["assets/coque-noel.jpg", "assets/coque-noel-design.jpg"],
+  email: "msmobile.lu@gmail.com",
   accroche: "Idée cadeau de Noël : la coque personnalisée",
   accrocheAccent: "coque personnalisée",
   accrocheScene: "coque_photo",
-  accrocheDuree: 3.17,     // calé sur la voix off (« Un… » arrive à 3,3 s)
-  finDuree: 5.98,
+  accrocheDuree: 3.06,     // calé sur la voix off (« Un… » arrive à 3,2 s)
+  finDuree: 5.31,
   audio: "assets/voix-coque.mp3",   // voix off générée via l’API ElevenLabs (Hugo)
   etiquette: "CADEAU",
   effets: true,
   neige: true,
   cartes: [
-    { titre: "Votre photo, votre design", accent: "votre design", scene: "impression", style: "zoom", duree: 6.72,
+    { titre: "Votre photo, votre design", accent: "votre design", scene: "impression", style: "zoom", duree: 6.51,
       sousTitre: "Une photo souvenir ou le visuel de votre choix, imprimé en haute qualité." },
-    { titre: "19 € — tous modèles", accent: "19 €", scene: "prix", style: "mots", duree: 7.23,
+    { titre: "19 € — tous modèles", accent: "19 €", scene: "prix", style: "mots", duree: 6.95,
       sousTitre: "Prix spécial Noël : iPhone, Samsung, Xiaomi, Oppo, Huawei… on fait tout." },
-    { titre: "Prête en quelques minutes", accent: "quelques minutes", scene: "minutes", style: "glisse", duree: 3.68,
+    { titre: "Prête en quelques minutes", accent: "quelques minutes", scene: "minutes", style: "glisse", duree: 3.55,
       sousTitre: "Vous repartez avec votre coque, directement en boutique." },
-    { titre: "Emballage cadeau disponible", accent: "Emballage cadeau", scene: "emballage", style: "machine", duree: 5.46,
-      sousTitre: "Un cadeau unique, prêt à offrir sous le sapin." },
+    { titre: "Envoi par la poste ou Mondial Relay", accent: "Mondial Relay", scene: "envoi", style: "zoom", duree: 3.78,
+      sousTitre: "Pas le temps de passer ? Nous vous l’envoyons." },
+    { titre: "Envoyez-nous votre photo", accent: "votre photo", scene: "email", style: "machine", duree: 6.53,
+      sousTitre: "Par e-mail à msmobile.lu@gmail.com" },
   ],
   final: "Votre imagination, notre impression ! MS-MOBILE, Bettembourg.",
   finalAccent: "MS-MOBILE",
-  finalSous: "Passez directement en boutique.",
+  finalSous: "msmobile.lu@gmail.com",
 };
