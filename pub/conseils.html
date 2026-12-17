@@ -2654,6 +2654,90 @@ Object.assign(SCENES, {
 // Version réduite de la scène « mises à jour » (pour la mise en page zones sûres)
 SCENES.majs_s = (lt, d) => { ctx.save(); ctx.translate(0, 14); ctx.scale(0.76, 0.76); SCENES.majs(lt, d); ctx.restore(); };
 
+// ── Scènes « écran tactile » ───────────────────────────────────────────────
+function tap(x, y, k, ok){ if (k <= 0 || k >= 1) return; ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = ok ? `rgba(255,255,255,${1 - k})` : `rgba(160,195,255,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 6 + 22*k, 0, TAU); ctx.stroke();
+  if (!ok && k > 0.2){ ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6,-6); ctx.lineTo(6,6); ctx.moveTo(6,-6); ctx.lineTo(-6,6); ctx.stroke(); }
+  ctx.restore(); }
+function finger(x, y, rot, a){ if (a <= 0) return; ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot||0);
+  ctx.fillStyle = 'rgba(230,236,248,0.95)'; ctx.beginPath(); ctx.roundRect(-11, 0, 22, 80, 11); ctx.fill(); ctx.fillStyle = 'rgba(160,195,255,0.5)'; ctx.beginPath(); ctx.ellipse(0, 11, 7, 9, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+function appGrid(hl){ for (let i=0;i<9;i++){ const x = (i%3 - 1)*26, y = -50 + Math.floor(i/3)*30; appIcon(x, y, 0.42, i); if (hl === i){ ctx.strokeStyle = WHITE; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(x - 12, y - 12, 24, 24, 6); ctx.stroke(); } } }
+const TAPS = [[0,-20],[26,10],[-26,-50],[0,40],[26,-50],[-26,10]];
+
+Object.assign(SCENES, {
+  // Accroche : le doigt tape, rien ne répond
+  tactile(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    ctx.save(); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#2f62c4', '#0a1636'); appGrid(-1);
+    const i = Math.floor(lt/0.55) % TAPS.length, k = (lt % 0.55)/0.55, [tx, ty] = TAPS[i];
+    tap(tx, ty, k, false); finger(tx + 4, ty + 4 - (k < 0.2 ? 0 : 6), -0.3, lin(lt, 0.1, 0.3));
+    ctx.restore();
+    const q = eBack(lin(lt, 1.2, 1.6)); if (q > 0){ ctx.save(); ctx.translate(-84, -50); ctx.scale(q, q); ctx.font = `900 64px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = BLEU2; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; ctx.fillText('?', 0, 0); ctx.restore(); }
+  },
+  // 1. Écran sale ou mains mouillées : traces, chiffon, puis le tactile répond
+  ecran_sale(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const clean = lin(lt, 1.0, 2.0);
+    ctx.save(); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#2f62c4', '#0a1636'); appGrid(clean >= 1 && (lt % 0.8) < 0.4 ? 4 : -1);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); ctx.globalAlpha *= 1 - clean;
+    const R = rng(77); for (let i=0;i<14;i++){ const x = -40 + R()*80, y = -84 + R()*168; if (i % 2) drop(x, y, 0.22, 1); else { ctx.strokeStyle = 'rgba(210,220,240,0.6)'; ctx.lineWidth = 1.2; for (let k=0;k<4;k++){ ctx.beginPath(); ctx.ellipse(x, y, 3 + k*3, 2 + k*2.4, 0.4, 0.3, TAU - 0.6); ctx.stroke(); } } }
+    ctx.restore();
+    if (lt < 1.0){ const k = (lt % 0.5)/0.5; tap(0, -20, k, false); }
+    else if (clean >= 1){ const k = ((lt - 2.0) % 0.8)/0.8; tap(0, -20, k, true); finger(4, -16, -0.3, 1); }
+    ctx.restore();
+    if (lt > 0.9 && lt < 2.2){ const a = Math.min(1, (lt - 0.9)*4)*(1 - lin(lt, 1.9, 2.2)), an = lt*8;
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(Math.cos(an)*22, Math.sin(an)*36); ctx.rotate(0.3); ctx.fillStyle = 'rgba(160,195,255,0.95)'; ctx.beginPath(); ctx.roundRect(-30,-30,60,60,10); ctx.fill(); ctx.restore(); }
+    okBadge(80, -66, 0.75, eBack(lin(lt, 2.1, 2.5)));
+  },
+  // 2. Verre trempé mal posé : bulles, coin qui se décolle → pose propre en boutique
+  bulles(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = eIO(lin(lt, 1.6, 2.4));
+    ctx.save(); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#2f62c4', '#0a1636'); appGrid(-1);
+    // ancien verre mal posé
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= 1 - fix; ctx.translate(-fix*120, 0); ctx.rotate(0.05);
+      ctx.fillStyle = 'rgba(200,220,255,0.15)'; ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-44,-86,92,176,12); ctx.fill(); ctx.stroke();
+      const R = rng(9); for (let i=0;i<7;i++){ ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(-34 + R()*68, -76 + R()*152, 4 + R()*7, 0, TAU); ctx.stroke(); }
+      ctx.restore();
+      if (lt < 1.6){ const k = (lt % 0.6)/0.6; tap(-18, 30, k, false); } }
+    // nouveau verre bien posé
+    if (fix > 0){ ctx.save(); ctx.globalAlpha *= fix; ctx.translate(0, (1 - fix)*-60); ctx.fillStyle = 'rgba(200,220,255,0.12)'; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(-45,-89,90,178,13); ctx.fill(); ctx.stroke(); ctx.restore();
+      if (fix >= 1){ const k = ((lt - 2.4) % 0.8)/0.8; tap(-18, 30, k, true); } }
+    ctx.restore();
+    okBadge(80, -66, 0.75, eBack(lin(lt, 2.4, 2.8)));
+  },
+  // 4. Après une chute : la zone fissurée ne répond plus → écran remplacé
+  tactile_casse(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.2, 2.7);
+    ctx.save(); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen('#2f62c4', '#0a1636'); appGrid(-1);
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= 1 - fix; ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); crack(1, 14, 44, 2.4);
+      ctx.fillStyle = 'rgba(2,4,9,0.45)'; ctx.beginPath(); ctx.arc(14, 44, 46, 0, TAU); ctx.fill(); ctx.restore();
+      const k = (lt % 0.6)/0.6; tap(14, 44, k, false); }
+    else { const k = ((lt - 2.7) % 0.8)/0.8; tap(14, 44, k, true); }
+    if (fix > 0 && fix < 1){ const sx = -90 + fix*200; const g = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(0.5,'rgba(255,255,255,0.5)'); g.addColorStop(1,'rgba(255,255,255,0)');
+      ctx.save(); ctx.beginPath(); ctx.roundRect(-44,-88,88,176,12); ctx.clip(); ctx.fillStyle = g; ctx.transform(1,0,-0.4,1,0,0); ctx.fillRect(sx - 30, -90, 60, 180); ctx.restore(); }
+    ctx.restore();
+    warn(80, -66, 0.65, eBack(lin(lt, 0.6, 1.0))*(1 - fix));
+    okBadge(80, -66, 0.75, eBack(lin(lt, 2.6, 3.0)));
+  },
+  // 5. Écran de mauvaise qualité : appuis fantômes → écran de qualité
+  fantome(lt){
+    glowDisc(170, 0.4); orbit(lt, 0.7);
+    const fix = lin(lt, 2.2, 2.6);
+    ctx.save(); ctx.scale(0.86, 0.86); phoneBody(); phoneScreen(fix > 0.5 ? '#4a82ea' : '#59627a', fix > 0.5 ? '#122a63' : '#262b38');
+    const R = Math.floor(lt*3.5); const hl = fix < 1 ? (R*5) % 9 : -1; appGrid(hl);
+    if (fix < 1){ for (let i=0;i<2;i++){ const t0 = (lt*3.5 + i*0.5) % 1; const rr = rng(Math.floor(lt*3.5 + i*0.5) + 7); tap(-36 + rr()*72, -80 + rr()*160, t0, true); } }
+    ctx.restore();
+    if (fix < 1){ ctx.save(); ctx.globalAlpha *= lin(lt, 0.5, 0.8)*(1 - fix); ctx.font = `900 30px ${FONT}`; ctx.fillStyle = BLEU2; ctx.textAlign = 'center';
+      ctx.fillText('👻', 82, -50); ctx.restore(); }
+    okBadge(80, -66, 0.75, eBack(lin(lt, 2.5, 2.9)));
+    for (let i=0;i<3;i++) sparkle([90, -90, 80][i], [0, -50, 60][i], 0.8, lt > 2.6 ? (0.5 + 0.5*Math.sin(lt*4 + i*2))*lin(lt, 2.6, 3.0) : 0);
+  },
+});
+
 // ── Mise en page du Reel (9:16, zones de sécurité des réseaux sociaux) ────
 function layout(){
   // Zones sûres Reels (Instagram / Facebook / TikTok) : textes entre 14 % et 68 % de la hauteur,

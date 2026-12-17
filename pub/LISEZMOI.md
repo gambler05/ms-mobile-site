@@ -57,3 +57,4 @@ Chaque Reel a son fichier de textes `<nom>-textes.js` (même format), rendu avec
 | Coque personnalisée : l’idée cadeau de Noël (publicité) | `coque-textes.js` | `videos/ms-mobile-coque-reel.mp4` |
 | Vitre arrière cassée ? 5 raisons de la réparer | `dos-textes.js` | `videos/ms-mobile-dos-reel.mp4` |
 | Votre téléphone redémarre tout seul ? 5 causes | `reboot-textes.js` | `videos/ms-mobile-reboot-reel.mp4` |
+| Votre écran tactile ne répond plus ? 5 causes | `tactile-textes.js` | `videos/ms-mobile-tactile-reel.mp4` |
