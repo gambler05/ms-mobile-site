@@ -2435,17 +2435,23 @@ Object.assign(SCENES, {
   envoi(lt){
     glowDisc(170, 0.4); orbit(lt, 0.7);
     ctx.strokeStyle = 'rgba(160,195,255,0.35)'; ctx.lineWidth = 4; ctx.setLineDash([14, 12]); ctx.lineDashOffset = lt*60;
-    ctx.beginPath(); ctx.moveTo(-120, 40); ctx.lineTo(120, 40); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(-120, 8); ctx.lineTo(120, 8); ctx.stroke(); ctx.setLineDash([]);
     const into = eIO(lin(lt, 0.2, 0.9));
-    if (into < 1){ ctx.save(); ctx.beginPath(); ctx.rect(-130, -110, 260, 110); ctx.clip(); caseDesign(-60, mix(-50, 10, into), 0.32, 1); ctx.restore(); }
+    if (into < 1){ ctx.save(); ctx.beginPath(); ctx.rect(-130, -110, 260, 80); ctx.clip(); caseDesign(-60, mix(-80, -22, into), 0.32, 1); ctx.restore(); }
     const go = eIO(lin(lt, 1.1, 2.3)), px = mix(-60, 46, go), bump = go > 0 && go < 1 ? Math.abs(Math.sin(lt*14))*4 : 0;
-    parcel(px, 2 - bump, 0.8);
-    if (go > 0 && go < 1) speedLines(lt, 1, px - 150, 2, 90);
-    const pin = eBack(lin(lt, 0.6, 1.0)); if (pin > 0){ ctx.save(); ctx.translate(96, -46); ctx.scale(pin, pin);
+    parcel(px, -30 - bump, 0.8);
+    if (go > 0 && go < 1) speedLines(lt, 1, px - 150, -30, 90);
+    const pin = eBack(lin(lt, 0.6, 1.0)); if (pin > 0){ ctx.save(); ctx.translate(98, -66); ctx.scale(pin, pin);
       ctx.fillStyle = WHITE; ctx.shadowColor = BLEU2; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(0,-6,20,Math.PI,0); ctx.lineTo(0,26); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
       ctx.fillStyle = BLEU; ctx.beginPath(); ctx.arc(0,-6,8,0,TAU); ctx.fill(); ctx.restore(); }
     if (go >= 1) ring(30 + 80*lin(lt, 2.3, 3.0), lin(lt, 2.3, 3.0), 5, 'rgba(160,195,255,A)');
-    okBadge(-86, -64, 0.7, eBack(lin(lt, 2.4, 2.8)));
+    // logos des transporteurs
+    const LOGOS = ['assets/logo-la-poste.png', 'assets/logo-post-lux.png', 'assets/logo-mondial-relay.png'];
+    LOGOS.forEach((src, i) => { const q = eBack(lin(lt, 0.5 + i*0.25, 0.85 + i*0.25)); if (q <= 0) return;
+      ctx.save(); ctx.translate((i - 1)*80, 62 + Math.sin(lt*2 + i)*2); ctx.scale(q, q);
+      ctx.fillStyle = WHITE; ctx.shadowColor = BLEU2; ctx.shadowBlur = 18; ctx.beginPath(); ctx.roundRect(-36,-24,72,48,10); ctx.fill(); ctx.shadowBlur = 0;
+      const im = PHOTOS[src]; if (im && im.naturalWidth){ const sc = Math.min(62/im.naturalWidth, 40/im.naturalHeight); ctx.drawImage(im, -im.naturalWidth*sc/2, -im.naturalHeight*sc/2, im.naturalWidth*sc, im.naturalHeight*sc); }
+      ctx.restore(); });
   },
   // Commande sur le site : msmobile.fr → Boutique → photo → paiement en ligne
   site(lt){

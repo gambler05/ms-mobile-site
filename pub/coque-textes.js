@@ -4,7 +4,7 @@
 //  Après modification : node render.cjs --reel coque
 // ─────────────────────────────────────────────────────────────────────────────
 window.MS_CONFIG = {
-  photos: ["assets/coque-noel.jpg", "assets/coque-noel-design.jpg"],
+  photos: ["assets/coque-noel.jpg", "assets/coque-noel-design.jpg", "assets/logo-la-poste.png", "assets/logo-post-lux.png", "assets/logo-mondial-relay.png"],
   site: "www.msmobile.fr",
   accroche: "Idée cadeau de Noël : la coque personnalisée",
   accrocheAccent: "coque personnalisée",
