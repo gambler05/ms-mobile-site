@@ -5,29 +5,29 @@
 // ─────────────────────────────────────────────────────────────────────────────
 window.MS_CONFIG = {
   photos: ["assets/coque-noel.jpg", "assets/coque-noel-design.jpg"],
-  email: "msmobile.lu@gmail.com",
+  site: "www.msmobile.fr",
   accroche: "Idée cadeau de Noël : la coque personnalisée",
   accrocheAccent: "coque personnalisée",
   accrocheScene: "coque_photo",
-  accrocheDuree: 2.96,     // calé sur la voix off (« Un… » arrive à 3,1 s)
-  finDuree: 5.53,
+  accrocheDuree: 2.75,     // calé sur la voix off (« Un… » arrive à 2,9 s)
+  finDuree: 7.06,
   audio: "assets/voix-coque.mp3",   // voix off générée via l’API ElevenLabs (Hugo)
   etiquette: "CADEAU",
   effets: true,
   neige: true,
   cartes: [
-    { titre: "Votre photo, votre design", accent: "votre design", scene: "impression", style: "zoom", duree: 6.44,
+    { titre: "Votre photo, votre design", accent: "votre design", scene: "impression", style: "zoom", duree: 6.2,
       sousTitre: "Une photo souvenir ou le visuel de votre choix, imprimé en haute qualité." },
-    { titre: "19 € — tous modèles", accent: "19 €", scene: "prix", style: "mots", duree: 6.78,
+    { titre: "19 € — tous modèles", accent: "19 €", scene: "prix", style: "mots", duree: 5.95,
       sousTitre: "Prix spécial Noël : iPhone, Samsung, Xiaomi, Oppo, Huawei… on fait tout." },
-    { titre: "Prête en quelques minutes", accent: "quelques minutes", scene: "minutes", style: "glisse", duree: 3.69,
+    { titre: "Prête en quelques minutes", accent: "quelques minutes", scene: "minutes", style: "glisse", duree: 3.35,
       sousTitre: "Vous repartez avec votre coque, directement en boutique." },
-    { titre: "Loin de la boutique ? On vous l’envoie", accent: "On vous l’envoie", scene: "envoi", style: "zoom", duree: 6.83,
-      sousTitre: "Paiement par virement, livraison par la poste ou en Mondial Relay." },
-    { titre: "Envoyez-nous votre photo", accent: "votre photo", scene: "email", style: "machine", duree: 6.65,
-      sousTitre: "Par e-mail à msmobile.lu@gmail.com" },
+    { titre: "Commandez sur msmobile.fr", accent: "msmobile.fr", scene: "site", style: "zoom", duree: 7.7,
+      sousTitre: "Rubrique Boutique : ajoutez votre photo et payez directement en ligne." },
+    { titre: "Livraison par la poste ou Mondial Relay", accent: "Mondial Relay", scene: "envoi", style: "machine", duree: 4.35,
+      sousTitre: "Vous êtes loin ou ne pouvez pas vous déplacer ? On vous l’envoie." },
   ],
   final: "Votre imagination, notre impression ! MS-MOBILE, Bettembourg.",
   finalAccent: "MS-MOBILE",
-  finalSous: "msmobile.lu@gmail.com",
+  finalSous: "www.msmobile.fr · rubrique Boutique",
 };
